@@ -90,9 +90,10 @@ function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // 화면이 바뀔 때마다 방문 집계 (첫 진입·게임 선택·뒤로가기 모두)
+  // 화면이 바뀔 때마다 방문 집계 (첫 진입·게임 선택·뒤로가기 모두).
+  // 경로는 URL 이 아니라 상태에서 만든다 — '/onitama/'·없는 경로가 따로 잡히지 않게.
   useEffect(() => {
-    trackPageview();
+    trackPageview(showRecords ? '/records' : selectedGame ? `/${selectedGame}` : '/');
   }, [selectedGame, showRecords]);
 
   const handleSelectGame = (game: GameId) => {
