@@ -9,6 +9,7 @@ CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
   --force-device-scale-factor=1 --window-size=1200,630 \
   --virtual-time-budget=5000 \
-  --screenshot="$OUT" "file://$DIR/og.html" >/dev/null 2>&1
+  --screenshot="$OUT" "file://$DIR/og.html" >/dev/null
 
-echo "생성: $OUT"
+[ -s "$OUT" ] || { echo "❌ 이미지 생성 실패: $OUT" >&2; exit 1; }
+echo "생성: $OUT (웹폰트를 못 받으면 대체 글꼴로 찍히니 눈으로 한 번 확인할 것)"
