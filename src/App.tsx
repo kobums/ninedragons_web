@@ -49,6 +49,7 @@ import { BohnanzaApp } from './components/bohnanza/BohnanzaApp';
 import { RecordsPage } from './components/records/RecordsPage';
 import type { GameId } from './config/games';
 import { GAMES } from './config/games';
+import { trackPageview } from './utils/analytics';
 import './App.css';
 
 // 경로 라우팅 (/tichu) — 브라우저/모바일 뒤로가기로 게임 선택에 돌아올 수
@@ -88,6 +89,12 @@ function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  // 화면이 바뀔 때마다 방문 집계 (첫 진입·게임 선택·뒤로가기 모두).
+  // 경로는 URL 이 아니라 상태에서 만든다 — '/onitama/'·없는 경로가 따로 잡히지 않게.
+  useEffect(() => {
+    trackPageview(showRecords ? '/records' : selectedGame ? `/${selectedGame}` : '/');
+  }, [selectedGame, showRecords]);
 
   const handleSelectGame = (game: GameId) => {
     // 히스토리 엔트리가 쌓여 뒤로가기가 게임 선택으로 돌아온다.
