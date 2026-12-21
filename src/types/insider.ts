@@ -116,10 +116,3 @@ export const ID_ROLE_LABEL: Record<Exclude<IDRole, ''>, string> = {
   insider: '인사이더',
   citizen: '일반인',
 };
-
-// 역할 아이콘 — 마스터 👁 / 인사이더 🕵 / 시민 🙋
-export const ID_ROLE_ICON: Record<Exclude<IDRole, ''>, string> = {
-  master: '👁',
-  insider: '🕵',
-  citizen: '🙋',
-};

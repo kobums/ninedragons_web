@@ -1,11 +1,12 @@
-/* 보난자 보드 — 크림 캔버스 위 밭고랑 결.
-   tokens.css 토큰 + bz-scope 변수만 사용한다 (새 hex 금지).
+/* 보난자 보드 — tokens.css 토큰 + bz-scope 의 콩 색만 사용한다.
 
-   레이아웃 원칙
-   - 280px 화면까지 가로 스크롤 없이 동작한다. 넘칠 수 있는 줄(손패·공개
-     카드·밭)은 그 줄 안에서만 가로 스크롤한다.
-   - 모든 터치 목표는 44px 이상.
-   - 맨 앞 손패 카드가 화면에서 가장 강한 신호다 (반드시 심어야 하므로). */
+   모양 원칙
+   - 패널은 회색(--color-surface-card), 그 안의 항목은 흰색. 두 단까지만.
+   - 색은 콩 카드의 면에만 쓴다 (면 전체가 콩 색, 글자는 흰색).
+     지금 차례인 좌석은 2px 안쪽 테두리, 카드 선택은 바깥 파란 외곽선이다.
+   - 280px 화면까지 가로 스크롤 없이 동작한다. 넘칠 수 있는 손패 줄은
+     그 줄 안에서만 가로 스크롤한다.
+   - 모든 터치 목표는 44px 이상. */
 
 .bz-board {
   min-height: 100vh;
@@ -36,14 +37,13 @@
 }
 
 .bz-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
+  border: none;
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
   word-break: keep-all;
 }
 
@@ -51,56 +51,40 @@
 .bz-status-bar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-hairline);
+  gap: 8px;
+  padding: 14px 16px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
 }
 
 .bz-status-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.bz-status-chip {
-  padding: 4px 9px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  font-size: 11px;
-  color: var(--color-body);
+.bz-status-meta {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.bz-status-chip.cycle.final {
-  border-color: var(--bz-warn);
-  background: var(--bz-warn-tint);
-  color: var(--color-ink);
-  font-weight: 700;
-}
-
 .bz-timer {
   margin-left: auto;
-  padding: 4px 9px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-soft);
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .bz-timer.urgent {
-  background: var(--bz-block-tint);
-  color: var(--bz-block);
-  font-weight: 700;
+  color: var(--color-error);
+  font-weight: 600;
 }
 
-/* 차례 4단계 스텝퍼 — 지금 어디인지 늘 보인다 */
+/* 차례 4단계 — 지금 어디인지 늘 보인다 */
 .bz-steps {
   list-style: none;
   margin: 0;
@@ -114,49 +98,24 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 4px;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-soft);
-  border: 1px solid transparent;
-  font-size: 10px;
-  color: var(--color-muted-soft);
+  font-size: 12px;
+  color: var(--color-muted);
   overflow: hidden;
 }
 
-.bz-step.done {
-  color: var(--color-muted);
-}
-
 .bz-step.now {
-  background: var(--color-primary-tint);
-  border-color: var(--color-primary);
+  background: var(--color-canvas);
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bz-step-index {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-full);
-  background: var(--color-hairline);
-  color: var(--color-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.bz-step.now .bz-step-index {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.bz-step.done .bz-step-index {
-  background: var(--bz-ok-tint);
-  color: var(--bz-ok);
+  font-variant-numeric: tabular-nums;
 }
 
 .bz-step-name {
@@ -167,275 +126,199 @@
 
 .bz-status-title {
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   word-break: keep-all;
 }
 
-.bz-status-sub {
+.bz-status-sub,
+.bz-last-action {
   font-size: var(--text-caption);
   color: var(--color-muted);
   word-break: keep-all;
   line-height: 1.5;
 }
 
-.bz-last-action {
-  font-size: 11px;
-  color: var(--color-muted-soft);
-  border-top: 1px solid var(--color-hairline-soft);
-  padding-top: 5px;
-  word-break: keep-all;
-}
-
-.bz-spectator-note {
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px dashed var(--color-hairline);
-  font-size: var(--text-caption);
-  color: var(--color-muted);
-  text-align: center;
-}
-
-/* ---------- 금화 순위 띠 ---------- */
+/* ---------- 금화 현황 ---------- */
 .bz-score-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
-.bz-score-pill {
+.bz-score-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-hairline);
-  background: var(--color-surface-soft);
-  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  font-size: var(--text-caption);
   min-width: 0;
 }
 
-.bz-score-pill.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
-.bz-score-pill.me {
-  font-weight: 700;
-}
-
-.bz-score-pill.top .bz-score-value {
-  color: var(--bz-coin);
-  font-weight: 700;
+.bz-score-item.active {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .bz-score-name {
   color: var(--color-ink);
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 110px;
+  max-width: 120px;
 }
 
 .bz-score-value {
-  color: var(--color-body);
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 /* ---------- 섹션 공통 ---------- */
 .bz-section {
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
-  padding: 10px 12px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
 .bz-section-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.bz-section-title {
+.bz-section-title,
+.bz-section-aside {
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
 }
 
-.bz-section-note {
-  font-size: 11px;
-  color: var(--color-muted-soft);
-  word-break: keep-all;
-  line-height: 1.5;
+.bz-section-aside {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .bz-row-empty {
   font-size: var(--text-caption);
-  color: var(--color-muted-soft);
-  padding: 8px;
-}
-
-/* ---------- 콩 칩 ---------- */
-.bz-bean-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-hairline);
-  border-left: 3px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-tone-tint, var(--color-surface-soft));
-  font-size: 11px;
-  color: var(--color-ink);
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.bz-bean-chip.pickable {
-  cursor: pointer;
-  min-height: 32px;
-}
-
-.bz-bean-chip.size-lg,
-.bz-bean-chip.size-xl {
-  font-size: var(--text-body-sm);
-  padding: 8px 12px;
-  min-height: 44px;
-}
-
-.bz-bean-emoji {
-  font-size: 14px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.bz-bean-name {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.bz-bean-count {
   color: var(--color-muted);
+}
+
+/* 못 하는 이유 — 실제 불가 사유에만 쓴다 */
+.bz-block-text {
+  font-size: 12px;
+  color: var(--color-error);
+  word-break: keep-all;
+  line-height: 1.4;
+}
+
+/* ---------- 콩 카드 ---------- */
+/* 콩 카드는 면 전체가 콩 색이고 글자는 흰색이다. 왼쪽 위 이름, 왼쪽 아래
+   콩미터(또는 밭에 쌓인 장수). 모양은 ui.css 의 .play-card, 여기서는 색과
+   크기만 준다. 선택·지금 심을 카드는 바깥 파란 외곽선(.selected)이다. */
+.bz-pending-card,
+.bz-field-card,
+.bz-front-card,
+.bz-hand-card,
+.bz-flipped-card,
+.bz-bean-chip,
+.bz-pick-card,
+.bz-other-card {
+  --card-color: var(--bz-tone, var(--color-muted));
+}
+
+/* 카드에 적는 콩미터 — "몇 장이면 금화 몇 개". 지금 닿은 칸은 굵게. */
+.bz-card-meter {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 콩미터 ---------- */
+.bz-card-meter-row {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bz-card-meter-need {
+  min-width: 2.6em;
+}
+
+.bz-card-meter-row.current {
+  font-weight: 700;
+}
+
+/* 줄글 속의 콩(거래 제안) — 작은 카드 (ui.css 의 .play-card.mini) */
+.bz-bean-chip {
+  height: 32px;
+}
+
+.bz-bean-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* 콩미터 팝업 머리의 콩 색 점 */
+.bz-bean-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--bz-tone, var(--color-hairline));
+}
+
+/* ---------- 콩미터 (밭 옆에 적는 문턱표) ---------- */
 .bz-meter {
   display: flex;
-  gap: 3px;
   flex-wrap: wrap;
+  gap: 2px 10px;
 }
 
 .bz-meter-cell {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 3px 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
-  font-size: 9px;
-  color: var(--color-muted-soft);
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  min-width: 30px;
-}
-
-.bz-meter.compact .bz-meter-cell {
-  padding: 2px 4px;
-  min-width: 26px;
+  white-space: nowrap;
 }
 
 .bz-meter-cell.reached {
-  border-color: var(--bz-tone, var(--color-hairline));
-  background: var(--bz-tone-tint, var(--color-surface-soft));
-  color: var(--color-body);
+  color: var(--color-ink);
 }
 
 .bz-meter-cell.current {
-  border-color: var(--bz-coin);
-  background: var(--bz-coin-tint);
-  color: var(--color-ink);
-  font-weight: 700;
-}
-
-.bz-meter-cell-need {
-  white-space: nowrap;
-}
-
-.bz-meter-cell-coin {
-  white-space: nowrap;
+  font-weight: 600;
 }
 
 .bz-meter-unknown {
-  font-size: 10px;
-  color: var(--color-muted-soft);
+  font-size: 11px;
+  color: var(--color-muted);
 }
 
 /* ---------- 3단계 · 받은 콩 ---------- */
-.bz-pending {
-  border-color: var(--bz-trade);
-  background: var(--bz-trade-tint);
-}
-
 .bz-pending-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
+  /* 선택 외곽선이 잘리지 않게 */
+  padding: 2px;
 }
 
 .bz-pending-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 56px;
-  min-width: 64px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-card-face);
-  cursor: pointer;
-  font-size: 11px;
-  color: var(--color-ink);
-}
-
-.bz-pending-card.selected {
-  background: var(--bz-tone-tint, var(--color-surface-soft));
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-}
-
-.bz-pending-emoji {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.bz-pending-name {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.bz-pending-guide {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  width: 84px;
   padding: 8px;
-  border-radius: var(--radius-md);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
 }
 
-.bz-pending-guide-text {
-  font-size: var(--text-caption);
-  color: var(--color-body);
-  word-break: keep-all;
-  line-height: 1.5;
+.bz-pending-card .play-card-name {
+  font-size: 15px;
 }
 
 .bz-pending-fields {
@@ -451,29 +334,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   padding: 6px 8px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
-  background: var(--color-surface-soft);
-  font-size: 11px;
-  font-weight: 700;
+  background: var(--color-canvas);
+  font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--color-ink);
   cursor: pointer;
 }
 
-.bz-pending-field.ok {
-  border-color: var(--bz-ok);
-  background: var(--bz-ok-tint);
-}
-
 .bz-pending-field:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .bz-pending-field-sub {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--color-muted);
   white-space: nowrap;
@@ -486,21 +364,22 @@
   flex-wrap: wrap;
 }
 
+/* 밭 한 칸 — 왼쪽에 심긴 콩 카드, 오른쪽에 값어치와 수확 */
 .bz-field {
-  flex: 1 1 150px;
+  flex: 1 1 240px;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 9px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-hairline);
-  border-top: 4px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-soil);
+  background: var(--color-canvas);
   box-sizing: border-box;
 }
 
 .bz-field.empty {
+  flex-direction: column;
+  gap: 6px;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   align-items: center;
@@ -508,259 +387,154 @@
   min-height: 88px;
 }
 
-.bz-field.ripe {
-  background: var(--bz-tone-tint, var(--bz-soil));
+.bz-field-card {
+  flex: 0 0 auto;
+  width: 84px;
+  padding: 8px;
+}
+
+.bz-field-card .play-card-name {
+  font-size: 15px;
+}
+
+/* 밭에 쌓인 장수 */
+.bz-field-card .play-card-note {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-field-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .bz-field-no {
-  font-size: 10px;
-  color: var(--color-muted-soft);
-  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-muted);
 }
 
 .bz-field-empty-text {
   font-size: var(--text-caption);
-  color: var(--color-muted-soft);
-}
-
-.bz-field-bean {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 4px 6px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--bz-card-face);
-  cursor: pointer;
-  text-align: left;
-  min-width: 0;
-}
-
-.bz-field-emoji {
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.bz-field-name {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--color-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bz-field-count {
-  margin-left: auto;
-  font-size: var(--text-caption);
-  color: var(--color-body);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  color: var(--color-muted);
 }
 
 /* 밭의 값어치 — 이 화면에서 가장 자주 읽는 숫자 */
 .bz-field-coins {
   font-size: var(--text-caption);
-  color: var(--color-body);
-  padding: 4px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--color-canvas);
-  white-space: nowrap;
-}
-
-.bz-field-coins b {
-  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
 }
 
 .bz-field-coins.has {
-  background: var(--bz-coin-tint);
   color: var(--color-ink);
-}
-
-.bz-field-coins.none {
-  color: var(--color-muted);
+  font-weight: 600;
 }
 
 .bz-field-next {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
   word-break: keep-all;
 }
 
 .bz-harvest-btn {
   width: 100%;
+  margin-top: 2px;
   padding: 9px;
   font-size: var(--text-caption);
-}
-
-.bz-field-block {
-  font-size: 10px;
-  color: var(--bz-block);
-  word-break: keep-all;
-  line-height: 1.4;
 }
 
 .bz-field-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
+  justify-content: space-between;
 }
 
 .bz-field-total {
   font-size: var(--text-caption);
-  color: var(--color-body);
-  padding: 6px 10px;
-  border-radius: var(--radius-full);
-  background: var(--bz-coin-tint);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .bz-buy-field {
-  flex: 1 1 200px;
-  font-size: 11px;
-  padding: 9px;
+  padding: 9px 14px;
+  font-size: var(--text-caption);
 }
 
 /* ---------- 내 손패 ---------- */
-/* 순서가 곧 진실이다. 정렬·드래그 UI 는 존재하지 않는다. */
+/* 순서가 곧 진실이다. 정렬·드래그 UI 는 존재하지 않는다.
+   손패 자리(맨 앞·2·3 …)는 카드 얼굴이 아니라 카드 아래에 적는다. */
 .bz-hand-strip {
   display: flex;
   gap: 8px;
-  align-items: stretch;
-  flex-wrap: wrap;
-}
-
-.bz-front-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.bz-front-flag {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--bz-front);
-  white-space: nowrap;
-}
-
-/* 맨 앞 카드 — 크게, 뜨겁게. 반드시 심어야 하는 카드다. */
-.bz-front-card {
-  display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  min-width: 132px;
-  max-width: 100%;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  border: 3px solid var(--bz-front);
-  background: var(--bz-card-face);
-  box-shadow: 0 0 0 4px var(--bz-front-ring);
-  cursor: pointer;
-  text-align: left;
-  box-sizing: border-box;
 }
 
-.bz-front-card.blocked {
-  border-color: var(--bz-block);
-  box-shadow: 0 0 0 4px var(--bz-block-tint);
-}
-
-.bz-front-emoji {
-  font-size: 32px;
-  line-height: 1;
-}
-
-.bz-front-name {
-  font-size: var(--text-body-md);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.bz-front-where {
-  font-size: 10px;
-  color: var(--color-muted);
-  word-break: keep-all;
-  line-height: 1.4;
-}
-
-.bz-front-card.blocked .bz-front-where {
-  color: var(--bz-block);
-  font-weight: 700;
-}
-
-/* 나머지 손패 — 받은 순서 그대로. 넘치면 이 줄 안에서만 가로 스크롤. */
-.bz-hand-rest {
-  flex: 1 1 140px;
-  min-width: 0;
-  display: flex;
-  gap: 5px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 4px;
-}
-
-.bz-hand-card {
+.bz-hand-slot {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 58px;
-  min-height: 72px;
-  padding: 6px 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-hairline);
-  border-top: 3px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-card-face);
-  cursor: pointer;
-  position: relative;
+  gap: 4px;
 }
 
-.bz-hand-card.second {
-  border-color: var(--bz-warn);
-  background: var(--bz-warn-tint);
+/* 맨 앞 카드 — 반드시 심어야 하는 카드라 가장 크게, 콩미터까지 적는다 */
+.bz-front-card {
+  width: 112px;
 }
 
-.bz-hand-card.giving {
-  box-shadow: 0 0 0 2px var(--bz-give);
+.bz-front-card .play-card-name {
+  font-size: 19px;
+}
+
+/* 나머지 손패 — 받은 순서 그대로. 넘치면 이 줄 안에서만 가로 스크롤.
+   안쪽 여백은 선택 외곽선이 스크롤 상자에 잘리지 않게 두는 자리다. */
+.bz-hand-rest {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px;
+  margin: -4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bz-hand-card {
+  width: 68px;
+  padding: 7px;
+}
+
+.bz-hand-card .play-card-name {
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .bz-hand-pos {
-  font-size: 9px;
-  color: var(--color-muted-soft);
+  font-size: 12px;
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.bz-hand-emoji {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.bz-hand-name {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--color-ink);
-  white-space: nowrap;
-}
-
-.bz-hand-tag {
-  font-size: 8px;
+/* 맨 앞 카드가 어느 밭으로 가는지 */
+.bz-front-where {
+  font-size: 12px;
   color: var(--color-muted);
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
-.bz-hand-legend {
-  margin: 0;
-  font-size: 10px;
-  color: var(--color-muted-soft);
-  word-break: keep-all;
-  line-height: 1.5;
+.bz-front-where.blocked {
+  color: var(--color-error);
 }
 
 /* ---------- 2단계 공개 카드 ---------- */
@@ -768,70 +542,40 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  /* 선택 외곽선이 잘리지 않게 */
+  padding: 2px;
 }
 
 .bz-flipped-card {
-  flex: 1 1 130px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 44px;
-  padding: 9px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-card-face);
-  cursor: pointer;
-  text-align: left;
-  box-sizing: border-box;
-}
-
-.bz-flipped-card.giving {
-  box-shadow: 0 0 0 3px var(--bz-give);
-}
-
-.bz-flipped-emoji {
-  font-size: 24px;
-  line-height: 1;
-}
-
-.bz-flipped-name {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--color-ink);
+  width: 112px;
 }
 
 /* ---------- 거래 ---------- */
-.bz-offer-group {
+.bz-offer-group,
+.bz-offer-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-radius: var(--radius-md);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
+  gap: 8px;
 }
 
-.bz-offer-group.incoming {
-  border-color: var(--bz-trade);
-  background: var(--bz-trade-tint);
-}
-
-.bz-offer-group-title {
-  font-size: 11px;
-  font-weight: 700;
+.bz-offer-group-title,
+.bz-offer-form-title {
+  font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--color-ink);
+}
+
+.bz-offer-form-title {
+  margin-top: 4px;
 }
 
 .bz-offer {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
 }
 
 .bz-offer-head {
@@ -844,56 +588,45 @@
 
 .bz-offer-who {
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   word-break: keep-all;
 }
 
-.bz-offer-kind {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-}
-
-.bz-offer-kind.trade {
-  background: var(--bz-trade-tint);
-  color: var(--color-ink);
-}
-
-.bz-offer-kind.donate {
-  background: var(--bz-give-tint);
-  color: var(--color-ink);
-}
-
 .bz-offer-side {
   display: flex;
-  gap: 6px;
-  align-items: flex-start;
+  gap: 8px;
+  align-items: center;
   flex-wrap: wrap;
 }
 
 .bz-offer-label {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
-  padding-top: 6px;
-  min-width: 40px;
+  min-width: 44px;
 }
 
 .bz-offer-beans {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 2px 12px;
   flex-wrap: wrap;
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .bz-offer-none {
-  font-size: 10px;
-  color: var(--color-muted-soft);
-  padding-top: 6px;
-  word-break: keep-all;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* 상대 손패는 비공개라 자리로만 적는다 */
+.bz-offer-pos {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .bz-offer-actions {
@@ -908,40 +641,25 @@
 }
 
 .bz-offer-brief {
-  font-size: 10px;
-  color: var(--color-muted);
-  padding: 5px 0;
-  word-break: keep-all;
-}
-
-.bz-offer-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
+  padding: 10px 12px;
   border-radius: var(--radius-md);
   background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-}
-
-.bz-offer-form-title {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-caption);
   color: var(--color-ink);
-  margin-top: 3px;
+  word-break: keep-all;
 }
 
 .bz-offer-form-note {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
-  line-height: 1.5;
   word-break: keep-all;
 }
 
-.bz-target-row {
+.bz-target-row,
+.bz-pick-row {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -952,81 +670,77 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
-  background: var(--color-surface-soft);
-  font-size: 11px;
-  font-weight: 700;
+  background: var(--color-canvas);
+  font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--color-ink);
   cursor: pointer;
   min-width: 0;
 }
 
-.bz-target.on {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+.bz-target-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .bz-target-sub {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.bz-pick-row {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
 }
 
 .bz-pick {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 44px;
-  padding: 6px 9px;
+  padding: 6px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
-  border-left: 3px solid var(--bz-tone, var(--color-hairline));
-  background: var(--color-surface-soft);
-  font-size: 11px;
+  background: var(--color-canvas);
+  font-size: var(--text-caption);
   color: var(--color-ink);
   cursor: pointer;
   min-width: 0;
 }
 
+.bz-target.on,
 .bz-pick.on {
-  border-color: var(--bz-give);
-  background: var(--bz-give-tint);
-  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
-.bz-pick.want.on {
-  border-color: var(--bz-trade);
-  background: var(--bz-trade-tint);
-}
-
-.bz-pick.front {
-  box-shadow: inset 2px 0 0 var(--bz-front);
-}
-
-.bz-pick-pos {
-  font-size: 9px;
-  color: var(--color-muted-soft);
-  font-variant-numeric: tabular-nums;
+.bz-pick.on {
+  font-weight: 600;
 }
 
 .bz-pick-name {
   white-space: nowrap;
 }
 
+/* 줄 카드 고르기 — 내 카드라 작은 콩 카드로 그린다. 고르면 바깥 외곽선. */
+.bz-pick-card {
+  height: 44px;
+  padding: 0 10px;
+  font-size: var(--text-caption);
+}
+
+/* 손패 자리 번호 */
+.bz-pick-pos {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
 .bz-open-trade,
 .bz-end-phase {
   width: 100%;
-  font-size: var(--text-caption);
 }
 
 /* ---------- 남의 밭 ---------- */
@@ -1037,18 +751,16 @@
 }
 
 .bz-other {
-  padding: 8px;
+  padding: 12px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid transparent;
+  background: var(--color-canvas);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
 }
 
 .bz-other.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .bz-other-head {
@@ -1061,70 +773,46 @@
 
 .bz-other-name {
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
 .bz-other-meta {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.bz-badge.off {
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: var(--radius-full);
-  background: var(--bz-block-tint);
-  color: var(--bz-block);
 }
 
 .bz-other-fields {
   display: flex;
-  gap: 5px;
+  gap: 6px 16px;
   flex-wrap: wrap;
 }
 
+/* 남의 밭 한 칸 — 작은 콩 카드와 그 옆 장수·값어치 */
 .bz-other-field {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-hairline);
-  border-left: 3px solid var(--bz-tone, var(--color-hairline));
-  background: var(--bz-tone-tint, var(--color-canvas));
-  font-size: 10px;
+  gap: 6px;
+  font-size: 12px;
   color: var(--color-ink);
   min-width: 0;
+  white-space: nowrap;
 }
 
 .bz-other-field.empty {
-  border-style: dashed;
-  border-left-style: dashed;
-  background: transparent;
-  color: var(--color-muted-soft);
+  min-height: 40px;
+  color: var(--color-muted);
 }
 
-.bz-other-field-name {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.bz-other-field-count,
-.bz-other-field-coin {
+.bz-other-field-count {
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.bz-other-empty-text {
-  white-space: nowrap;
 }
 
 /* ---------- 하단 행동 바 ---------- */
@@ -1135,16 +823,17 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-primary);
-  background: var(--color-surface-card);
-  box-shadow: var(--shadow-subtle);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-frosted);
+  -webkit-backdrop-filter: var(--blur-frosted);
+  backdrop-filter: var(--blur-frosted);
 }
 
 .bz-action-text {
   font-size: var(--text-caption);
-  color: var(--color-body);
+  color: var(--color-ink);
   word-break: keep-all;
   line-height: 1.5;
 }
@@ -1164,7 +853,7 @@
   position: fixed;
   inset: 0;
   z-index: 400;
-  background: rgba(20, 20, 19, 0.45);
+  background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1178,11 +867,11 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: 12px;
+  padding: 20px 18px 18px;
   border-radius: var(--radius-lg);
-  background: var(--color-surface-card);
-  border-top: 5px solid var(--bz-tone, var(--color-hairline));
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-modal);
   box-sizing: border-box;
 }
 
@@ -1193,34 +882,30 @@
   flex-wrap: wrap;
 }
 
-.bz-sheet-emoji {
-  font-size: 28px;
-  line-height: 1;
+.bz-sheet-head .bz-bean-dot {
+  width: 10px;
+  height: 10px;
 }
 
 .bz-sheet-name {
-  font-size: var(--text-body-lg);
-  font-weight: 700;
+  font-size: var(--text-display-sm);
+  font-weight: 600;
   color: var(--color-ink);
 }
 
 .bz-sheet-total {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
   white-space: nowrap;
 }
 
 .bz-sheet-now {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: var(--bz-coin-tint);
+  margin: 0;
   font-size: var(--text-caption);
-  color: var(--color-body);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
 }
 
 .bz-sheet-table {
@@ -1231,31 +916,36 @@
 }
 
 .bz-sheet-table th {
-  padding: 5px 4px;
+  padding: 6px 4px;
   color: var(--color-muted);
-  font-weight: 600;
+  font-weight: 400;
   border-bottom: 1px solid var(--color-hairline);
 }
 
 .bz-sheet-table td {
-  padding: 6px 4px;
+  padding: 7px 4px;
   text-align: center;
-  color: var(--color-body);
+  color: var(--color-muted);
   border-bottom: 1px solid var(--color-hairline-soft);
 }
 
 .bz-sheet-table tr.reached td {
   color: var(--color-ink);
-  font-weight: 700;
-  background: var(--bz-tone-tint, transparent);
+  font-weight: 600;
 }
 
 .bz-sheet-note {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
   word-break: keep-all;
-  line-height: 1.5;
+}
+
+/* 오른쪽 위에 떠 있는 규칙 버튼(i)과 남은 시간이 겹치지 않게 비켜 둔다 */
+@media (max-width: 820px) {
+  .bz-status-row {
+    padding-right: 44px;
+  }
 }
 
 /* ---------- 좁은 화면 (280px 대응) ---------- */
@@ -1264,29 +954,18 @@
     padding: var(--space-sm) 6px 120px;
   }
 
+  .bz-status-bar,
   .bz-section {
-    padding: 9px 8px;
+    padding: 12px 10px;
   }
 
   .bz-field {
     flex: 1 1 100%;
   }
 
-  .bz-front-card {
-    min-width: 118px;
-  }
-
-  .bz-hand-strip {
-    flex-direction: column;
-  }
-
-  .bz-hand-rest {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
+  .bz-front-card,
   .bz-flipped-card {
-    flex: 1 1 100%;
+    width: 100px;
   }
 
   .bz-step-name {

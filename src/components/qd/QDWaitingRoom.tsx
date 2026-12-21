@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './QDWaitingRoom.css';
 
 interface QDWaitingRoomProps {
@@ -33,7 +34,9 @@ export function QDWaitingRoom({ hasJoined, onJoinGame, onBack }: QDWaitingRoomPr
     <div className="qd-waiting-room">
       <div className="qd-waiting-container">
         <h1 className="qd-title">쿼리도</h1>
-        <p className="qd-subtitle">벽으로 길을 막는 경주 대결 · 2인</p>
+        <p className="qd-subtitle">
+          {GAMES.quoridor.tag} · {GAMES.quoridor.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="qd-join-form">
@@ -58,16 +61,16 @@ export function QDWaitingRoom({ hasJoined, onJoinGame, onBack }: QDWaitingRoomPr
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="qd-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="qd-waiting-message">
             <div className="qd-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>

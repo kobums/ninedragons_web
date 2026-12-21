@@ -16,6 +16,12 @@ interface DVGameBoardProps {
   onRevealOwn: (tileIndex: number) => void;
 }
 
+// 추리한 값 뒤에 붙는 조사 — 받침 있는 수(0·3·6·10)만 '으로'
+const valueWithRo = (value: number | undefined) =>
+  value === -1 || value === undefined
+    ? '조커로'
+    : `${value}${[0, 3, 6, 10].includes(value) ? '으로' : '로'}`;
+
 // 이벤트 토스트 문구
 function toastText(event: DVEvent, game: DVGameState): string {
   const name = (seat?: number) =>
@@ -23,24 +29,23 @@ function toastText(event: DVEvent, game: DVGameState): string {
 
   switch (event.kind) {
     case 'game_started':
-      return `게임 시작! ${name(event.seat)}님부터 시작합니다`;
+      return `${name(event.seat)}님부터 시작합니다`;
     case 'tile_drawn':
       return `${name(event.seat)}님이 ${event.color === 'black' ? '검은' : '흰'} 타일을 뽑았습니다`;
     case 'guess_made': {
-      const value = event.guessedValue === -1 ? '조커' : event.guessedValue;
-      const verdict = event.correct ? '성공!' : '실패';
-      return `${name(event.guesserSeat)} → ${name(event.targetSeat)}의 ${
+      const verdict = event.correct ? '맞았습니다' : '틀렸습니다';
+      return `${name(event.guesserSeat)}님이 ${name(event.targetSeat)}님의 ${
         (event.tileIndex ?? 0) + 1
-      }번째 타일을 「${value}」로 추리 — ${verdict}`;
+      }번째 타일을 ${valueWithRo(event.guessedValue)} 추리했습니다. ${verdict}`;
     }
     case 'turn_stopped':
       return `${name(event.seat)}님이 추리를 멈췄습니다`;
     case 'tile_revealed':
-      return `${name(event.seat)}의 타일 공개: ${event.value === -1 ? '조커' : event.value}`;
+      return `${name(event.seat)}님의 ${event.value === -1 ? '조커' : event.value} 타일이 공개되었습니다`;
     case 'player_eliminated':
-      return `${name(event.seat)}님 탈락!`;
+      return `${name(event.seat)}님이 탈락했습니다`;
     case 'player_forfeited':
-      return `${name(event.seat)}님이 재접속하지 않아 몰수패 처리됐습니다`;
+      return `${name(event.seat)}님이 돌아오지 않아 몰수패 처리되었습니다`;
     // react 등 토스트로 쓰지 않는 이벤트 — 훅에서 걸러지지만 타입상 방어
     default:
       return '';

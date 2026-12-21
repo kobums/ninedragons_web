@@ -35,6 +35,23 @@ export const GameOver: React.FC<GameOverProps> = ({
   const isWinner = winner === yourColor;
   const isDraw = winner === '';
 
+  const sides: { color: PlayerColor; name: string; wins: number }[] = [
+    { color: 'blue', name: blueName || '파랑', wins: blueWins },
+    { color: 'red', name: redName || '빨강', wins: redWins },
+  ];
+  const winnerName = winner === 'blue' ? blueName : redName;
+
+  // 낸 타일 — 손패 타일과 같은 그림(홀수 흰 면, 짝수 검은 면)
+  const renderTile = (color: PlayerColor, tile?: number) => (
+    <div
+      className={`history-tile ${color} ${
+        !tile ? 'empty' : tile % 2 === 1 ? 'odd' : 'even'
+      }`}
+    >
+      {tile ? tile : ''}
+    </div>
+  );
+
   const renderRoundHistory = () => {
     return Array.from({ length: 9 }, (_, index) => {
       const roundNum = index + 1;
@@ -44,39 +61,16 @@ export const GameOver: React.FC<GameOverProps> = ({
         <div key={roundNum} className="history-round">
           <div className="history-round-number">R{roundNum}</div>
           <div className="history-tiles">
-            <div className={`history-tile blue ${roundData?.winner === 'blue' ? 'winner-tile' : ''}`}>
-              {roundData?.blueTile ? (
-                <>
-                  <span className="tile-number">{roundData.blueTile}</span>
-                  <span className={roundData.blueTile % 2 === 1 ? 'white-circle' : 'black-circle'}>
-                    {roundData.blueTile % 2 === 1 ? '○' : '●'}
-                  </span>
-                </>
-              ) : (
-                <span className="no-tile">-</span>
-              )}
-            </div>
-            <div className="vs-divider">vs</div>
-            <div className={`history-tile red ${roundData?.winner === 'red' ? 'winner-tile' : ''}`}>
-              {roundData?.redTile ? (
-                <>
-                  <span className="tile-number">{roundData.redTile}</span>
-                  <span className={roundData.redTile % 2 === 1 ? 'white-circle' : 'black-circle'}>
-                    {roundData.redTile % 2 === 1 ? '○' : '●'}
-                  </span>
-                </>
-              ) : (
-                <span className="no-tile">-</span>
-              )}
-            </div>
+            {renderTile('blue', roundData?.blueTile)}
+            {renderTile('red', roundData?.redTile)}
           </div>
           {roundData?.winner && (
-            <div className={`history-winner-badge ${roundData.winner}`}>
-              {roundData.winner === 'blue' ? `${blueName || '파랑'} 승` : `${redName || '빨강'} 승`}
+            <div className={`history-result ${roundData.winner}`}>
+              {roundData.winner === 'blue' ? sides[0].name : sides[1].name} 승
             </div>
           )}
           {roundData && !roundData.winner && roundData.blueTile && roundData.redTile && (
-            <div className="history-winner-badge draw">무승부</div>
+            <div className="history-result draw">무승부</div>
           )}
         </div>
       );
@@ -86,35 +80,29 @@ export const GameOver: React.FC<GameOverProps> = ({
   return (
     <div className="game-over-overlay">
       <div className="game-over-modal">
-        <h1 className="game-over-title">게임 종료!</h1>
+        <h1 className="game-over-title">
+          {isDraw ? '무승부' : winnerName ? `${winnerName}님 승리` : `${winner === 'blue' ? '파랑' : '빨강'} 승리`}
+        </h1>
+        {!isDraw && yourColor && (
+          <p className="game-over-result">
+            {isWinner ? '승리했습니다' : '패배했습니다'}
+          </p>
+        )}
 
-        <div className="final-score">
-          <div className={`final-score-item blue ${winner === 'blue' ? 'winner' : ''}`}>
-            <span className="color-label">{blueName || '파랑'}</span>
-            <span className="score-value">{blueWins}</span>
-          </div>
-          <div className="score-divider">:</div>
-          <div className={`final-score-item red ${winner === 'red' ? 'winner' : ''}`}>
-            <span className="color-label">{redName || '빨강'}</span>
-            <span className="score-value">{redWins}</span>
-          </div>
-        </div>
-
-        <div className={`result-message ${isDraw ? 'draw' : isWinner ? 'win' : 'lose'}`}>
-          {isDraw ? (
-            <h2>무승부!</h2>
-          ) : isWinner ? (
-            <>
-              <h2>승리!</h2>
-              <p>축하합니다! 당신이 이겼습니다!</p>
-            </>
-          ) : (
-            <>
-              <h2>패배</h2>
-              <p>다음에는 더 잘할 수 있을 거예요!</p>
-            </>
-          )}
-        </div>
+        <ul className="final-score">
+          {sides.map((side) => (
+            <li key={side.color} className={`final-score-item ${side.color}`}>
+              <span className="final-score-name">
+                <span className="final-score-name-text">
+                  {side.name}
+                  {yourColor === side.color && ' (나)'}
+                </span>
+                {winner === side.color && <span className="ui-tag">승리</span>}
+              </span>
+              <span className="final-score-value">{side.wins}승</span>
+            </li>
+          ))}
+        </ul>
 
         <div className="round-history-section">
           <h3 className="history-title">라운드 결과</h3>
@@ -123,31 +111,33 @@ export const GameOver: React.FC<GameOverProps> = ({
           </div>
         </div>
 
-        {rematchOffered && !requested && !expired && (
-          <p className="rematch-offer">상대가 재대결을 원합니다!</p>
-        )}
-        <button
-          className="play-again-btn"
-          disabled={requested || expired}
-          onClick={() => {
-            setRequested(true);
-            onRematch();
-          }}
-        >
-          {expired
-            ? '재대결 시간 만료'
-            : requested
-              ? '상대 수락 대기 중...'
-              : rematchOffered
-                ? '🔁 재대결 수락'
-                : '🔁 재대결 신청'}
-        </button>
-        {!expired && (
-          <p className="rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
-        )}
-        <button className="secondary-btn" onClick={onPlayAgain}>
-          새 게임 찾기
-        </button>
+        <div className="game-over-actions">
+          {rematchOffered && !requested && !expired && (
+            <p className="rematch-offer">상대가 재대결을 신청했습니다</p>
+          )}
+          <button
+            className="play-again-btn"
+            disabled={requested || expired}
+            onClick={() => {
+              setRequested(true);
+              onRematch();
+            }}
+          >
+            {expired
+              ? '재대결 시간 만료'
+              : requested
+                ? '상대 수락 대기 중...'
+                : rematchOffered
+                  ? '재대결 수락'
+                  : '재대결 신청'}
+          </button>
+          {!expired && (
+            <p className="rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
+          )}
+          <button className="secondary-btn" onClick={onPlayAgain}>
+            게임 선택으로
+          </button>
+        </div>
       </div>
     </div>
   );

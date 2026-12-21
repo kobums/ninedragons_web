@@ -30,12 +30,12 @@
 
 .reaction-pop-name {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-body);
-  background: rgba(250, 249, 245, 0.9);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--color-hairline);
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,34 +1,31 @@
 /* 마이티 카드 한 장 — 실물 트럼프 결.
-   상아빛 종이 몸통 + 모서리 인덱스(우하단 180°) + 중앙 문양.
-   다크 보드(--color-surface-dark) 위에 놓인다. */
+   흰 종이 몸통 + 모서리 인덱스(우하단 180°) + 중앙 문양.
+   그림자 없이 헤어라인으로 구분한다. */
 
 .mt-card {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--card-face-edge) 100%);
-  border: 1px solid rgba(20, 20, 19, 0.28);
+  background: var(--card-face);
+  border: 1px solid rgba(0, 0, 0, 0.28);
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   user-select: none;
   padding: 0;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.18),
-    0 2px 6px rgba(20, 20, 19, 0.12);
 }
 
 .mt-card-md {
   width: 44px;
   height: 62px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
 }
 
 .mt-card-sm {
   width: 32px;
   height: 45px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 /* ---------- 모서리 인덱스 ---------- */
@@ -94,7 +91,7 @@
   font-size: 18px;
 }
 
-/* 코트 카드(J/Q/K): 세리프 대문자 + 작은 문양, 이중 프레임 */
+/* 코트 카드(J/Q/K): 대문자 + 작은 문양, 이중 프레임 */
 .mt-card-court {
   display: flex;
   flex-direction: column;
@@ -110,18 +107,24 @@
 }
 
 .mt-card-md .mt-card-court {
-  width: 24px;
-  height: 34px;
+  width: 22px;
+  height: 32px;
 }
 
+/* 작은 카드에는 프레임을 그릴 자리가 없다 — 큰 글자만 남긴다 */
 .mt-card-sm .mt-card-court {
-  width: 17px;
-  height: 24px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.mt-card-sm .mt-card-court-suit {
+  display: none;
 }
 
 .mt-card-court-letter {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mt-card-md .mt-card-court-letter {
@@ -129,15 +132,11 @@
 }
 
 .mt-card-sm .mt-card-court-letter {
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .mt-card-md .mt-card-court-suit {
   font-size: 8px;
-}
-
-.mt-card-sm .mt-card-court-suit {
-  font-size: 6px;
 }
 
 /* ---------- 잉크 색 ---------- */
@@ -152,29 +151,40 @@
 
 /* ---------- 조커 ---------- */
 
+/* 조커는 문양이 없다 — 이름 글자와 보라 잉크로 구분한다 */
 .mt-card.joker {
-  color: var(--tc-special, #7c5cad);
-  background:
-    linear-gradient(170deg, var(--card-face) 0%, var(--tc-special-tint) 100%);
+  color: var(--tc-special);
 }
 
 .mt-card.joker .mt-card-index.jk .mt-card-index-rank {
   line-height: 1.05;
 }
 
-.mt-card-md .mt-card-jester {
-  font-size: 24px;
+.mt-card-joker-name {
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.mt-card-sm .mt-card-jester {
-  font-size: 17px;
+.mt-card-md .mt-card-joker-name {
+  font-size: 11px;
+}
+
+.mt-card-sm .mt-card-joker-name {
+  font-size: 10px;
+}
+
+/* 작은 조커는 귀퉁이 표기 없이 이름만 */
+.mt-card-sm.joker .mt-card-index {
+  display: none;
 }
 
 /* ---------- 버튼 상태 ---------- */
 
 button.mt-card {
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  transition: transform 0.12s ease, opacity 0.12s ease;
 }
 
 button.mt-card:disabled {
@@ -186,17 +196,18 @@ button.mt-card:not(:disabled):hover {
   transform: translateY(-4px);
 }
 
+/* 키티에서 받은 3장 — 진한 테두리로만 구분한다 */
+.mt-card.highlighted {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
 .mt-card.selected {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  border-color: var(--color-primary-focus);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
   transform: translateY(-6px);
 }
 
 button.mt-card.selected:not(:disabled):hover {
   transform: translateY(-6px);
-}
-
-/* 키티 카드 하이라이트 */
-.mt-card.highlighted {
-  box-shadow: 0 0 0 2px var(--color-accent-amber);
 }

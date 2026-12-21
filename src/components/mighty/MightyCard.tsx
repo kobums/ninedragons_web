@@ -21,7 +21,7 @@ interface MightyCardProps {
 }
 
 // 카드 한 장 — 실물 트럼프 결: 좌상단 인덱스(랭크+문양) + 우하단 180° 미러
-// + 중앙 문양. J/Q/K 는 코트 카드 프레임, A 는 큰 단일 문양, 조커는 전용.
+// + 중앙 문양. J/Q/K 는 코트 카드 프레임, A 는 큰 단일 문양, 조커는 이름 글자.
 // onClick 이 있으면 <button>, 없으면 표시 전용 <div>.
 export function MightyCard({
   card,
@@ -61,9 +61,7 @@ export function MightyCard({
         <span className="mt-card-index-rank">J</span>
         <span className="mt-card-index-rank">K</span>
       </span>
-      <span className="mt-card-jester" aria-hidden="true">
-        🃏
-      </span>
+      <span className="mt-card-joker-name">조커</span>
       <span className="mt-card-index br jk">
         <span className="mt-card-index-rank">J</span>
         <span className="mt-card-index-rank">K</span>

@@ -8,10 +8,9 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(0, 0, 0, 0.35);
-  color: #f4f1ea;
+  color: var(--color-on-dark);
   font-size: 16px;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
   font-family: var(--font-display);
   cursor: pointer;
   backdrop-filter: blur(4px);
@@ -41,7 +40,7 @@
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: rgba(20, 20, 19, 0.55);
+  background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -57,18 +56,23 @@
   flex-direction: column;
   border-radius: var(--radius-lg, 16px);
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-modal);
 }
 
 /* 크림 무드 (종이 결) — 구룡투·다빈치·쇼텐토텐 계열 */
 .game-info-modal.cream {
-  background: var(--color-surface-card);
+  /* 다크 게임 안에서 떠도 라이트 값으로 */
+  --color-primary-ink: var(--color-primary);
+  --color-primary-tint: rgba(0, 102, 204, 0.1);
+  background: var(--color-canvas);
   border: 1px solid var(--color-hairline);
   color: var(--color-ink);
 }
 
 /* 다크 무드 — 마이티·마피아·아발론 계열 */
 .game-info-modal.dark {
+  --color-primary-ink: var(--color-primary-on-dark);
+  --color-primary-tint: rgba(41, 151, 255, 0.16);
   background: var(--color-surface-dark-elevated);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--color-on-dark);
@@ -95,7 +99,8 @@
   font-weight: 600;
   letter-spacing: var(--tracking-uppercase, 0.12em);
   text-transform: uppercase;
-  color: var(--color-primary);
+  /* 누르는 요소가 아니라서 파랑을 쓰지 않는다 */
+  color: var(--color-muted);
   margin-bottom: 2px;
 }
 
@@ -126,7 +131,7 @@
 }
 
 .game-info-modal.cream .game-info-close {
-  color: var(--color-ink-soft, #6b6a66);
+  color: var(--color-muted);
 }
 
 .game-info-modal.dark .game-info-close {
@@ -138,13 +143,15 @@
   padding: 16px 20px 22px;
 }
 
+/* caption-strong — 14px / 600 */
 .game-info-body h3 {
   margin: 16px 0 6px;
-  font-size: var(--text-caption-uppercase, 11.5px);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
   font-weight: 600;
-  letter-spacing: var(--tracking-uppercase, 0.12em);
-  text-transform: uppercase;
-  color: var(--color-primary);
+  line-height: 1.29;
+  letter-spacing: var(--tracking-caption);
+  color: inherit;
 }
 
 .game-info-body section:first-child h3 {
@@ -160,8 +167,8 @@
 }
 
 .game-info-body li {
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: var(--text-body-sm);
+  line-height: 1.43;
 }
 
 .game-info-modal.cream .game-info-body li {
@@ -169,7 +176,7 @@
 }
 
 .game-info-modal.cream .game-info-body li::marker {
-  color: var(--color-primary);
+  color: var(--color-muted-soft);
 }
 
 .game-info-modal.dark .game-info-body li {
@@ -177,5 +184,9 @@
 }
 
 .game-info-modal.dark .game-info-body li::marker {
-  color: var(--color-primary);
+  color: var(--color-on-dark-soft);
+}
+
+.game-info-modal.dark .game-info-eyebrow {
+  color: var(--color-on-dark-soft);
 }

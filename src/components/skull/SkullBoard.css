@@ -1,4 +1,4 @@
-/* 스컬 보드 — 그을린 태번 다크 + 장미/본 화이트 포인트.
+/* 스컬 보드 — 흰 바탕 + 중립 패널. 색은 원반(장미·해골)에만 쓴다.
    좌석 타일 그리드는 반응형 2열 (280px 오버플로 금지, 터치 44px+).
    팔레트는 SkullApp.css 의 sk-scope 변수만 사용한다. */
 
@@ -7,12 +7,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(
-    170deg,
-    var(--sk-dark-elevated) 0%,
-    var(--sk-dark) 100%
-  );
-  color: var(--color-on-dark);
+  background: var(--sk-dark);
+  color: var(--color-ink);
   padding: var(--space-sm);
   padding-bottom: 110px; /* 하단 확인 바 자리 */
   box-sizing: border-box;
@@ -37,9 +33,9 @@
 }
 
 .sk-toast {
-  background: rgba(18, 11, 9, 0.92);
-  border: 1px solid rgba(228, 116, 133, 0.3);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
@@ -59,21 +55,19 @@
   }
 }
 
-/* ---------- 단계 배너 ---------- */
+/* ---------- 상단 단계 ---------- */
 
+/* 상자 없이 글자만 — 오른쪽 위 규칙 버튼 자리는 비워 둔다 */
 .sk-phase-banner {
   width: 100%;
   max-width: 560px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
+  padding: 6px 52px 2px 4px;
   box-sizing: border-box;
-  text-align: center;
-  background: var(--sk-amber-tint);
-  border: 1px solid rgba(232, 165, 90, 0.35);
+  text-align: left;
 }
 
 .sk-phase-title {
@@ -81,30 +75,28 @@
   font-weight: var(--weight-display);
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--sk-amber-strong);
+  color: var(--color-ink);
 }
 
 .sk-phase-sub {
   font-size: var(--text-caption);
   color: var(--sk-fog);
+  word-break: keep-all;
 }
 
 .sk-deadline {
   margin-left: 10px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--text-body-sm);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--sk-fog);
-  font-size: var(--text-body-sm);
 }
 
 .sk-deadline.urgent {
-  color: var(--sk-danger);
-  animation: sk-deadline-pulse 1s ease infinite;
-}
-
-@keyframes sk-deadline-pulse {
-  50% {
-    opacity: 0.55;
-  }
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 /* ---------- 좌석 타일 그리드 ---------- */
@@ -114,7 +106,7 @@
   max-width: 560px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 @media (min-width: 520px) {
@@ -124,16 +116,15 @@
 }
 
 .sk-tile {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-height: 96px;
-  padding: 10px;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-on-dark);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-surface-card);
+  color: var(--color-ink);
   text-align: left;
   font: inherit;
   box-sizing: border-box;
@@ -145,42 +136,20 @@
   opacity: 1; /* 비활성은 흐림 대신 그대로 — 탈락만 dead 로 흐린다 */
 }
 
-.sk-tile.me {
-  border-color: rgba(232, 165, 90, 0.45);
-}
-
+/* 지금 차례 — 안쪽 파란 링 */
 .sk-tile.turn {
-  border-color: var(--sk-amber);
-  box-shadow: 0 0 0 1px var(--sk-amber) inset;
-  background: var(--sk-amber-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
-.sk-tile.challenger {
-  border-color: rgba(228, 116, 133, 0.6);
-  background: var(--sk-rose-tint);
-}
-
+/* 도전자가 뒤집을 수 있는 더미 — 선택지 버튼 모양 (흰 바탕 + 헤어라인) */
 .sk-tile.tappable {
   cursor: pointer;
-  border-color: var(--sk-rose);
-  box-shadow: 0 0 0 1px var(--sk-rose) inset;
-  animation: sk-tappable-pulse 1.6s ease infinite;
-}
-
-.sk-tile.tappable:active {
-  transform: scale(0.97);
-}
-
-@keyframes sk-tappable-pulse {
-  50% {
-    box-shadow:
-      0 0 0 1px var(--sk-rose) inset,
-      0 0 14px rgba(228, 116, 133, 0.35);
-  }
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
 
 .sk-tile.dead {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .sk-tile-head {
@@ -192,177 +161,154 @@
 }
 
 .sk-tile-name {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
   font-size: var(--text-body-sm);
+}
+
+.sk-tile-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sk-turn-mark {
-  color: var(--sk-amber-strong);
-  margin-right: 4px;
-}
-
-/* 점수 꽃 — 2점 선취, 미획득 슬롯은 흐리게 */
+/* 점수 — 2점 선취 */
 .sk-tile-points {
   flex-shrink: 0;
-  display: inline-flex;
-  gap: 1px;
   font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.sk-point {
-  opacity: 0.18;
-  filter: grayscale(1);
-}
-
-.sk-point.won {
-  opacity: 1;
-  filter: none;
-}
-
-/* ---------- 더미(카드 뒷면 스택) ---------- */
+/* ---------- 더미(뒷면 원반 스택) ---------- */
 
 .sk-tile-stack {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  min-height: 28px;
   flex-wrap: wrap;
 }
 
 .sk-stack-discs {
   display: inline-flex;
-  align-items: flex-end;
-  padding-left: 4px;
+  align-items: center;
+  padding-left: 10px;
 }
 
-/* 카드 뒷면 원판 — 어두운 로즈우드 + 꽃문양 */
+/* 뒷면 원반 — 무늬 없는 단색 + 헤어라인 */
 .sk-stack-disc {
   width: 26px;
   height: 26px;
   margin-left: -10px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(228, 116, 133, 0.45);
-  background:
-    radial-gradient(
-      circle at 35% 30%,
-      rgba(255, 255, 255, 0.14),
-      rgba(255, 255, 255, 0) 60%
-    ),
-    rgb(51, 29, 30);
-  box-shadow:
-    inset 0 0 0 3px rgba(0, 0, 0, 0.3),
-    0 2px 4px rgba(0, 0, 0, 0.45);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transform: translateY(calc(var(--i, 0) * -2px));
+  background: var(--color-surface-cream-strong);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-sizing: border-box;
 }
 
-.sk-stack-disc::after {
-  content: '✿';
-  font-size: 11px;
-  line-height: 1;
-  color: rgba(228, 116, 133, 0.55);
-}
-
-.sk-stack-count {
+.sk-stack-count,
+.sk-stack-none,
+.sk-hand-count {
   font-size: var(--text-caption);
   color: var(--sk-fog);
-  font-weight: 700;
-}
-
-.sk-stack-none {
-  font-size: var(--text-caption);
-  color: var(--sk-fog);
-  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 
 .sk-flip-hint {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 800;
-  color: var(--sk-rose-strong);
+  margin-left: auto;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-primary-ink);
 }
 
 .sk-tile-badges {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 4px 6px;
 }
 
-.sk-hand-count {
-  font-size: var(--text-caption-uppercase);
-  color: var(--sk-fog);
+.sk-tile-bid {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.sk-badge {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--color-on-dark);
-}
+/* ---------- 공통 패널 (공개된 카드 · 라운드 결과 · 내 영역 · 베팅) ---------- */
 
-.sk-badge.bid {
-  background: var(--sk-amber-tint);
-  color: var(--sk-amber-strong);
-  border: 1px solid rgba(232, 165, 90, 0.4);
-}
-
-.sk-badge.challenger {
-  background: var(--sk-rose-tint);
-  color: var(--sk-rose-strong);
-  border: 1px solid rgba(228, 116, 133, 0.45);
-}
-
-.sk-badge.passed {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--sk-fog);
-}
-
-.sk-badge.off {
-  background: rgba(217, 106, 106, 0.18);
-  color: var(--sk-danger);
-}
-
-.sk-tile-out {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: var(--text-body-sm);
-  color: var(--sk-bone);
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: var(--radius-lg);
-}
-
-/* ---------- 뒤집힌 카드 공개 스트립 ---------- */
-
-.sk-flip-strip {
+.sk-flip-strip,
+.sk-round-result,
+.sk-my-area,
+.sk-bid-panel {
   width: 100%;
   max-width: 560px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 14px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
 }
 
-.sk-flip-title {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--sk-fog);
+.sk-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--space-xs);
+  flex-wrap: wrap;
 }
+
+.sk-my-label {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-section-note {
+  font-size: var(--text-caption);
+  color: var(--sk-fog);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+/* ---------- 원반 (장미·해골) ----------
+   이름 글자가 얼굴이다. 장미는 장미색, 해골은 어두운 채움 — 게임 말의 색. */
+
+.sk-disc,
+.sk-mini-disc,
+.sk-flip-disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  border: none;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-on-dark);
+  white-space: nowrap;
+}
+
+.sk-disc.rose,
+.sk-mini-disc.rose,
+.sk-flip-disc.rose {
+  background: var(--sk-rose);
+}
+
+.sk-disc.skull,
+.sk-mini-disc.skull,
+.sk-flip-disc.skull {
+  background: var(--color-surface-dark);
+}
+
+/* ---------- 뒤집힌 카드 공개 스트립 ---------- */
 
 .sk-flip-cards {
   display: flex;
@@ -374,42 +320,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   width: 52px;
 }
 
-.sk-flip-icon {
+.sk-flip-disc {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    var(--sk-dark-elevated);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.3);
-}
-
-.sk-flip-card.rose .sk-flip-icon {
-  border-color: rgba(228, 116, 133, 0.6);
-}
-
-.sk-flip-card.skull .sk-flip-icon {
-  border-color: rgba(233, 226, 208, 0.55);
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    rgb(46, 40, 33);
+  font-size: var(--text-caption);
 }
 
 .sk-flip-card.reveal {
@@ -436,97 +354,36 @@
   white-space: nowrap;
 }
 
-/* ---------- 라운드 결과 배너 ---------- */
+/* ---------- 라운드 결과 ---------- */
 
 .sk-round-result {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  animation: sk-rr-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-
-.sk-round-result.success {
-  background: var(--sk-rose-tint);
-  border: 1px solid rgba(228, 116, 133, 0.5);
-}
-
-.sk-round-result.fail {
-  background: var(--sk-bone-tint);
-  border: 1px solid rgba(233, 226, 208, 0.4);
-}
-
-@keyframes sk-rr-pop {
-  from {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.sk-rr-icon {
-  font-size: 26px;
-  flex-shrink: 0;
-}
-
-.sk-rr-body {
-  display: flex;
-  flex-direction: column;
   gap: 2px;
-  min-width: 0;
+  animation: sk-toast-in 0.2s ease;
 }
 
 .sk-rr-title {
-  font-weight: 800;
+  font-weight: 600;
   font-size: var(--text-body-sm);
-}
-
-.sk-round-result.success .sk-rr-title {
-  color: var(--sk-rose-strong);
-}
-
-.sk-round-result.fail .sk-rr-title {
-  color: var(--sk-bone);
+  word-break: keep-all;
 }
 
 .sk-rr-sub {
   font-size: var(--text-caption);
   color: var(--sk-fog);
+  word-break: keep-all;
 }
 
 /* ---------- 내 영역 (더미 + 손패) ---------- */
 
 .sk-my-area {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: 12px;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.sk-my-label {
-  font-size: var(--text-caption);
-  color: var(--sk-fog);
-  font-weight: 700;
+  gap: var(--space-md);
 }
 
 .sk-my-stack,
 .sk-my-hand {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .sk-my-stack-cards {
@@ -536,30 +393,9 @@
 }
 
 .sk-mini-disc {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      rgba(255, 255, 255, 0.14),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    var(--sk-dark-elevated);
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3);
-}
-
-.sk-mini-disc.rose {
-  border-color: rgba(228, 116, 133, 0.5);
-}
-
-.sk-mini-disc.skull {
-  border-color: rgba(233, 226, 208, 0.45);
+  width: 36px;
+  height: 36px;
+  font-size: 11px;
 }
 
 .sk-hand-cards {
@@ -568,89 +404,28 @@
   gap: 10px;
 }
 
-/* 손패 원판 카드 — 실물 코스터 결: 이중 테두리 + 방사 질감 + 하이라이트 */
+/* 손패 원반 */
 .sk-disc {
-  width: 76px;
-  height: 76px;
-  border-radius: var(--radius-full);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font: inherit;
-  color: var(--color-on-dark);
-  background:
-    radial-gradient(
-      circle at 32% 26%,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    repeating-conic-gradient(
-      rgba(0, 0, 0, 0.1) 0deg 10deg,
-      rgba(0, 0, 0, 0) 10deg 20deg
-    ),
-    var(--sk-dark-elevated);
-  border: 3px solid rgba(233, 226, 208, 0.28);
-  box-shadow:
-    inset 0 0 0 4px rgba(0, 0, 0, 0.32),
-    inset 0 0 0 5px rgba(233, 226, 208, 0.14),
-    0 4px 10px rgba(0, 0, 0, 0.45);
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.sk-disc.rose {
-  border-color: rgba(228, 116, 133, 0.55);
-}
-
-.sk-disc.skull {
-  border-color: rgba(233, 226, 208, 0.55);
-  background:
-    radial-gradient(
-      circle at 32% 26%,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    repeating-conic-gradient(
-      rgba(0, 0, 0, 0.12) 0deg 10deg,
-      rgba(0, 0, 0, 0) 10deg 20deg
-    ),
-    rgb(46, 40, 33);
+  width: 72px;
+  height: 72px;
+  font-size: var(--text-body-md);
+  transition: transform 0.15s ease;
 }
 
 .sk-disc:not(:disabled) {
   cursor: pointer;
 }
 
-.sk-disc:not(:disabled):active {
-  transform: scale(0.95);
-}
-
+/* 선택 — 채움이 진해 안쪽 링이 묻히므로 흰 틈을 둔 바깥 링을 쓴다 */
 .sk-disc.selected {
   transform: translateY(-6px);
   box-shadow:
-    inset 0 0 0 4px rgba(0, 0, 0, 0.32),
-    inset 0 0 0 5px rgba(233, 226, 208, 0.14),
-    0 0 0 3px var(--sk-amber),
-    0 8px 16px rgba(0, 0, 0, 0.5);
+    0 0 0 2px var(--color-surface-card),
+    0 0 0 4px var(--color-primary-focus);
 }
 
 .sk-disc:disabled {
-  opacity: 0.75;
   cursor: default;
-}
-
-.sk-disc-face {
-  font-size: 26px;
-  line-height: 1;
-}
-
-.sk-disc-label {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 700;
-  color: var(--sk-fog);
 }
 
 .sk-my-empty {
@@ -661,71 +436,42 @@
 
 /* ---------- 베팅 패널 ---------- */
 
-.sk-bid-panel {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--sk-amber-tint);
-  border: 1px solid rgba(232, 165, 90, 0.4);
-}
-
-.sk-bid-title {
-  font-size: var(--text-body-sm);
-  font-weight: 700;
-  color: var(--sk-amber-strong);
-  text-align: center;
-}
-
 .sk-bid-stepper {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
 }
 
 .sk-step-button {
-  width: 48px;
-  height: 48px; /* 터치 44px+ */
+  width: 44px;
+  height: 44px; /* 터치 44px+ */
   border-radius: var(--radius-full);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-on-dark);
-  font-size: 22px;
-  font-weight: 800;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.sk-step-button:not(:disabled):active {
-  background: rgba(255, 255, 255, 0.16);
-}
-
 .sk-step-button:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .sk-bid-count {
-  min-width: 56px;
+  min-width: 96px;
   text-align: center;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-size: var(--text-display-sm);
-  color: var(--color-on-dark);
+  font-size: var(--text-title-lg);
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.sk-bid-hint {
-  font-size: var(--text-caption);
-  color: var(--sk-fog);
-  text-align: center;
 }
 
 .sk-bid-actions {
@@ -737,34 +483,25 @@
 
 .sk-bid-declare {
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 24px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-sm);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.sk-bid-declare:active {
-  background: var(--color-primary-active);
 }
 
 .sk-bid-pass {
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0 20px;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--sk-fog);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
   cursor: pointer;
-}
-
-.sk-bid-pass:active {
-  background: rgba(255, 255, 255, 0.08);
 }
 
 /* ---------- 하단 확인 바 (배치 확정) ---------- */
@@ -784,47 +521,43 @@
   flex-wrap: wrap;
   padding: 12px 14px;
   border-radius: var(--radius-lg);
-  background: var(--sk-dark-elevated);
-  border: 1px solid rgba(232, 165, 90, 0.45);
+  background: var(--color-canvas);
   box-shadow: var(--shadow-modal);
   animation: sk-toast-in 0.2s ease;
 }
 
 .sk-confirm-text {
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   min-width: 0;
+  word-break: keep-all;
 }
 
 .sk-confirm-actions {
   display: flex;
-  gap: var(--space-xxs);
+  gap: var(--space-xs);
   flex-shrink: 0;
 }
 
 .sk-confirm-button {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-sm);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.sk-confirm-button:active {
-  background: var(--color-primary-active);
 }
 
 .sk-cancel-button {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--sk-fog);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -843,21 +576,13 @@
     padding-bottom: 120px;
   }
 
-  .sk-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
   .sk-tile {
     padding: 8px;
   }
 
   .sk-disc {
-    width: 64px;
-    height: 64px;
-  }
-
-  .sk-disc-face {
-    font-size: 22px;
+    width: 60px;
+    height: 60px;
+    font-size: var(--text-body-sm);
   }
 }

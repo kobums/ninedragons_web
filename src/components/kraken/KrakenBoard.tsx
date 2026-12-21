@@ -6,9 +6,7 @@ import type {
   KRPlayerView,
 } from '../../types/kraken';
 import {
-  KR_CARD_ICON,
   KR_CARD_LABEL,
-  KR_ROLE_ICON,
   KR_ROLE_LABEL,
   KR_ROLE_POOL,
   KR_TOTAL_ROUNDS,
@@ -42,15 +40,15 @@ function toastText(event: KREvent, game: KRGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'round_start':
-      return '🃏 카드를 다시 나눕니다';
+      return '카드를 다시 나눕니다';
     case 'round_end':
-      return '🌀 라운드 종료 — 남은 카드를 회수합니다';
+      return '라운드가 끝났습니다';
     case 'claim':
       return `${name(event.seat)}님이 손패를 선언했습니다`;
     case 'auto_point':
-      return '⏳ 시간 초과 — 무작위로 지목되었습니다';
+      return '시간이 초과되어 무작위로 지목되었습니다';
     case 'timeout':
-      return '⏳ 시간이 초과되었습니다';
+      return '시간이 초과되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -60,6 +58,13 @@ function toastText(event: KREvent, game: KRGameState): string {
       return '';
   }
 }
+
+// 카드 앞면의 종류 클래스 — 보물·크라켄은 면 전체가 그 색이고,
+// 꽝(과 서버가 보낸 모르는 종류)은 흰 종이다
+const faceClass = (card: KRCard): string =>
+  card === 'treasure' || card === 'kraken'
+    ? `kr-face card-${card}`
+    : 'kr-face paper';
 
 export function KrakenBoard({
   game,
@@ -121,9 +126,8 @@ export function KrakenBoard({
     };
   }, [game.endsAt]);
   const remaining = game.endsAt > 0 ? Math.max(0, game.endsAt - now) : 0;
-  const clock = (ms: number) => {
+  const mmss = (ms: number) => {
     const s = Math.ceil(ms / 1000);
-    if (s < 60) return `${s}초`;
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
 
@@ -174,67 +178,66 @@ export function KrakenBoard({
   const treasurePct = Math.min(100, (found.treasure / treasureTotal) * 100);
 
   const reveal = game.lastReveal ?? null;
-  // 스냅샷마다 key 를 갈아 끼워 플립 연출을 다시 돌린다
+  // 스냅샷마다 key 를 갈아 끼워 등장 전환을 다시 돌린다
   const revealKey = reveal
     ? `${game.round}-${game.revealsLeft}-${reveal.seat}-${reveal.bySeat}-${reveal.card}`
     : 'none';
 
-  const headline = (() => {
-    if (isRoundEnd) return '🌀 라운드 정산';
-    if (isSpectator) return `${nameOf(game.currentSeat)}님이 지목 중`;
-    if (isMyTurn) return '🎯 내 차례 — 카드를 지목하세요';
-    return `${nameOf(game.currentSeat)}님이 지목 중`;
+  // 배너 제목 — 누구 차례인지 (라운드 정산 중이면 라운드 종료)
+  const phaseTitle = (() => {
+    if (isRoundEnd) return `라운드 ${game.round} 종료`;
+    if (isMyTurn) return '내 차례입니다';
+    return `${nameOf(game.currentSeat)}님 차례입니다`;
   })();
 
-  const subline = (() => {
+  // 배너 보조 문구 — 지금 할 일 한 가지 (없으면 비운다)
+  const phaseSub = (() => {
     if (isRoundEnd)
-      return '남은 카드를 모두 회수해 다음 라운드에 다시 나눕니다';
-    if (isSpectator) return '관전 중 — 카드 내용은 공개된 것만 보입니다';
-    if (isMyTurn)
-      return '자기 자신을 제외한 다른 참가자의 뒷면 카드 1장을 탭하세요';
-    return '토론으로 정보를 나누고, 지목권이 오길 기다리세요';
+      return game.round < KR_TOTAL_ROUNDS
+        ? '곧 다음 라운드를 시작합니다'
+        : '마지막 라운드가 끝났습니다';
+    if (isMyTurn) return '다른 사람의 카드 한 장을 고르세요';
+    return '';
   })();
 
   return (
-    <div className="kr-scope kr-board">
+    <div className={`kr-board${isSpectator ? ' spectator' : ''}`}>
       <div className="kr-toasts">
-        {toasts.map((toast) => (
-          <div key={toast.id} className="kr-toast">
-            {toastText(toast.event, game)}
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const text = toastText(toast.event, game);
+          return text ? (
+            <div key={toast.id} className="kr-toast">
+              {text}
+            </div>
+          ) : null;
+        })}
       </div>
 
-      {/* 상단 — 라운드 / 남은 공개 수 / 카운트다운 */}
-      <div className={`kr-status-bar ${game.phase}`}>
-        <div className="kr-status-row">
-          <span className="kr-status-chip">
-            라운드 {game.round}/{KR_TOTAL_ROUNDS}
-          </span>
-          <span className="kr-status-chip">남은 공개 {game.revealsLeft}</span>
+      {/* 상단 단계 배너 — 누구 차례 + 남은 시간 */}
+      <div className="kr-status-bar">
+        <span className="kr-status-title">
+          {phaseTitle}
           {game.endsAt > 0 && (
             <span
-              className={`kr-timer ${remaining <= 10_000 ? 'urgent' : ''}`}
+              className={`kr-timer ${
+                isRevealing && remaining <= 10_000 ? 'urgent' : ''
+              }`}
             >
-              ⏱ {clock(remaining)}
+              {mmss(remaining)}
             </span>
           )}
-        </div>
-        <span className="kr-status-title">{headline}</span>
-        <span className="kr-status-sub">{subline}</span>
+        </span>
+        {phaseSub && <span className="kr-status-sub">{phaseSub}</span>}
       </div>
 
-      {/* 공개 진척 — 보물 n/N + 크라켄 표시 */}
+      {/* 공개 진척 — 보물 n/N + 라운드·남은 공개 수 */}
       <div className="kr-progress">
         <div className="kr-progress-head">
           <span className="kr-progress-label">
-            💎 보물 {found.treasure}/{found.treasureTotal}
+            보물 {found.treasure}/{found.treasureTotal}
           </span>
-          <span
-            className={`kr-kraken-mark ${found.kraken > 0 ? 'hit' : ''}`}
-            title="크라켄 공개 여부"
-          >
-            {found.kraken > 0 ? '🐙 크라켄 공개!' : '☠ 크라켄 미공개'}
+          <span className="kr-progress-meta">
+            라운드 {game.round}/{KR_TOTAL_ROUNDS} · 남은 공개 {game.revealsLeft}
           </span>
         </div>
         <div className="kr-progress-track">
@@ -242,81 +245,62 @@ export function KrakenBoard({
         </div>
       </div>
 
-      {/* 내 역할 카드 — 본인만 (은닉 스냅샷: 관전자는 yourRole 부재) */}
+      {/* 내 역할 카드 — 본인만 (은닉 스냅샷: 관전자는 yourRole 부재).
+          역할이 곧 진영이라 역할 이름을 진영 글자색으로 쓴다 */}
       {!isSpectator && role !== '' && (
-        <div key={`role-${role}`} className={`kr-role-card role-${role}`}>
+        <div key={`role-${role}`} className="kr-role-card">
+          <span className="kr-role-label">내 역할</span>
           <div className="kr-role-head">
-            <span className="kr-role-icon">{KR_ROLE_ICON[role]}</span>
-            <span className="kr-role-name">{KR_ROLE_LABEL[role]}</span>
+            <span className={`kr-role-name ${role}`}>{KR_ROLE_LABEL[role]}</span>
           </div>
           <p className="kr-role-desc">
             {role === 'expedition'
-              ? '보물 전부를 찾아내면 이깁니다 — 크라켄이 열리면 집니다'
-              : '크라켄을 열게 유도하거나 4라운드까지 시간을 끄세요'}
+              ? '보물을 모두 찾으면 이깁니다. 크라켄이 열리면 집니다.'
+              : `크라켄이 열리거나 ${KR_TOTAL_ROUNDS}라운드가 끝날 때까지 버티면 이깁니다.`}
           </p>
           {pool && (
             <p className="kr-role-pool">
-              역할 풀 🗺 {pool.expedition} · 💀 {pool.skeleton} (총{' '}
-              {pool.expedition + pool.skeleton}장 중 {players.length}장만 배분 —
-              실제 진영 구성은 아무도 모릅니다)
+              <span className="kr-role-pool-label">역할 풀</span>
+              {KR_ROLE_LABEL.expedition} {pool.expedition} ·{' '}
+              {KR_ROLE_LABEL.skeleton} {pool.skeleton}
             </p>
           )}
         </div>
       )}
       {isSpectator && (
-        <div className="kr-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
+        <p className="kr-spectator-note">
+          관전 중입니다. 비공개 정보는 보이지 않습니다.
+        </p>
       )}
 
-      {/* 공개 연출 — 방금 뒤집힌 카드 */}
+      {/* 방금 뒤집힌 카드 — 카드 얼굴 + 한 줄 */}
       {reveal && (
-        <div key={revealKey} className={`kr-reveal card-${reveal.card}`}>
-          <span className="kr-reveal-card">{KR_CARD_ICON[reveal.card]}</span>
+        <div key={revealKey} className="kr-reveal">
+          <span className={`play-card kr-reveal-card ${faceClass(reveal.card)}`}>
+            <span className="play-card-name">{KR_CARD_LABEL[reveal.card]}</span>
+          </span>
           <span className="kr-reveal-text">
             {reveal.message ??
-              `${nameOf(reveal.bySeat)} → ${nameOf(reveal.seat)}님의 카드: ${
-                KR_CARD_LABEL[reveal.card]
-              }`}
+              `${nameOf(reveal.bySeat)}님이 ${nameOf(reveal.seat)}님의 카드를 열었습니다`}
           </span>
         </div>
       )}
 
-      {/* 라운드 정산 */}
-      {isRoundEnd && (
-        <div className="kr-round-end">
-          <span className="kr-round-end-title">
-            라운드 {game.round} 종료
-          </span>
-          <span className="kr-round-end-sub">
-            {game.round < KR_TOTAL_ROUNDS
-              ? `잠시 후 라운드 ${game.round + 1} — 각자 ${Math.max(
-                  1,
-                  6 - (game.round + 1),
-                )}장씩 다시 받습니다`
-              : '마지막 라운드가 끝났습니다'}
-          </span>
-        </div>
-      )}
-
-      {/* 내 손패 — 뒷면 카드 위에 나만 보이는 내용 배지 */}
+      {/* 내 손패 — 나만 보는 앞면 */}
       {!isSpectator && (
         <div className="kr-my-hand">
           <div className="kr-section-head">
             <span className="kr-section-title">내 손패</span>
-            <span className="kr-section-note">
-              {yourHand.length > 0
-                ? '나만 볼 수 있습니다'
-                : '남은 카드가 없습니다'}
-            </span>
+            <span className="kr-section-note">{yourHand.length}장</span>
           </div>
           <div className="kr-hand-row">
             {yourHand.map((card: KRCard, i) => (
-              <div key={i} className={`kr-hand-card card-${card}`}>
-                <span className="kr-hand-icon">{KR_CARD_ICON[card]}</span>
-                <span className="kr-hand-label">{KR_CARD_LABEL[card]}</span>
-              </div>
+              <span key={i} className={`play-card kr-hand-card ${faceClass(card)}`}>
+                <span className="play-card-name">{KR_CARD_LABEL[card]}</span>
+              </span>
             ))}
             {yourHand.length === 0 && (
-              <span className="kr-hand-empty">— 전부 공개되었습니다 —</span>
+              <span className="kr-hand-empty">남은 카드가 없습니다</span>
             )}
           </div>
         </div>
@@ -335,8 +319,7 @@ export function KrakenBoard({
               key={p.seat}
               className={[
                 'kr-seat',
-                isMe ? 'me' : '',
-                p.seat === game.currentSeat ? 'active' : '',
+                p.seat === game.currentSeat ? 'current' : '',
                 targetable ? 'targetable' : '',
               ]
                 .filter(Boolean)
@@ -344,18 +327,17 @@ export function KrakenBoard({
             >
               <div className="kr-seat-head">
                 <span className="kr-seat-name">
-                  {p.seat === game.currentSeat && '🎯 '}
                   {p.name}
                   {isMe && ' (나)'}
                 </span>
-                <span className="kr-seat-badges">
-                  {p.bot && <span className="kr-badge">🤖</span>}
-                  {offline && <span className="kr-badge off">끊김</span>}
-                  <span className="kr-badge count">{p.handCount}장</span>
-                </span>
+                <span className="kr-seat-count">{p.handCount}장</span>
+              </div>
+              <div className="kr-seat-badges">
+                {p.bot && <span className="ui-tag">봇</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </div>
 
-              {/* 미공개 카드 뒷면 — 내 차례에 탭하면 하단 확정 바가 뜬다 */}
+              {/* 미공개 카드 뒷면 — 내 차례에 탭하면 하단 확인 바가 뜬다 */}
               <div className="kr-back-row">
                 {Array.from({ length: Math.max(0, p.handCount) }).map(
                   (_, i) => (
@@ -376,9 +358,7 @@ export function KrakenBoard({
                       onClick={() => handleCardTap(p, i)}
                       disabled={!targetable}
                       aria-label={`${p.name}님의 ${i + 1}번째 카드`}
-                    >
-                      🂠
-                    </button>
+                    />
                   ),
                 )}
                 {p.handCount === 0 && (
@@ -390,23 +370,20 @@ export function KrakenBoard({
               {revealed.length > 0 && (
                 <div className="kr-revealed-row">
                   {revealed.map((card, i) => (
-                    <span
-                      key={i}
-                      className={`kr-revealed-chip card-${card}`}
-                      title={KR_CARD_LABEL[card]}
-                    >
-                      {KR_CARD_ICON[card]}
+                    <span key={i} className={`play-card mini ${faceClass(card)}`}>
+                      {KR_CARD_LABEL[card]}
                     </span>
                   ))}
                 </div>
               )}
 
-              {/* 선언 pill — 거짓일 수 있다 */}
+              {/* 선언 — 거짓일 수 있다 */}
               {claim && (
-                <span className="kr-claim-pill">
-                  선언 💎 {claim.treasure}
-                  {claim.kraken ? ' · 🐙 있음' : ''}
-                </span>
+                <p className="kr-claim-line">
+                  <span className="kr-claim-label">선언</span>
+                  {KR_CARD_LABEL.treasure} {claim.treasure}
+                  {claim.kraken ? ` · ${KR_CARD_LABEL.kraken} 있음` : ''}
+                </p>
               )}
             </div>
           );
@@ -418,7 +395,6 @@ export function KrakenBoard({
         <div className="kr-claim-box">
           <div className="kr-section-head">
             <span className="kr-section-title">손패 선언</span>
-            <span className="kr-section-note">거짓말해도 됩니다</span>
           </div>
           <div className="kr-claim-controls">
             <div className="kr-stepper">
@@ -431,7 +407,9 @@ export function KrakenBoard({
               >
                 −
               </button>
-              <span className="kr-step-value">💎 {claimTreasure}</span>
+              <span className="kr-step-value">
+                {KR_CARD_LABEL.treasure} {claimTreasure}
+              </span>
               <button
                 type="button"
                 className="kr-step-button"
@@ -450,13 +428,15 @@ export function KrakenBoard({
               onClick={() => setClaimKraken((v) => !v)}
               aria-pressed={claimKraken}
             >
-              🐙 크라켄 {claimKraken ? '있음' : '없음'}
+              {KR_CARD_LABEL.kraken} {claimKraken ? '있음' : '없음'}
             </button>
           </div>
-          <p className="kr-claim-summary">
+          <p className={`kr-claim-summary ${claimOverflow ? 'over' : ''}`}>
             {claimOverflow
-              ? `손패는 ${maxTreasure}장뿐입니다 — 수를 줄여주세요`
-              : `💎 ${claimTreasure} · 🐙 ${claimKraken ? 1 : 0} · ⬜ ${claimBlank} (총 ${maxTreasure}장)`}
+              ? `손패는 ${maxTreasure}장뿐입니다`
+              : `${KR_CARD_LABEL.treasure} ${claimTreasure} · ${KR_CARD_LABEL.kraken} ${
+                  claimKraken ? 1 : 0
+                } · ${KR_CARD_LABEL.blank} ${claimBlank}`}
           </p>
           <button
             type="button"
@@ -464,17 +444,16 @@ export function KrakenBoard({
             onClick={handleClaim}
             disabled={!canClaim}
           >
-            선언하기
+            선언
           </button>
         </div>
       )}
 
-      {/* 하단 확정 바 — 카드 탭 후 지목 확정 */}
+      {/* 하단 확인 바 — 카드 탭 후 지목 확정 */}
       {selected && canPoint && (
         <div className="kr-confirm-bar">
           <span className="kr-confirm-text">
-            {nameOf(selected.seat)}님의 {selected.index + 1}번째 카드를
-            뒤집을까요?
+            {nameOf(selected.seat)}님의 {selected.index + 1}번째 카드를 엽니다
           </span>
           <div className="kr-confirm-actions">
             <button

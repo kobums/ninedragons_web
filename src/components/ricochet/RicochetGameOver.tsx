@@ -30,6 +30,7 @@ function deriveWinnerSeats(
   return players.filter((p) => p.score === best).map((p) => p.seat);
 }
 
+// 종료 화면 — 제목 한 줄, 내 결과 한 줄, 순위표, 버튼 둘.
 export function RicochetGameOver({
   game,
   result,
@@ -52,68 +53,65 @@ export function RicochetGameOver({
   );
   const rankOf = (score: number) =>
     standings.filter((p) => p.score > score).length + 1;
-  const totalTaken = players.reduce((sum, p) => sum + p.score, 0);
+
+  const title =
+    winnerNames.length > 1
+      ? `${winnerNames.join(', ')} 공동 승리`
+      : winnerNames.length === 1
+        ? `${winnerNames[0]} 승리`
+        : '게임 종료';
 
   return (
     <div className="rr-scope rr-game-over">
       <div className="rr-game-over-container">
-        <span className="rr-over-mark">🤖</span>
-        <h1 className="rr-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
-        </h1>
-        <p className="rr-over-sub">
-          {result?.message ??
-            game.result?.message ??
-            `목표 ${game.goalTotal}개 중 ${totalTaken}개를 나눠 가졌습니다`}
-        </p>
+        <h1 className="rr-over-title">{title}</h1>
         {game.yourSeat >= 0 && (
-          <p className={`rr-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="rr-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
-        <div className="rr-over-list">
-          {standings.map((p) => {
-            const isWinner = winnerSeats.includes(p.seat);
-            return (
-              <div
-                key={p.seat}
-                className={`rr-over-card ${isWinner ? 'winner' : ''}`}
-              >
-                <span className="rr-over-name">
-                  <span className="rr-over-rank">{rankOf(p.score)}</span>
-                  {isWinner && '👑 '}
+        <ul className="rr-over-roster">
+          {standings.map((p) => (
+            <li key={p.seat} className="rr-over-row">
+              <span className="rr-over-name">
+                <span className="rr-over-rank">{rankOf(p.score)}위</span>
+                <span className="rr-over-name-text">
                   {p.name}
                   {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
                 </span>
-                <span className="rr-over-score">목표 {p.score}개</span>
-              </div>
-            );
-          })}
-        </div>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {winnerSeats.includes(p.seat) && (
+                  <span className="ui-tag">승리</span>
+                )}
+              </span>
+              <span className="rr-over-score">목표 {p.score}개</span>
+            </li>
+          ))}
+        </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="rr-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="rr-over-primary"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="rr-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'rr-over-secondary' : 'rr-over-primary'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="rr-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

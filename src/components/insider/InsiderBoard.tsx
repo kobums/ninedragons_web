@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { IDEvent, IDGameState, IDPlayerView } from '../../types/insider';
-import { ID_ROLE_ICON, ID_ROLE_LABEL } from '../../types/insider';
+import type {
+  IDEvent,
+  IDGameState,
+  IDPlayerView,
+  IDRole,
+} from '../../types/insider';
+import { ID_ROLE_LABEL } from '../../types/insider';
 import type { IDToast } from '../../hooks/useInsiderGameState';
 import './InsiderBoard.css';
 
@@ -13,6 +18,13 @@ interface InsiderBoardProps {
   onOpenVote: () => void;
   onVote: (seat: number) => void;
 }
+
+// 역할 카드의 한 줄 안내
+const ROLE_DESC: Record<Exclude<IDRole, ''>, string> = {
+  master: '질문에 예, 아니오로만 답하세요. 정체는 모두에게 공개됩니다.',
+  insider: '테마를 알고 있습니다. 들키지 않고 정답이 나오게 유도하세요.',
+  citizen: '질문으로 테마를 맞히고 인사이더를 찾으세요.',
+};
 
 // 이벤트 토스트 문구 — 서버 message 우선, 없으면 kind 로 조립
 function toastText(event: IDEvent, game: IDGameState): string {
@@ -31,11 +43,11 @@ function toastText(event: IDEvent, game: IDGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'correct':
-      return '✅ 정답이 나왔습니다! 토론을 시작하세요';
+      return '정답이 나왔습니다. 토론을 시작하세요';
     case 'vote_begin':
-      return '🗳️ 투표를 시작합니다';
+      return '투표를 시작합니다';
     case 'timeout':
-      return '⏳ 시간이 초과되었습니다';
+      return '시간이 초과되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -98,7 +110,7 @@ export function InsiderBoard({
   const isQuestion = game.phase === 'question';
   const isDiscussion = game.phase === 'discussion';
   const isVoting = game.phase === 'voting';
-  // 개표 완료 여부 — result 가 채워지면 투표 타일 대신 개표 연출을 그린다
+  // 개표 완료 여부 — result 가 채워지면 투표 타일 대신 개표 결과를 그린다
   const counted = isVoting && game.result != null;
 
   const nameOf = (seat: number) =>
@@ -134,81 +146,80 @@ export function InsiderBoard({
 
   // 단계별 제목·안내
   const phaseTitle = isQuestion
-    ? '🔍 질문 타임'
+    ? '질문 타임'
     : isDiscussion
-      ? '🗣️ 토론 타임'
+      ? '토론 타임'
       : counted
-        ? '📣 개표'
-        : '🗳️ 투표';
+        ? '개표'
+        : '투표';
   const phaseSub = (() => {
     if (isQuestion) {
-      if (isMaster)
-        return '예/아니오로만 답하세요 — 누군가 정답을 말하면 [정답 나옴]을 누르세요';
-      return `음성으로 ${nameOf(game.masterSeat)}님에게 질문하며 테마를 맞히세요`;
+      if (isSpectator)
+        return `${nameOf(game.masterSeat)}님에게 질문해 테마를 맞히고 있습니다`;
+      if (isMaster) return '누군가 정답을 말하면 정답 나옴을 누르세요';
+      return `음성으로 ${nameOf(game.masterSeat)}님에게 질문해 테마를 맞히세요`;
     }
     if (isDiscussion) {
-      if (isMaster)
-        return '"정답자가 인사이더인가?" — 토론이 끝나면 [투표 시작]을 누르세요';
-      return '"정답자가 인사이더인가?" 음성으로 토론하세요';
+      if (isSpectator) return '정답자가 인사이더인지 토론하고 있습니다';
+      if (isMaster) return '토론이 끝나면 투표를 시작하세요';
+      return '정답자가 인사이더인지 음성으로 토론하세요';
     }
-    if (counted) return '최다 득표자가 공개됩니다 (동표면 마스터 지목이 결정)';
-    if (isSpectator) return '전원이 인사이더로 의심되는 1인을 비공개 지목합니다';
-    if (me?.voted) return '투표 완료 — 개표를 기다립니다';
-    return '인사이더로 의심되는 1인의 좌석을 탭해 지목하세요';
+    if (counted) return '';
+    if (isSpectator) return '인사이더를 지목하고 있습니다';
+    if (me?.voted) return '다른 사람의 투표를 기다리고 있습니다';
+    return '인사이더로 의심되는 사람을 지목하세요';
   })();
 
-  // 개표 연출 — 득표 내림차순 정렬, 최다 득표자 강조
+  // 개표 결과 — 득표 내림차순 정렬
   const tally = counted
     ? [...players].sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0))
     : [];
   const maxVotes = tally.length > 0 ? (tally[0].votes ?? 0) : 0;
 
   return (
-    <div className="id-scope id-board">
+    <div className={`id-board${isSpectator ? ' spectator' : ''}`}>
       <div className="id-toasts">
-        {toasts.map((toast) => (
-          <div key={toast.id} className="id-toast">
-            {toastText(toast.event, game)}
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const text = toastText(toast.event, game);
+          return text ? (
+            <div key={toast.id} className="id-toast">
+              {text}
+            </div>
+          ) : null;
+        })}
       </div>
 
-      {/* 상단 단계 배너 + 큰 타이머 */}
-      <div className={`id-phase-banner ${game.phase}`}>
-        <span className="id-phase-title">{phaseTitle}</span>
-        {game.endsAt > 0 && (
-          <span
-            className={`id-timer ${remaining < 30_000 ? 'urgent' : ''} ${
-              isVoting ? 'small' : ''
-            }`}
-          >
-            {mmss(remaining)}
-          </span>
-        )}
-        <span className="id-phase-sub">{phaseSub}</span>
+      {/* 상단 단계 배너 */}
+      <div className="id-phase-banner">
+        <span className="id-phase-title">
+          {phaseTitle}
+          {game.endsAt > 0 && (
+            <span className={`id-timer ${remaining < 20_000 ? 'urgent' : ''}`}>
+              {mmss(remaining)}
+            </span>
+          )}
+        </span>
+        {phaseSub && <span className="id-phase-sub">{phaseSub}</span>}
       </div>
 
-      {/* 내 역할 카드 — 첫 배정 시 key 교체로 등장 연출이 다시 돈다 */}
+      {/* 내 역할 카드 — 첫 배정 시 key 교체로 등장 전환이 다시 돈다 */}
       {!isSpectator && role !== '' && (
-        <div key={`role-${role}`} className={`id-role-card role-${role}`}>
+        <div key={`role-${role}`} className="id-role-card">
+          <span className="id-role-label">내 역할</span>
           <div className="id-role-head">
-            <span className="id-role-icon">{ID_ROLE_ICON[role]}</span>
-            <span className="id-role-name">{ID_ROLE_LABEL[role]}</span>
-            {role === 'master' && (
-              <span className="id-role-public">전원에게 공개</span>
-            )}
+            <span
+              className={`id-role-name ${role === 'insider' ? 'insider' : 'citizen'}`}
+            >
+              {ID_ROLE_LABEL[role]}
+            </span>
           </div>
-          <p className="id-role-desc">
-            {role === 'master'
-              ? '질문에 예/아니오로만 답하는 진행자입니다 — 정체가 모두에게 공개됩니다'
-              : role === 'insider'
-                ? '테마를 아는 인사이더입니다 — 정체를 들키지 않고 정답이 나오게 유도하세요'
-                : '질문으로 테마를 맞히고, 숨어 있는 인사이더를 찾아내세요'}
-          </p>
+          <p className="id-role-desc">{ROLE_DESC[role]}</p>
         </div>
       )}
       {isSpectator && (
-        <div className="id-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
+        <p className="id-spectator-note">
+          관전 중입니다. 비공개 정보는 보이지 않습니다.
+        </p>
       )}
 
       {/* 제시어 카드 — 마스터·인사이더에게만 (은닉 스냅샷: 그 외에는 word 부재) */}
@@ -216,11 +227,6 @@ export function InsiderBoard({
         <div className="id-word-card">
           <span className="id-word-label">테마</span>
           <span className="id-word">{game.word}</span>
-          <span className="id-word-hint">
-            {role === 'insider'
-              ? '다른 사람에게 보이지 않게 조심하세요'
-              : '이 단어가 정답입니다'}
-          </span>
         </div>
       )}
 
@@ -232,7 +238,7 @@ export function InsiderBoard({
           onClick={handleCorrect}
           disabled={submitted}
         >
-          ✅ 정답 나옴
+          정답 나옴
         </button>
       )}
       {isMaster && isDiscussion && (
@@ -242,28 +248,28 @@ export function InsiderBoard({
           onClick={handleOpenVote}
           disabled={submitted}
         >
-          🗳️ 투표 시작
+          투표 시작
         </button>
       )}
 
-      {/* 개표 연출 — 득표 순 릴레이 공개 */}
+      {/* 개표 결과 — 득표 순 */}
       {counted ? (
         <div className="id-tally">
-          {tally.map((p, i) => (
-            <div
-              key={p.seat}
-              className={`id-tally-row ${
-                (p.votes ?? 0) === maxVotes && maxVotes > 0 ? 'top' : ''
-              }`}
-              style={{ animationDelay: `${i * 0.35}s` }}
-            >
+          <span className="id-tally-title">개표 결과</span>
+          {tally.map((p) => (
+            <p key={p.seat} className="id-tally-row">
+              <span className="id-tally-votes">{p.votes ?? 0}표</span>
               <span className="id-tally-name">
-                {p.seat === game.masterSeat && '👁 '}
                 {p.name}
                 {p.seat === game.yourSeat && ' (나)'}
               </span>
-              <span className="id-tally-votes">{p.votes ?? 0}표</span>
-            </div>
+              {p.seat === game.masterSeat && (
+                <span className="ui-tag">마스터</span>
+              )}
+              {(p.votes ?? 0) === maxVotes && maxVotes > 0 && (
+                <span className="ui-tag">최다 득표</span>
+              )}
+            </p>
           ))}
         </div>
       ) : (
@@ -281,7 +287,6 @@ export function InsiderBoard({
                   'id-tile',
                   canTap ? 'selectable' : '',
                   selected === p.seat ? 'selected' : '',
-                  isMe ? 'me' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -294,13 +299,13 @@ export function InsiderBoard({
                 </span>
                 <span className="id-tile-badges">
                   {p.seat === game.masterSeat && (
-                    <span className="id-badge master">👁 마스터</span>
+                    <span className="ui-tag">마스터</span>
                   )}
-                  {p.bot && <span className="id-badge">🤖</span>}
-                  {offline && <span className="id-badge off">끊김</span>}
+                  {p.bot && <span className="ui-tag">봇</span>}
                   {isVoting && p.voted && (
-                    <span className="id-badge voted">✓ 투표</span>
+                    <span className="ui-tag">투표 완료</span>
                   )}
+                  {offline && <span className="ui-tag">끊김</span>}
                 </span>
               </button>
             );
@@ -311,7 +316,7 @@ export function InsiderBoard({
       {/* 투표 진행 현황 */}
       {isVoting && !counted && (
         <p className="id-vote-pending">
-          {votedCount}/{players.length}명 투표 완료 — 비공개 투표입니다
+          제출 {votedCount}/{players.length}
         </p>
       )}
 
@@ -319,7 +324,7 @@ export function InsiderBoard({
       {selected !== null && canVote && (
         <div className="id-confirm-bar">
           <span className="id-confirm-text">
-            {nameOf(selected)}님을 인사이더로 지목할까요?
+            {nameOf(selected)}님을 인사이더로 지목합니다
           </span>
           <div className="id-confirm-actions">
             <button
@@ -327,7 +332,7 @@ export function InsiderBoard({
               className="id-confirm-button"
               onClick={handleConfirmVote}
             >
-              확인
+              지목
             </button>
             <button
               type="button"

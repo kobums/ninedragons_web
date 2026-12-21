@@ -111,10 +111,3 @@ export function ntGroupCards(cards: number[]): number[][] {
 export function ntCardSum(cards: number[]): number {
   return ntGroupCards(cards).reduce((sum, group) => sum + group[0], 0);
 }
-
-// 카드값 구간 — 실물 카드의 잉크 색 식별용 (낮음=순함, 높음=위험)
-export function ntCardTier(value: number): 'low' | 'mid' | 'high' {
-  if (value <= 13) return 'low';
-  if (value <= 24) return 'mid';
-  return 'high';
-}

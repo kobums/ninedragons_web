@@ -12,7 +12,7 @@ interface SkullGameOverProps {
   onFindNewGame: () => void;
 }
 
-// 승부 결과 오버레이 — 사설 방이면 같은 방 재대결, 아니면 "새 게임 찾기"만.
+// 승부 결과 오버레이 — 사설 방이면 같은 방 재대결 버튼이 더 붙는다.
 export function SkullGameOver({
   game,
   gameOver,
@@ -41,46 +41,28 @@ export function SkullGameOver({
   return (
     <div className="sk-game-over">
       <div className="sk-game-over-container">
-        <span className="sk-over-icon">{youWon ? '🌹' : '💀'}</span>
         <h1 className="sk-over-title">
           {winner ? `${winner.name} 승리` : '게임 종료'}
         </h1>
         {!isSpectator && (
-          <p className={`sk-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon
-              ? '🏆 장미의 주인은 당신입니다'
-              : gameOver?.message ?? '다음 판에서 설욕하세요'}
+          <p className="sk-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         <ul className="sk-over-roster">
           {roster.map((p) => (
-            <li
-              key={p.seat}
-              className={[
-                'sk-over-row',
-                p.alive ? '' : 'dead',
-                p.seat === winnerSeat ? 'winner' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
+            <li key={p.seat} className="sk-over-row">
               <span className="sk-over-name">
-                {p.seat === winnerSeat ? '🏆 ' : p.alive ? '' : '💀 '}
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="sk-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {p.seat === winnerSeat && <span className="ui-tag">승리</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-              <span className="sk-over-points">
-                {Array.from({ length: SK_WIN_POINTS }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`sk-over-point ${i < p.points ? 'won' : ''}`}
-                  >
-                    🌹
-                  </span>
-                ))}
-              </span>
+              <span className="sk-over-points">{p.points}점</span>
             </li>
           ))}
         </ul>
@@ -95,12 +77,12 @@ export function SkullGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="sk-primary-button"
+          className={roomCode ? 'sk-ghost-button' : 'sk-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

@@ -126,8 +126,3 @@ export const SK_CARD_LABEL: Record<SKCard, string> = {
   rose: '장미',
   skull: '해골',
 };
-
-export const SK_CARD_ICON: Record<SKCard, string> = {
-  rose: '🌹',
-  skull: '💀',
-};

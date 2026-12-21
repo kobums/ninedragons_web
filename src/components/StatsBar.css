@@ -9,7 +9,7 @@
 }
 
 .stats-bar .stats-total {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-body);
 }
 
@@ -20,10 +20,10 @@
 }
 
 .stats-bar-link:active .stats-open-hint {
-  color: var(--color-primary-active);
+  color: var(--color-primary-ink);
 }
 
 .stats-bar .stats-open-hint {
-  font-weight: 700;
-  color: var(--color-primary);
+  font-weight: 600;
+  color: var(--color-primary-ink);
 }

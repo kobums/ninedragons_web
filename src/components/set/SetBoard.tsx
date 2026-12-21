@@ -41,13 +41,13 @@ function toastText(event: SEEvent, game: SEGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'deal':
-      return '🃏 세트가 없어 3장을 더 폅니다';
+      return '세트가 없어 3장을 더 폅니다';
     case 'reshuffle':
-      return '🔄 바닥을 물리고 다시 폅니다';
+      return '바닥을 물리고 다시 폅니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'timeout':
-      return '⏳ 제한 시간이 끝났습니다';
+      return '제한 시간이 끝났습니다';
     case 'game_over':
       return '게임이 종료되었습니다';
     default:
@@ -284,9 +284,10 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
     : '';
   const claimHeadline = claim
     ? claim.ok
-      ? `✅ ${claimWho} 세트를 가져갔습니다 +1점`
-      : `❌ ${claimWho} 헛짚었습니다 −1점 · 5초 잠금`
+      ? `${claimWho} 세트를 가져갔습니다`
+      : `${claimWho} 헛짚었습니다`
     : '';
+  const claimScore = claim ? (claim.ok ? '+1점' : '−1점 · 5초 잠금') : '';
 
   return (
     <div className="se-scope se-board">
@@ -305,14 +306,13 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
 
       {/* 상단 HUD — 차례가 없으므로 "누구 차례" 대신 점수·재고·시계만 둔다 */}
       <div className="se-hud">
-        <span className="se-hud-title">🔺 세트 · 먼저 찾는 사람이 임자</span>
         <div className="se-hud-stats">
-          <span className="se-stat">
-            <span className="se-stat-label">내 점수</span>
-            <strong className="se-stat-value">
-              {isSpectator ? '관전' : (me?.score ?? 0)}
-            </strong>
-          </span>
+          {!isSpectator && (
+            <span className="se-stat">
+              <span className="se-stat-label">내 점수</span>
+              <strong className="se-stat-value">{me?.score ?? 0}</strong>
+            </span>
+          )}
           <span className="se-stat">
             <span className="se-stat-label">남은 카드</span>
             <strong className="se-stat-value">{game.deckLeft}</strong>
@@ -323,7 +323,7 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
           </span>
           {game.endsAt > 0 && (
             <span className="se-stat">
-              <span className="se-stat-label">⏱ 남은 시간</span>
+              <span className="se-stat-label">남은 시간</span>
               <strong
                 className={`se-stat-value ${remaining < 60_000 ? 'urgent' : ''}`}
               >
@@ -339,13 +339,13 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
         {claim ? (
           <div
             key={claimKey}
-            className={`se-claim-banner ${claim.ok ? 'ok' : 'fail'}`}
+            className={`se-claim-banner ${claim.ok ? 'ok' : 'fail'} ${
+              claim.seat === game.yourSeat ? 'mine' : ''
+            }`}
             role="status"
           >
             <span className="se-claim-headline">{claimHeadline}</span>
-            {claim.message && (
-              <span className="se-claim-sub">{claim.message}</span>
-            )}
+            <span className="se-claim-sub">{claimScore}</span>
           </div>
         ) : (
           <div className="se-claim-banner idle">
@@ -375,45 +375,37 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
                 title={seCardLabel(card)}
               >
                 <SetCardFace card={card} />
-                {pick >= 0 && <span className="se-pick">{pick + 1}</span>}
               </button>
             );
           })}
           {board.length === 0 && (
-            <p className="se-grid-empty">바닥을 펴는 중…</p>
+            <p className="se-grid-empty">바닥을 펴고 있습니다</p>
           )}
         </div>
 
         {/* 잠금 오버레이 — 그리드를 덮고 남은 초를 센다 */}
         {isLocked && (
           <div className="se-lock-overlay" role="status" aria-live="polite">
-            <span className="se-lock-icon" aria-hidden="true">
-              🔒
-            </span>
             <span className="se-lock-count">{myLockSec}</span>
-            <span className="se-lock-text">초 뒤 다시 시도할 수 있습니다</span>
+            <span className="se-lock-text">초 뒤 다시 고를 수 있습니다</span>
           </div>
         )}
       </div>
 
       {/* 선택 진행 안내 — 탭할 때마다 즉시 반응한다 */}
       {isSpectator ? (
-        <p className="se-hint spectator">
-          👀 관전 중 — 카드는 볼 수 있지만 고를 수는 없습니다
-        </p>
+        <p className="se-hint">관전 중입니다. 카드를 고를 수 없습니다.</p>
       ) : (
         <p className={`se-hint ${submitting ? 'busy' : ''}`}>
           {submitting
-            ? '판정 중…'
+            ? '판정 중...'
             : isLocked
-              ? `잠금 중 — ${myLockSec}초 남았습니다`
-              : `카드 3장을 고르면 자동으로 제출됩니다 · ${selected.length}/${SE_CLAIM_SIZE}`}
+              ? '잠금 중입니다'
+              : `카드 ${SE_CLAIM_SIZE}장을 고르세요 · ${selected.length}/${SE_CLAIM_SIZE}`}
         </p>
       )}
       {board.length > SE_BOARD_BASE && (
-        <p className="se-hint muted">
-          세트가 없어 {board.length}장까지 펼쳐졌습니다
-        </p>
+        <p className="se-hint">세트가 없어 {board.length}장까지 폈습니다</p>
       )}
 
       {/* 좌석 스트립 — 점수 순. 차례가 없으니 순위와 잠금만 보여준다 */}
@@ -424,26 +416,18 @@ export function SetBoard({ game, toasts, onClaim }: SetBoardProps) {
           return (
             <div
               key={p.seat}
-              className={[
-                'se-seat',
-                p.seat === game.yourSeat ? 'me' : '',
-                lockSec > 0 ? 'locked' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={`se-seat ${lockSec > 0 ? 'locked' : ''}`}
             >
-              <span className="se-seat-name">
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+              <span className="se-seat-who">
+                <span className="se-seat-name">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {lockSec > 0 && <span className="ui-tag">잠금</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </span>
-              <span className="se-seat-meta">
-                <strong className="se-seat-score">{p.score}</strong>
-                {lockSec > 0 && (
-                  <span className="se-seat-lock">🔒 {lockSec}</span>
-                )}
-                {offline && <span className="se-seat-off">끊김</span>}
-              </span>
+              <strong className="se-seat-score">{p.score}점</strong>
             </div>
           );
         })}

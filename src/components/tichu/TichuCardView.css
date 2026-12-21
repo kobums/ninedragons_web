@@ -1,37 +1,33 @@
 /* 티츄 카드 한 장 — 실물 트럼프 결.
-   상아빛 종이 몸통 + 모서리 인덱스(우하단 180°) + 중앙 문양.
-   특수 카드 4종은 개별 색 전면 디자인. 크림 캔버스 위에 놓인다. */
+   흰 종이 몸통 + 모서리 인덱스(우하단 180°) + 중앙 문양.
+   특수 카드 4종은 이름 글자와 잉크 색으로 구분한다. 그림자 없이 헤어라인만. */
 
 .tc-card {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--card-face-edge) 100%);
-  border: 1px solid rgba(20, 20, 19, 0.24);
+  background: var(--card-face);
+  border: 1px solid rgba(0, 0, 0, 0.24);
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   padding: 0;
   box-sizing: border-box;
   user-select: none;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.14),
-    0 2px 6px rgba(20, 20, 19, 0.1);
-  transition: transform 0.12s ease, border-color 0.12s ease,
-    box-shadow 0.12s ease;
+  transition: transform 0.12s ease;
 }
 
 .tc-card-md {
   width: 52px;
   height: 74px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .tc-card-sm {
   width: 34px;
   height: 48px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 .tc-card.clickable {
@@ -40,13 +36,13 @@
 
 .tc-card.clickable:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .tc-card.selected {
   transform: translateY(-10px);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring), var(--shadow-subtle);
+  border-color: var(--color-primary-focus);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 /* ---------- 모서리 인덱스 ---------- */
@@ -89,6 +85,29 @@
   font-size: 7px;
 }
 
+/* ---------- 문양 ----------
+   검(♠)·별(★)은 글자, 옥·파고다는 글자 크기를 따라가는 도형이다. */
+
+.tc-pip {
+  display: inline-block;
+  line-height: 1;
+}
+
+.tc-pip-G,
+.tc-pip-U {
+  width: 0.82em;
+  height: 0.82em;
+  background: currentColor;
+}
+
+.tc-pip-G {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.tc-pip-U {
+  clip-path: polygon(50% 6%, 100% 94%, 0 94%);
+}
+
 /* ---------- 중앙 문양 ---------- */
 
 .tc-card-pip {
@@ -129,69 +148,47 @@
   color: var(--tc-star);
 }
 
-/* ---------- 특수 카드 — 전면 디자인 ---------- */
-
-.tc-card-special .tc-card-art {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  pointer-events: none;
-}
-
-.tc-card-md .tc-card-glyph {
-  font-size: 24px;
-}
-
-.tc-card-sm .tc-card-glyph {
-  font-size: 15px;
-}
+/* ---------- 특수 카드 — 이름 글자가 얼굴 ---------- */
 
 .tc-card-name {
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .tc-card-md .tc-card-name {
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .tc-card-sm .tc-card-name {
-  font-size: 8px;
+  font-size: 11px;
 }
 
-/* 특수 코너 인덱스는 이모지/숫자 단독 — 크기만 맞춘다 */
 .tc-card-special .tc-card-index-rank {
-  font-size: 10px;
+  font-size: 11px;
+  letter-spacing: 0;
 }
 
-.tc-card-sm.tc-card-special .tc-card-index-rank {
-  font-size: 8px;
+/* 작은 특수 카드는 귀퉁이 표기 없이 이름만 */
+.tc-card-sm.tc-card-special .tc-card-index {
+  display: none;
 }
 
-/* 개별 색: 몸통 틴트 + 잉크 */
 .tc-sp-mah {
   color: var(--tc-mah);
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--tc-mah-tint) 100%);
-  border-color: var(--tc-mah);
 }
 
 .tc-sp-dog {
   color: var(--tc-dog);
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--tc-dog-tint) 100%);
-  border-color: var(--tc-dog);
 }
 
 .tc-sp-phx {
   color: var(--tc-phx);
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--tc-phx-tint) 100%);
-  border-color: var(--tc-phx);
 }
 
 .tc-sp-drg {
   color: var(--tc-drg);
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--tc-drg-tint) 100%);
-  border-color: var(--tc-drg);
 }
 
 /* ---------- 모바일 ---------- */
@@ -200,7 +197,7 @@
   .tc-card-md {
     width: 44px;
     height: 62px;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
   }
 
   .tc-card-md .tc-card-index-rank {
@@ -219,11 +216,11 @@
     font-size: 25px;
   }
 
-  .tc-card-md .tc-card-glyph {
-    font-size: 19px;
+  .tc-card-md .tc-card-name {
+    font-size: 12px;
   }
 
-  .tc-card-md .tc-card-name {
-    font-size: 9px;
+  .tc-card-md.tc-card-special .tc-card-index-rank {
+    font-size: 10px;
   }
 }

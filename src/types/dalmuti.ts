@@ -111,7 +111,7 @@ export const DM_TOTAL_HANDS = 3;
 // 조커 — 와일드. 세트에 섞으면 그 숫자 취급, 단독으로 내면 13 취급
 export const DM_JOKER = 13;
 
-// 계급 이름 — 낮을수록 강함 (1 = 달무티 최강). 카드 전면 풍미용.
+// 계급 이름 — 낮을수록 강함 (1 = 달무티 최강). 카드 왼쪽 아래에 적는다.
 const DM_RANK_NAMES: Record<number, string> = {
   1: '달무티',
   2: '대주교',
@@ -132,14 +132,6 @@ export function dmRankName(rank: number): string {
   return DM_RANK_NAMES[rank] ?? String(rank);
 }
 
-// 계급 구간 — 카드 잉크 색 식별용 (귀족 / 중산 / 평민 / 조커)
-export function dmRankTier(rank: number): 'noble' | 'mid' | 'low' | 'joker' {
-  if (rank === DM_JOKER) return 'joker';
-  if (rank <= 4) return 'noble';
-  if (rank <= 8) return 'mid';
-  return 'low';
-}
-
 // 손패의 같은 숫자 스택 그룹 (랭크 오름차순 = 강한 카드부터)
 export interface DMHandGroup {
   rank: number;
@@ -156,8 +148,7 @@ export function dmGroupHand(hand: number[]): DMHandGroup[] {
     .sort((a, b) => a.rank - b.rank);
 }
 
-// 순위 뱃지 문구 (1 = 👑, 이후 N등) — rank 0(미확정)은 빈 문자열
+// 순위 문구 (N등) — rank 0(미확정)은 빈 문자열
 export function dmRankBadge(rank: number): string {
-  if (rank <= 0) return '';
-  return rank === 1 ? '👑 1등' : `${rank}등`;
+  return rank > 0 ? `${rank}등` : '';
 }

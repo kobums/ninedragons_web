@@ -1,4 +1,4 @@
-/* 마이티 결과 오버레이 */
+/* 마이티 결과 오버레이 — 버튼은 MightyWaitingRoom.css 의 것을 쓴다 */
 
 .mt-game-over {
   position: fixed;
@@ -9,19 +9,20 @@
   justify-content: center;
   background: var(--scrim);
   padding: var(--space-lg);
+  overflow-y: auto;
 }
 
 .mt-game-over-container {
   width: 100%;
-  max-width: 440px;
-  background: var(--color-surface-dark-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 420px;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   box-shadow: var(--shadow-modal);
 }
 
@@ -31,61 +32,79 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-sm);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
 }
 
 .mt-over-verdict {
   margin: 0;
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-.mt-over-verdict.win {
-  color: var(--color-success);
-}
-
-.mt-over-verdict.lose {
-  color: var(--color-error);
+.mt-over-contract {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .mt-over-teams {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
 }
 
 .mt-over-team {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-lg);
-  padding: var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  text-align: left;
 }
 
-.mt-over-team.winner {
-  border-color: var(--color-accent-amber);
+.mt-over-team-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.mt-over-team h2 {
-  margin: 0 0 4px;
+.mt-over-team-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--text-body-sm);
-  color: var(--color-on-dark-soft);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .mt-over-names {
-  margin: 0 0 6px;
-  font-size: var(--text-body-sm);
-  font-weight: 700;
-  color: var(--color-on-dark);
-  word-break: keep-all;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 .mt-over-points {
-  margin: 0;
-  font-size: var(--text-caption);
-  color: var(--color-on-dark-soft);
+  flex-shrink: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.mt-over-points strong {
-  color: var(--color-on-dark);
-  font-size: var(--text-body-md);
+@media (max-width: 360px) {
+  .mt-game-over {
+    padding: var(--space-sm);
+  }
+
+  .mt-game-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }

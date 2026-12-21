@@ -66,11 +66,11 @@ export function MightyApp({ onBack }: MightyAppProps) {
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
   if (!isConnected && !inGame) {
-    return <ConnectingScreen mood="dark" />;
+    return <ConnectingScreen mood="cream" />;
   }
 
   return (
-    <div className="app mood-dark">
+    <div className="app mood-cream">
       <ConnectionBanner
         isConnected={isConnected}
         opponentDisconnected={someoneDisconnected}

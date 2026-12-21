@@ -14,7 +14,7 @@
 // 타일이 어디로 흐르는가
 //
 //   ┌───────────────┐   못 내겠으면 1개 가져가고 차례 끝 (ru_draw)
-//   │  타일더미 🁢    │ ───────────────────────────┐
+//   │  타일더미       │ ───────────────────────────┐
 //   └───────────────┘                             ▼
 //                                        ┌────────────────────┐
 //   ┌──────────────────────────────┐     │  내 받침대 (나만 봄)  │
@@ -38,21 +38,8 @@ export const RU_COLOR_LABEL: Record<string, string> = {
   orange: '주황',
 };
 
-// 색만으로 구분되지 않게 — 숫자 글꼴 색이 타일 색이고, 여기에 기호를 병기한다.
-// (검정·주황은 명도로도 갈리지만 색각 이상 대비로 기호를 하나 더 얹는다)
-export const RU_COLOR_MARK: Record<string, string> = {
-  red: '◆',
-  blue: '●',
-  black: '■',
-  orange: '▲',
-};
-
 export function ruColorLabel(color: string): string {
   return RU_COLOR_LABEL[color] ?? color;
-}
-
-export function ruColorMark(color: string): string {
-  return RU_COLOR_MARK[color] ?? '·';
 }
 
 // 타일 id 의 와이어 타입은 스펙에 명시가 없다(문자열/정수 미정).
@@ -251,7 +238,7 @@ function checkGroup(tiles: RUTile[]): RUSetCheck {
   const jokers = jokerCount(tiles);
 
   if (tiles.length > RU_MAX_GROUP) {
-    return fail(`그룹은 최대 ${RU_MAX_GROUP}개까지입니다 (색이 4종이라서)`);
+    return fail(`그룹은 최대 ${RU_MAX_GROUP}개까지입니다`);
   }
   if (reals.length === 0) {
     // 조커만 있는 세트 — 실제 덱(조커 2개)에서는 나올 수 없지만 방어
@@ -264,7 +251,7 @@ function checkGroup(tiles: RUTile[]): RUSetCheck {
   }
   const colors = new Set(reals.map((t) => t.color));
   if (colors.size !== reals.length) {
-    return fail('그룹은 색이 서로 달라야 합니다 (같은 색 중복 불가)');
+    return fail('그룹은 색이 서로 달라야 합니다');
   }
   if (colors.size + jokers > RU_MAX_GROUP) {
     return fail('그룹에 넣을 수 있는 색이 모자랍니다');
@@ -273,7 +260,7 @@ function checkGroup(tiles: RUTile[]): RUSetCheck {
   return {
     kind: 'group',
     ok: true,
-    reason: `그룹 — ${num} ${tiles.length}개`,
+    reason: '그룹',
     score: num * tiles.length,
   };
 }
@@ -310,7 +297,7 @@ function checkRun(tiles: RUTile[]): RUSetCheck {
     gaps += step - 1;
   }
   if (gaps > jokers) {
-    return fail('숫자가 이어지지 않습니다 (조커로도 빈자리를 못 메웁니다)');
+    return fail('숫자가 이어지지 않습니다');
   }
 
   const low = nums[0];
@@ -337,7 +324,7 @@ function checkRun(tiles: RUTile[]): RUSetCheck {
   return {
     kind: 'run',
     ok: true,
-    reason: `연속 — ${ruColorLabel(color)} ${start}~${end}`,
+    reason: '연속',
     score,
   };
 }
@@ -354,7 +341,7 @@ export function ruValidateSet(tiles: RUTile[]): RUSetCheck {
     return {
       kind: 'none',
       ok: false,
-      reason: `세트는 타일 ${RU_MIN_SET}개 이상이어야 합니다 (지금 ${list.length}개)`,
+      reason: `세트는 타일 ${RU_MIN_SET}개 이상이어야 합니다`,
       score: 0,
     };
   }
@@ -376,7 +363,7 @@ export function ruValidateSet(tiles: RUTile[]): RUSetCheck {
   return {
     kind: 'none',
     ok: false,
-    reason: '같은 숫자(그룹)도 아니고 이어지는 같은 색(연속)도 아닙니다',
+    reason: '그룹도 연속도 아닙니다',
     score: 0,
   };
 }

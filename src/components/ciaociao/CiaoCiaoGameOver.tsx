@@ -57,18 +57,12 @@ export function CiaoCiaoGameOver({
   return (
     <div className="cc-game-over">
       <div className="cc-game-over-container">
-        <span className="cc-over-mark">🌉</span>
         <h1 className="cc-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
+          {winnerNames.length > 0 ? `${winnerNames.join(', ')} 승리` : '게임 종료'}
         </h1>
-        <p className="cc-over-sub">
-          {result?.message ??
-            `말 ${CC_WIN_CROSSED}개를 먼저 다리 너머로 통과시켰습니다`}
-        </p>
         {game.yourSeat >= 0 && (
-          <p className={`cc-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="cc-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -78,7 +72,7 @@ export function CiaoCiaoGameOver({
             <thead>
               <tr>
                 <th className="left">플레이어</th>
-                <th>통과 🏁</th>
+                <th>통과</th>
                 <th>남은 말</th>
               </tr>
             </thead>
@@ -94,16 +88,18 @@ export function CiaoCiaoGameOver({
                           className={`cc-pawn cc-seat-color-${p.seat % 4}`}
                           aria-hidden="true"
                         />
-                        {isWinner && '👑 '}
-                        {p.name}
-                        {p.seat === game.yourSeat && ' (나)'}
-                        {p.bot && ' 🤖'}
+                        <span className="cc-over-name-text">
+                          {p.name}
+                          {p.seat === game.yourSeat && ' (나)'}
+                        </span>
+                        {p.bot && <span className="ui-tag">봇</span>}
+                        {isWinner && <span className="ui-tag">승리</span>}
                       </span>
                     </td>
                     <td className="cc-over-crossed">
                       {p.crossed}/{CC_WIN_CROSSED}
                     </td>
-                    <td>{p.alive ? remaining : '💨 탈락'}</td>
+                    <td>{p.alive ? remaining : '탈락'}</td>
                   </tr>
                 );
               })}
@@ -121,12 +117,12 @@ export function CiaoCiaoGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="cc-primary-button"
+          className={roomCode ? 'cc-ghost-button' : 'cc-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

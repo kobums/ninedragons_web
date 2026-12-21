@@ -10,7 +10,7 @@
   padding: var(--space-xl) var(--space-lg);
 }
 
-/* ---------- Round heading ---------- */
+/* ---------- 라운드 제목 + 차례 ---------- */
 
 .game-board .game-info {
   margin-bottom: var(--space-lg);
@@ -24,87 +24,24 @@
   color: var(--color-ink);
 }
 
-/* ---------- Opponent hand ---------- */
-
-.game-board .opponent-tiles-display {
-  background: var(--color-surface-card);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md) var(--space-lg);
-  margin-bottom: var(--space-md);
-}
-
-.game-board .opponent-tiles-label {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
+.game-board .turn-indicator {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-body-sm);
   color: var(--color-muted);
-  margin-bottom: var(--space-sm);
-  text-align: center;
 }
 
-.game-board .opponent-tiles-grid {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-xs);
-  flex-wrap: wrap;
+.game-board .turn-indicator.my-turn {
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-.game-board .opponent-tile {
-  width: 26px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  border: 2px solid;
-}
-
-.game-board .opponent-tile.odd {
-  background: var(--color-canvas);
-}
-
-.game-board .opponent-tile.even {
-  background: var(--color-surface-dark);
-}
-
-.game-board .opponent-tile.blue {
-  border-color: var(--color-team-blue);
-}
-
-.game-board .opponent-tile.red {
-  border-color: var(--color-team-red);
-}
-
-/* ---------- Round status board ---------- */
+/* ---------- 라운드 기록 ---------- */
 
 .game-board .round-status-board {
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
   margin-bottom: var(--space-lg);
-}
-
-.game-board .round-status-header {
-  display: flex;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-}
-
-.game-board .player-label {
-  flex: 1;
-  text-align: center;
-  font-size: var(--text-caption);
-  font-weight: 500;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-pill);
-  color: var(--color-on-primary);
-}
-
-.game-board .player-label.blue {
-  background: var(--color-team-blue);
-}
-
-.game-board .player-label.red {
-  background: var(--color-team-red);
 }
 
 .game-board .round-status-grid {
@@ -123,72 +60,61 @@
 
 .game-board .round-number {
   font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  color: var(--color-muted-soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.game-board .round-status-item.current .round-number {
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .game-board .round-tiles-pair {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-xxs);
   width: 100%;
 }
 
-.game-board .round-tile-indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
+/* 낸 타일 — 손패 타일과 같은 그림(홀수 흰 면, 짝수 검은 면, 테두리는 팀 색) */
+.game-board .round-tile-indicator,
+.game-board .opponent-tile {
+  width: 26px;
+  height: 36px;
   border-radius: var(--radius-sm);
-  font-size: 20px;
-  line-height: 1;
-  border: 1px solid;
+  border: 2px solid;
 }
 
-.game-board .round-tile-indicator.blue {
-  background: var(--color-team-blue-tint);
+.game-board .round-tile-indicator.odd,
+.game-board .opponent-tile.odd {
+  background: var(--color-canvas);
+}
+
+.game-board .round-tile-indicator.even,
+.game-board .opponent-tile.even {
+  background: var(--color-surface-dark);
+}
+
+.game-board .round-tile-indicator.blue,
+.game-board .opponent-tile.blue {
   border-color: var(--color-team-blue);
 }
 
-.game-board .round-tile-indicator.red {
-  background: var(--color-team-red-tint);
+.game-board .round-tile-indicator.red,
+.game-board .opponent-tile.red {
   border-color: var(--color-team-red);
 }
 
+/* 아직 내지 않은 자리 */
 .game-board .round-tile-indicator.empty {
-  background: var(--color-surface-soft);
-  border-color: var(--color-hairline);
-}
-
-/* The live round is marked with the coral ring, not gold. */
-.game-board .round-tile-indicator.current {
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-  border-color: var(--color-primary);
-  animation: game-board-round-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes game-board-round-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px var(--color-primary-ring);
-  }
-  50% {
-    box-shadow: 0 0 0 1px var(--color-primary-ring);
-  }
-}
-
-.game-board .white-tile,
-.game-board .black-tile {
-  color: var(--color-ink);
-}
-
-.game-board .empty-slot {
-  color: var(--color-muted-soft);
-  font-size: var(--text-body-sm);
+  background: transparent;
+  border: 1px dashed var(--color-hairline);
 }
 
 .game-board .round-winner-bar {
-  width: 100%;
+  width: 26px;
   height: 3px;
   border-radius: var(--radius-pill);
 }
@@ -205,140 +131,86 @@
   background: var(--color-team-draw);
 }
 
-/* ---------- Score ---------- */
+/* ---------- 점수 ---------- */
 
 .game-board .score-summary {
   display: flex;
   justify-content: center;
-  gap: var(--space-lg);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-hairline-soft);
+  gap: var(--space-xs);
 }
 
 .game-board .score-item {
+  flex: 1;
+  max-width: 240px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xxs);
-  padding: var(--space-sm) var(--space-lg);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
-  border: 1px solid transparent;
-}
-
-.game-board .score-item.blue {
-  color: var(--color-team-blue);
-}
-
-.game-board .score-item.red {
-  color: var(--color-team-red);
-}
-
-.game-board .score-item.my-score {
-  background: var(--color-primary-tint);
-  border-color: var(--color-primary);
+  background: var(--color-canvas);
 }
 
 .game-board .score-label {
-  font-size: var(--text-caption);
-  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.game-board .score-item.blue .score-label {
+  color: var(--color-team-blue-strong);
+}
+
+.game-board .score-item.red .score-label {
+  color: var(--color-team-red-strong);
 }
 
 .game-board .score-value {
-  font-family: var(--font-display);
-  font-size: var(--text-display-sm);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-sm);
-  line-height: 1;
+  flex-shrink: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
-/* ---------- Turn indicator ---------- */
+/* ---------- 상대 손패 ---------- */
 
-.game-board .turn-indicator {
+.game-board .opponent-tiles-display {
+  margin-bottom: var(--space-lg);
+}
+
+.game-board .opponent-tiles-label {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  margin-bottom: var(--space-xs);
+  text-align: center;
+}
+
+.game-board .opponent-tiles-grid {
   display: flex;
   justify-content: center;
-  margin-bottom: var(--space-lg);
-}
-
-.game-board .my-turn,
-.game-board .opponent-turn {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-caption);
-  font-weight: 500;
+  flex-wrap: wrap;
 }
 
-.game-board .my-turn::before,
-.game-board .opponent-turn::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: currentColor;
-}
-
-.game-board .my-turn {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.game-board .my-turn::before {
-  animation: game-board-turn-blink 1.5s ease-in-out infinite;
-}
-
-@keyframes game-board-turn-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
-.game-board .opponent-turn {
-  background: var(--color-surface-card);
-  color: var(--color-muted);
-}
-
-/* ---------- Hand ---------- */
+/* ---------- 내 손패 ---------- */
 
 .game-board .tiles-container {
+  /* 타일 폭만큼의 열로 붙여 놓는다. 칸을 화면 폭으로 늘리면 타일이 넓은 칸에
+     띄엄띄엄 놓여 줄이 맞지 않아 보인다 */
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, 60px);
   gap: var(--space-sm);
-  justify-items: center;
-  margin-bottom: var(--space-lg);
+  justify-content: center;
 }
 
-/* ---------- Player identity ---------- */
-
-.game-board .player-info {
-  text-align: center;
-  font-size: var(--text-body-sm);
-  color: var(--color-muted);
-  padding: var(--space-md);
-  background: var(--color-surface-card);
-  border-radius: var(--radius-lg);
-}
-
-.game-board .color-badge {
-  display: inline-block;
-  font-size: var(--text-caption);
-  font-weight: 500;
-  padding: 2px var(--space-sm);
-  border-radius: var(--radius-pill);
-  color: var(--color-on-primary);
-}
-
-.game-board .color-badge.blue {
-  background: var(--color-team-blue);
-}
-
-.game-board .color-badge.red {
-  background: var(--color-team-red);
+@media (max-width: 768px) {
+  .game-board .tiles-container {
+    grid-template-columns: repeat(auto-fit, 55px);
+  }
 }
 
 @media (max-width: 768px) {
@@ -348,21 +220,12 @@
   }
 
   .game-board .round-status-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .game-board .round-tile-indicator {
-    height: 30px;
-    font-size: 18px;
+    gap: 2px;
   }
 
   .game-board .tiles-container {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, 50px);
     gap: var(--space-xs);
-  }
-
-  .game-board .score-summary {
-    gap: var(--space-sm);
   }
 }
 
@@ -375,25 +238,17 @@
     padding: var(--space-md);
   }
 
-  .game-board .round-status-grid {
-    gap: var(--space-xxs);
+  .game-board .round-tile-indicator,
+  .game-board .opponent-tile {
+    width: 22px;
+    height: 30px;
   }
 
-  .game-board .round-tile-indicator {
-    height: 26px;
-    font-size: 15px;
+  .game-board .round-winner-bar {
+    width: 22px;
   }
 
   .game-board .score-item {
     padding: var(--space-xs) var(--space-sm);
-  }
-
-  .game-board .opponent-tiles-display {
-    padding: var(--space-sm) var(--space-md);
-  }
-
-  .game-board .opponent-tile {
-    width: 22px;
-    height: 30px;
   }
 }

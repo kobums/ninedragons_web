@@ -114,15 +114,19 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
   const statusText = (() => {
     if (game.phase === 'setup') {
       if (!game.yourReady)
-        return `좋은 유령(파랑)을 놓을 칸 4개를 골라주세요 (${Object.keys(goodPicks).length}/4)`;
-      if (!game.opponentReady) return '상대가 배치하는 중...';
+        return `좋은 유령을 고르세요 · ${Object.keys(goodPicks).length}/4`;
+      if (!game.opponentReady) return '상대가 배치하고 있습니다';
       return '배치 완료';
     }
-    return myTurn ? '내 차례 — 유령을 골라 움직이세요' : `${opponentName}님의 차례...`;
+    return myTurn ? '내 차례입니다' : `${opponentName}님 차례입니다`;
   })();
+  // 지금 내가 움직일 때만 굵게 보인다
+  const myAction = inSetup || myTurn;
 
   return (
     <div className="gs-board-page">
+      <div className={`gs-status ${myAction ? 'active' : ''}`}>{statusText}</div>
+
       <div className="gs-tray">
         <span className="gs-tray-label">잡힌 내 유령</span>
         <div className="gs-tray-ghosts">
@@ -146,6 +150,7 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
               exitSet.has(key) ? 'exit' : '',
               selected && selected.row === row && selected.col === col ? 'selected' : '',
               legalTargets.has(key) ? 'target' : '',
+              ghost ? 'occupied' : '',
               eventCell && eventCell.row === row && eventCell.col === col ? 'flash' : '',
             ]
               .filter(Boolean)
@@ -158,6 +163,7 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
                 className={classes}
                 onClick={() => handleCellClick(row, col)}
               >
+                {/* 유령은 CSS 로 그린다 — 내 것은 정체 색(파랑/빨강), 상대 것은 검정 */}
                 {ghost && (
                   <span
                     className={[
@@ -167,14 +173,12 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
                       isMine && !isGoodPick && ghost.good === false && game.phase !== 'setup'
                         ? 'evil'
                         : '',
-                      inSetup && isMine && !isGoodPick ? 'unset' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                  >
-                    👻
-                  </span>
+                  />
                 )}
+                {!ghost && exitSet.has(key) && <span className="gs-exit-label">출구</span>}
               </button>
             );
           }),
@@ -190,8 +194,6 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
         </div>
       </div>
 
-      <div className="gs-status">{statusText}</div>
-
       {inSetup && (
         <button
           type="button"
@@ -204,7 +206,7 @@ export function GSBoard({ game, lastEvent, onSubmitSetup, onMove, onEscape }: GS
       )}
       {canEscape && selected && (
         <button type="button" className="gs-action-button" onClick={() => onEscape(selected)}>
-          👻 탈출!
+          탈출
         </button>
       )}
     </div>

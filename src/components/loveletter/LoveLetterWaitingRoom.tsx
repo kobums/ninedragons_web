@@ -4,6 +4,7 @@ import { LV_MAX_PLAYERS, LV_MIN_PLAYERS } from '../../types/loveletter';
 import type { LVToast } from '../../hooks/useLoveLetterGameState';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './LoveLetterWaitingRoom.css';
 
 interface LoveLetterWaitingRoomProps {
@@ -71,7 +72,9 @@ export function LoveLetterWaitingRoom({
       )}
       <div className="lv-waiting-container">
         <h1 className="lv-title">러브레터</h1>
-        <p className="lv-subtitle">💌 카드 추리 소품 · 2~4인</p>
+        <p className="lv-subtitle">
+          {GAMES.loveletter.tag} · {GAMES.loveletter.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="lv-join-form">
@@ -110,16 +113,16 @@ export function LoveLetterWaitingRoom({
                 return p ? (
                   <li key={seat} className="lv-seat-item">
                     <span className="lv-seat-item-name">
-                      {seat === hostSeat && <span className="lv-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`lv-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="lv-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -140,9 +143,7 @@ export function LoveLetterWaitingRoom({
                   onClick={onStart}
                   disabled={filled < LV_MIN_PLAYERS}
                 >
-                  {filled < LV_MIN_PLAYERS
-                    ? '2명 이상 모여야 합니다'
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < LV_MAX_PLAYERS && (
                   <button
@@ -150,14 +151,13 @@ export function LoveLetterWaitingRoom({
                     className="lv-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="lv-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

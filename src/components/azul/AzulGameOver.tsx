@@ -66,29 +66,24 @@ export function AzulGameOver({
   const rankOf = (score: number) =>
     standings.filter((p) => p.score > score).length + 1;
 
+  const message = result?.message ?? game.result?.message ?? '';
+  const title =
+    winnerNames.length > 1
+      ? `${winnerNames.join(', ')} 공동 승리`
+      : winnerNames.length === 1
+        ? `${winnerNames[0]} 승리`
+        : '게임 종료';
+
   return (
     <div className="az-scope az-game-over">
       <div className="az-game-over-container">
-        <span className="az-over-mark">🔷</span>
-        <h1 className="az-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
-        </h1>
-        <p className="az-over-sub">
-          {result?.message ??
-            game.result?.message ??
-            `벽의 가로줄이 완성되어 ${game.round}라운드로 끝났습니다`}
-        </p>
+        <h1 className="az-over-title">{title}</h1>
         {game.yourSeat >= 0 && (
-          <p className={`az-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="az-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
-
-        <p className="az-over-bonus-note">
-          최종 보너스 — 완성 가로줄 {AZ_BONUS_ROW}점 · 세로줄 {AZ_BONUS_COL}점 ·
-          같은 색 5장 {AZ_BONUS_COLOR}점 (아래 점수에 이미 포함)
-        </p>
+        {message && <p className="az-over-sub">{message}</p>}
 
         <div className="az-over-list">
           {standings.map((p) => {
@@ -96,17 +91,16 @@ export function AzulGameOver({
             const bonus = azBonusBreakdown(wall);
             const isWinner = winnerSeats.includes(p.seat);
             return (
-              <div
-                key={p.seat}
-                className={`az-over-card ${isWinner ? 'winner' : ''}`}
-              >
+              <div key={p.seat} className="az-over-card">
                 <div className="az-over-card-head">
                   <span className="az-over-name">
-                    <span className="az-over-rank">{rankOf(p.score)}</span>
-                    {isWinner && '👑 '}
-                    {p.name}
-                    {p.seat === game.yourSeat && ' (나)'}
-                    {p.bot && ' 🤖'}
+                    <span className="az-over-rank">{rankOf(p.score)}위</span>
+                    <span className="az-over-name-text">
+                      {p.name}
+                      {p.seat === game.yourSeat && ' (나)'}
+                    </span>
+                    {p.bot && <span className="ui-tag">봇</span>}
+                    {isWinner && <span className="ui-tag">승리</span>}
                   </span>
                   <span className="az-over-score">{p.score}점</span>
                 </div>
@@ -135,26 +129,28 @@ export function AzulGameOver({
           })}
         </div>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="az-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="az-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="az-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'az-ghost-button' : 'az-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="az-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { AV_MAX_PLAYERS, AV_MIN_PLAYERS } from '../../types/avalon';
 import type { AVToast } from '../../hooks/useAvalonGameState';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './AvalonWaitingRoom.css';
 
 interface AvalonWaitingRoomProps {
@@ -52,6 +53,12 @@ export function AvalonWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, AV_MIN_PLAYERS - filled);
+  // 최대 10인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 5줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    AV_MAX_PLAYERS,
+    Math.max(filled + 1, AV_MIN_PLAYERS),
+  );
 
   return (
     <div className="av-waiting">
@@ -71,7 +78,9 @@ export function AvalonWaitingRoom({
       )}
       <div className="av-waiting-container">
         <h1 className="av-title">아발론</h1>
-        <p className="av-subtitle">레지스탕스 아발론 · 5~10인</p>
+        <p className="av-subtitle">
+          {GAMES.avalon.tag} · {GAMES.avalon.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="av-join-form">
@@ -87,7 +96,7 @@ export function AvalonWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="av" />
+            <RoomJoinControls join={roomJoin} idPrefix="av" />
             <button
               type="submit"
               className="av-primary-button"
@@ -103,23 +112,23 @@ export function AvalonWaitingRoom({
           <p className="av-waiting-hint">입장 중...</p>
         ) : (
           <div className="av-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="av-seat-list">
-              {Array.from({ length: AV_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="av-seat-item">
                     <span className="av-seat-item-name">
-                      {seat === hostSeat && <span className="av-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`av-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="av-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,13 +157,13 @@ export function AvalonWaitingRoom({
                     className="av-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우기 (5인)
+                    봇으로 채우기
                   </button>
                 )}
               </div>
             ) : (
               <p className="av-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

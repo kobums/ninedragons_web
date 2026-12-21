@@ -68,11 +68,11 @@ export function CitadelsApp({ onBack }: CitadelsAppProps) {
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
   if (!isConnected && !inGame) {
-    return <ConnectingScreen mood="dark" />;
+    return <ConnectingScreen mood="cream" />;
   }
 
   return (
-    <div className="app mood-dark ct-scope">
+    <div className="app mood-cream ct-scope">
       <ConnectionBanner
         isConnected={isConnected}
         opponentDisconnected={someoneDisconnected}
@@ -82,7 +82,7 @@ export function CitadelsApp({ onBack }: CitadelsAppProps) {
             .filter((p) => !p.connected && !p.bot)
             .map((p) => p.name)
             .join(', ') || '참가자'
-        }님의 연결이 끊겼습니다 — 90초 내 미복귀 시 봇이 이어받습니다`}
+        }님의 연결이 끊겼습니다. 90초 안에 돌아오지 않으면 봇이 이어받습니다.`}
       />
       <ErrorToast error={error} onClear={clearError} />
       <GameInfoButton game="citadels" />
@@ -111,7 +111,7 @@ export function CitadelsApp({ onBack }: CitadelsAppProps) {
           onPickRole={(role: number) =>
             sendMessage({ type: 'ct_pick_role', payload: { role } })
           }
-          // ① 자원 — 금화 2 받기 또는 건물 카드 2장 뽑기
+          // 자원 — 금화 2 받기 또는 건물 카드 2장 뽑기
           onGather={(kind: CTGatherKind) =>
             sendMessage({ type: 'ct_gather', payload: { kind } })
           }
@@ -119,11 +119,11 @@ export function CitadelsApp({ onBack }: CitadelsAppProps) {
           onKeep={(index: number) =>
             sendMessage({ type: 'ct_keep', payload: { index } })
           }
-          // ② 건설 — 건축가는 여러 번 보낼 수 있다
+          // 건설 — 건축가는 여러 번 보낼 수 있다
           onBuild={(cardId: number) =>
             sendMessage({ type: 'ct_build', payload: { cardId } })
           }
-          // ③ 직업 능력 — 직업마다 쓰는 필드가 다르다
+          // 직업 능력 — 직업마다 쓰는 필드가 다르다
           onAbility={(payload: CTAbilityPayload) =>
             sendMessage({ type: 'ct_ability', payload })
           }

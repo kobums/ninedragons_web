@@ -1,5 +1,5 @@
 import type { IDGameOverPayload, IDGameState } from '../../types/insider';
-import { ID_ROLE_ICON, ID_ROLE_LABEL } from '../../types/insider';
+import { ID_ROLE_LABEL } from '../../types/insider';
 import './InsiderGameOver.css';
 
 interface InsiderGameOverProps {
@@ -26,10 +26,10 @@ export function InsiderGameOver({
 
   const title =
     winner === 'citizens'
-      ? '🙌 일반인·마스터 승리'
+      ? '일반인·마스터 승리'
       : winner === 'insider'
-        ? '🕵 인사이더 승리'
-        : '⏳ 전원 패배';
+        ? '인사이더 승리'
+        : '전원 패배';
 
   // none(정답 못 맞힘)은 인사이더 포함 전원 패배
   const youWon =
@@ -41,40 +41,27 @@ export function InsiderGameOver({
     snap?.message ??
     result?.message ??
     (winner === 'citizens'
-      ? '인사이더를 찾아냈습니다!'
+      ? '인사이더를 찾아냈습니다'
       : winner === 'insider'
-        ? '인사이더가 정체를 숨기는 데 성공했습니다'
+        ? '인사이더를 찾지 못했습니다'
         : '시간 안에 정답을 맞히지 못했습니다');
 
-  const nameOf = (seat: number) =>
-    players.find((p) => p.seat === seat)?.name ?? '?';
-
   return (
-    <div className="id-scope id-game-over">
+    <div className="id-game-over">
       <div className="id-game-over-container">
-        <h1 className={`id-over-title ${winner}`}>{title}</h1>
-        <p className="id-over-message">{message}</p>
+        <h1 className="id-over-title">{title}</h1>
+        <p className="id-over-reason">{message}</p>
         {myRole !== '' && winner !== 'none' && (
-          <p className={`id-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신이 이겼습니다' : '당신이 졌습니다'}
+          <p className="id-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         {/* 제시어 공개 */}
         {game.word && (
-          <div className="id-over-word">
+          <p className="id-over-word">
             <span className="id-over-word-label">테마</span>
-            <span className="id-over-word-value">{game.word}</span>
-          </div>
-        )}
-
-        {snap && snap.topSeat >= 0 && (
-          <p className="id-over-top">
-            최다 득표 — <strong>{nameOf(snap.topSeat)}</strong>
-            {snap.insiderSeat >= 0 &&
-              (snap.topSeat === snap.insiderSeat
-                ? ' (인사이더였습니다)'
-                : ' (인사이더가 아니었습니다)')}
+            {game.word}
           </p>
         )}
 
@@ -85,17 +72,26 @@ export function InsiderGameOver({
             return (
               <li key={p.seat} className="id-over-row">
                 <span className="id-over-name">
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="id-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {snap && p.seat === snap.topSeat && (
+                    <span className="ui-tag">최다 득표</span>
+                  )}
                 </span>
                 <span className="id-over-tags">
                   {(p.votes ?? 0) > 0 && (
                     <span className="id-over-votes">{p.votes}표</span>
                   )}
                   {role !== '' && (
-                    <span className={`id-over-role role-${role}`}>
-                      {ID_ROLE_ICON[role]} {ID_ROLE_LABEL[role]}
+                    <span
+                      className={`id-over-role ${
+                        role === 'insider' ? 'insider' : 'citizen'
+                      }`}
+                    >
+                      {ID_ROLE_LABEL[role]}
                     </span>
                   )}
                 </span>
@@ -114,12 +110,12 @@ export function InsiderGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="id-primary-button"
+          className={roomCode ? 'id-ghost-button' : 'id-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

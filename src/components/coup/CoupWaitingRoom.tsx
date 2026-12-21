@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './CoupWaitingRoom.css';
 
 interface CoupWaitingRoomProps {
@@ -80,7 +81,7 @@ export function CoupWaitingRoom({
       <div className="cp-waiting-container">
         <h1 className="cp-title">쿠</h1>
         <p className="cp-subtitle">
-          🗡️ 정체를 숨기고 궁정을 장악하는 블러핑 심리전 · 2~6인
+          {GAMES.coup.tag} · {GAMES.coup.players}
         </p>
 
         {!hasJoined ? (
@@ -97,7 +98,7 @@ export function CoupWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="cp" />
+            <RoomJoinControls join={roomJoin} idPrefix="cp" />
             <button
               type="submit"
               className="cp-primary-button"
@@ -113,23 +114,23 @@ export function CoupWaitingRoom({
           <p className="cp-waiting-hint">입장 중...</p>
         ) : (
           <div className="cp-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="cp-seat-list">
               {Array.from({ length: CP_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="cp-seat-item">
                     <span className="cp-seat-item-name">
-                      {seat === hostSeat && <span className="cp-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`cp-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="cp-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -158,13 +159,13 @@ export function CoupWaitingRoom({
                     className="cp-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 바로 시작 ({CP_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="cp-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

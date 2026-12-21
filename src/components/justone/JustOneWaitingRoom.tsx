@@ -4,7 +4,6 @@ import {
   JO_BOT_FILL_TARGET,
   JO_MAX_PLAYERS,
   JO_MIN_PLAYERS,
-  joTotalRounds,
 } from '../../types/justone';
 import type { JOToast } from '../../hooks/useJustOneGameState';
 import {
@@ -13,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './JustOneWaitingRoom.css';
 
 interface JustOneWaitingRoomProps {
@@ -61,9 +61,15 @@ export function JustOneWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, JO_MIN_PLAYERS - filled);
+  // 최대 7인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 4줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    JO_MAX_PLAYERS,
+    Math.max(filled + 1, JO_BOT_FILL_TARGET),
+  );
 
   return (
-    <div className="jo-scope jo-waiting">
+    <div className="jo-waiting">
       {toasts.length > 0 && (
         <div className="jo-waiting-toasts">
           {toasts.map((t) => (
@@ -81,7 +87,7 @@ export function JustOneWaitingRoom({
       <div className="jo-waiting-container">
         <h1 className="jo-title">저스트 원</h1>
         <p className="jo-subtitle">
-          ✏️ 겹치면 지워지는 협력 단어 추리 · 3~7인
+          {GAMES.justone.tag} · {GAMES.justone.players}
         </p>
 
         {!hasJoined ? (
@@ -116,21 +122,21 @@ export function JustOneWaitingRoom({
           <div className="jo-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
             <ul className="jo-seat-list">
-              {Array.from({ length: JO_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="jo-seat-item">
                     <span className="jo-seat-item-name">
-                      {seat === hostSeat && <span className="jo-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`jo-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="jo-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -140,7 +146,7 @@ export function JustOneWaitingRoom({
               {filled}/{JO_MAX_PLAYERS}명
               {needMore > 0
                 ? ` · 시작까지 ${needMore}명 더 필요합니다`
-                : ` · 지금 시작하면 ${joTotalRounds(filled)}라운드 (인원 × 2)`}
+                : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
             {isHost ? (
@@ -151,9 +157,7 @@ export function JustOneWaitingRoom({
                   onClick={onStart}
                   disabled={filled < JO_MIN_PLAYERS}
                 >
-                  {filled < JO_MIN_PLAYERS
-                    ? `${JO_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < JO_BOT_FILL_TARGET && (
                   <button
@@ -161,14 +165,13 @@ export function JustOneWaitingRoom({
                     className="jo-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="jo-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

@@ -54,7 +54,7 @@ export interface CTMessage {
   payload?: unknown;
 }
 
-// 차례의 ① 자원 단계에서 고르는 두 갈래
+// 차례의 자원 단계에서 고르는 두 갈래
 export type CTGatherKind = 'gold' | 'cards';
 
 // ct_ability 페이로드 — 직업마다 쓰는 필드가 다르다
@@ -69,7 +69,7 @@ export interface CTAbilityPayload {
   discard?: number[];
 }
 
-// 건물 카드 — 색 블록 + 값(cost) + 이름으로 그린다
+// 건물 카드 — 면 전체가 건물 색, 그 위에 값(cost)과 이름을 적는다
 export interface CTCard {
   id: number;
   name: string;
@@ -193,7 +193,7 @@ export const CT_BUILD_LIMIT = 1;
 export const CT_ARCHITECT_BUILD_LIMIT = 3;
 // 건축가가 추가로 뽑는 카드 수
 export const CT_ARCHITECT_DRAW = 2;
-// ① 자원에서 카드를 고르면 2장 뽑아 1장만 남긴다
+// 자원에서 카드를 고르면 2장 뽑아 1장만 남긴다
 export const CT_DRAW_COUNT = 2;
 export const CT_GATHER_GOLD = 2;
 
@@ -222,27 +222,16 @@ export const CT_ROLE_NAME: Record<number, string> = {
   8: '장군',
 };
 
-// 색만으로 구분되지 않게 직업마다 아이콘을 병기한다
-export const CT_ROLE_ICON: Record<number, string> = {
-  1: '🗡️',
-  2: '🎭',
-  3: '🎩',
-  4: '👑',
-  5: '⛪',
-  6: '💰',
-  7: '🏗️',
-  8: '⚔️',
-};
-
+// 직업 카드에 적는 한 줄 효과
 export const CT_ROLE_ABILITY: Record<number, string> = {
-  1: '직업 하나를 지목해 그 차례를 통째로 건너뛰게 합니다',
-  2: '직업 하나를 지목해 그 차례가 오면 금화를 전부 뺏습니다 (암살자·자신 지목 불가)',
-  3: '손패를 다른 사람과 통째로 바꾸거나, 원하는 만큼 버리고 그 수만큼 새로 뽑습니다',
-  4: '다음 라운드 왕관을 가져옵니다 · 노랑(귀족) 건물당 금화 1',
-  5: '파랑(종교) 건물당 금화 1 · 장군의 파괴에서 면역',
-  6: '금화 1 추가 · 초록(상업) 건물당 금화 1',
-  7: '건물 카드 2장 추가로 뽑기 · 이 차례에 건물 3채까지 건설',
-  8: '빨강(군사) 건물당 금화 1 · 금화를 내고 남의 건물 1채 파괴 (비용 = 건물값 − 1)',
+  1: '직업 하나를 지목해 그 차례를 건너뛰게 합니다',
+  2: '직업 하나를 지목해 그 차례가 오면 금화를 전부 뺏습니다',
+  3: '손패를 다른 사람과 통째로 바꾸거나, 버린 만큼 새로 뽑습니다',
+  4: '다음 라운드 왕관을 가져옵니다. 귀족 건물당 금화 1',
+  5: '종교 건물당 금화 1. 장군이 파괴할 수 없습니다',
+  6: '금화 1 추가. 상업 건물당 금화 1',
+  7: '건물 카드 2장을 더 뽑고 건물을 3채까지 짓습니다',
+  8: '군사 건물당 금화 1. 금화를 내고 남의 건물 1채를 파괴합니다',
 };
 
 // 직업 능력이 대상 선택을 요구하는가 (능력 패널을 띄울지 판단)
@@ -276,22 +265,13 @@ export const CT_COLOR_LABEL: Record<CTColor, string> = {
   unique: '특수',
 };
 
-// 색맹 대응 — 색 이름을 글로도 함께 적는다
+// 색 이름 — 색 네모의 대체 텍스트에 쓴다
 export const CT_COLOR_TONE: Record<CTColor, string> = {
   noble: '노랑',
   religion: '파랑',
   trade: '초록',
   military: '빨강',
   unique: '보라',
-};
-
-// 색만으로 구분되지 않게 색마다 아이콘을 병기한다
-export const CT_COLOR_ICON: Record<CTColor, string> = {
-  noble: '👑',
-  religion: '⛪',
-  trade: '💰',
-  military: '⚔️',
-  unique: '✨',
 };
 
 // 색 → 그 색으로 금화를 버는 직업 (도시 화면의 안내용)
@@ -307,10 +287,6 @@ export function ctColorLabel(color: CTColor | string): string {
   return CT_COLOR_LABEL[color as CTColor] ?? '기타';
 }
 
-export function ctColorIcon(color: CTColor | string): string {
-  return CT_COLOR_ICON[color as CTColor] ?? '❔';
-}
-
 export function ctColorTone(color: CTColor | string): string {
   return CT_COLOR_TONE[color as CTColor] ?? '';
 }
@@ -319,13 +295,9 @@ export function ctRoleName(role: number): string {
   return CT_ROLE_NAME[role] ?? '알 수 없는 직업';
 }
 
-export function ctRoleIcon(role: number): string {
-  return CT_ROLE_ICON[role] ?? '🎴';
-}
-
-// 직업 카드 한 줄 표기 — "4. 👑 왕"
+// 직업 카드 한 줄 표기 — "4번 왕"
 export function ctRoleTitle(role: number): string {
-  return `${role}. ${ctRoleIcon(role)} ${ctRoleName(role)}`;
+  return `${role}번 ${ctRoleName(role)}`;
 }
 
 // ---------- 인원별 제외 장수 ----------
@@ -373,14 +345,14 @@ export function ctBuildCheck(
   if (short > 0) {
     return {
       ok: false,
-      reason: `금화 ${short} 부족 (건설 비용 ${card.cost} · 보유 ${gold})`,
+      reason: `금화 ${short} 부족`,
       short,
       duplicate,
     };
   }
   return {
     ok: true,
-    reason: `건설 가능 — 금화 ${card.cost} 지불`,
+    reason: '지을 수 있습니다',
     short: 0,
     duplicate,
   };
@@ -435,13 +407,10 @@ export function ctDestroySeatCheck(
     return { ok: false, reason: '내 도시는 파괴할 수 없습니다' };
   }
   if (target.roleRevealed === CT_ROLE_BISHOP) {
-    return { ok: false, reason: '주교는 파괴에서 면역입니다' };
+    return { ok: false, reason: '주교의 도시는 파괴할 수 없습니다' };
   }
   if ((target.built ?? []).length >= CT_CITY_GOAL) {
-    return {
-      ok: false,
-      reason: `완성된 도시(${CT_CITY_GOAL}채)는 파괴할 수 없습니다`,
-    };
+    return { ok: false, reason: '완성된 도시는 파괴할 수 없습니다' };
   }
   if ((target.built ?? []).length === 0) {
     return { ok: false, reason: '지은 건물이 없습니다' };
@@ -455,10 +424,10 @@ export function ctDestroyCardCheck(card: CTCard, gold: number): CTTargetCheck {
   if (gold < cost) {
     return {
       ok: false,
-      reason: `금화 ${cost - gold} 부족 (파괴 비용 ${cost})`,
+      reason: `파괴 비용 ${cost} · 금화 ${cost - gold} 부족`,
     };
   }
-  return { ok: true, reason: `금화 ${cost} 지불해 파괴합니다` };
+  return { ok: true, reason: `파괴 비용 ${cost}` };
 }
 
 // ---------- 암살자·도둑의 지목 ----------

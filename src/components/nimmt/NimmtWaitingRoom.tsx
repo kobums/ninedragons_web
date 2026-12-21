@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './NimmtWaitingRoom.css';
 
 interface NimmtWaitingRoomProps {
@@ -60,6 +61,12 @@ export function NimmtWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, NM_MIN_PLAYERS - filled);
+  // 최대 10인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 6줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    NM_MAX_PLAYERS,
+    Math.max(filled + 1, NM_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="nm-waiting">
@@ -79,7 +86,9 @@ export function NimmtWaitingRoom({
       )}
       <div className="nm-waiting-container">
         <h1 className="nm-title">6 님트!</h1>
-        <p className="nm-subtitle">🐮 소머리를 피하라 · 2~10인</p>
+        <p className="nm-subtitle">
+          {GAMES.nimmt.tag} · {GAMES.nimmt.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="nm-join-form">
@@ -113,21 +122,21 @@ export function NimmtWaitingRoom({
           <div className="nm-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
             <ul className="nm-seat-list">
-              {Array.from({ length: NM_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="nm-seat-item">
                     <span className="nm-seat-item-name">
-                      {seat === hostSeat && <span className="nm-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`nm-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="nm-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,9 +157,7 @@ export function NimmtWaitingRoom({
                   onClick={onStart}
                   disabled={filled < NM_MIN_PLAYERS}
                 >
-                  {filled < NM_MIN_PLAYERS
-                    ? `${NM_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < NM_BOT_FILL_TARGET && (
                   <button
@@ -158,14 +165,13 @@ export function NimmtWaitingRoom({
                     className="nm-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="nm-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

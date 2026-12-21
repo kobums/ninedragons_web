@@ -2,19 +2,17 @@ import { useState } from 'react';
 import type { AZGameState } from '../../types/azul';
 import {
   AZ_BOT_FILL_TARGET,
-  AZ_COLORS,
-  AZ_COLOR_LABEL,
   AZ_MAX_PLAYERS,
   AZ_MIN_PLAYERS,
 } from '../../types/azul';
 import type { AZToast } from '../../hooks/useAzulGameState';
-import { AzTile } from './AzulBoard';
 import {
   RoomCodeBadge,
   RoomJoinControls,
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './AzulWaitingRoom.css';
 
 interface AzulWaitingRoomProps {
@@ -62,6 +60,7 @@ export function AzulWaitingRoom({
     : 0;
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
+  const needMore = Math.max(0, AZ_MIN_PLAYERS - filled);
 
   return (
     <div className="az-scope az-waiting">
@@ -82,8 +81,7 @@ export function AzulWaitingRoom({
       <div className="az-waiting-container">
         <h1 className="az-title">아줄</h1>
         <p className="az-subtitle">
-          🔷 타일을 골라 벽을 채우는 아줄레주 장식 · {AZ_MIN_PLAYERS}~
-          {AZ_MAX_PLAYERS}인
+          {GAMES.azul.tag} · {GAMES.azul.players}
         </p>
 
         {!hasJoined ? (
@@ -118,57 +116,22 @@ export function AzulWaitingRoom({
           <div className="az-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
 
-            {/* 규칙 요약 — 라운드 3단계와 "바닥 라인" 감점을 먼저 못 박는다 */}
-            <div className="az-rule-card">
-              <p className="az-rule-line">
-                라운드는 <strong>공장 수주 → 벽 타일 붙이기 → 라운드 준비</strong>
-                 순서로 돕니다
-              </p>
-              <p className="az-rule-line muted">
-                차례에 <strong>진열대</strong> 하나에서 같은 색을 전부 가져오거나
-                (나머지는 <strong>중앙</strong>으로) <strong>중앙</strong>에서
-                같은 색을 전부 가져와 <strong>패턴 라인</strong> 한 줄에 놓습니다.
-              </p>
-              <p className="az-rule-line muted">
-                줄이 넘치면 넘친 만큼 <strong>바닥 라인</strong>으로 가고 감점입니다
-                (−1 −1 −2 −2 −2 −3 −3). 중앙에서 처음 가져간 사람은
-                <strong> 선 플레이어 마커</strong>를 함께 받습니다.
-              </p>
-              <p className="az-rule-line muted">
-                꽉 찬 패턴 라인은 <strong>벽</strong>으로 올라가 인접 타일만큼
-                점수가 됩니다. 벽의 가로줄 하나가 완성되면 그 라운드로 끝나고,
-                가로줄 2점 · 세로줄 7점 · 같은 색 5장 10점을 더합니다.
-              </p>
-            </div>
-
-            {/* 색 범례 — 색약 대비로 색마다 무늬 기호가 다르다 */}
-            <div className="az-legend">
-              {AZ_COLORS.map((color) => (
-                <span key={color} className="az-legend-item">
-                  <AzTile tile={color} size="sm" />
-                  <span className="az-legend-label">
-                    {AZ_COLOR_LABEL[color]}
-                  </span>
-                </span>
-              ))}
-            </div>
-
             <ul className="az-seat-list">
               {Array.from({ length: AZ_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="az-seat-item">
                     <span className="az-seat-item-name">
-                      {seat === hostSeat && <span className="az-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`az-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="az-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -176,9 +139,9 @@ export function AzulWaitingRoom({
 
             <p className="az-waiting-hint">
               {filled}/{AZ_MAX_PLAYERS}명
-              {filled < AZ_MIN_PLAYERS
-                ? ` · ${AZ_MIN_PLAYERS}명부터 시작할 수 있습니다`
-                : ' · 시작할 수 있습니다'}
+              {needMore > 0
+                ? ` · 시작까지 ${needMore}명 더 필요합니다`
+                : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
             {isHost ? (
@@ -197,14 +160,14 @@ export function AzulWaitingRoom({
                     className="az-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 {AZ_BOT_FILL_TARGET}명 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="az-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고
+                있습니다
               </p>
             )}
           </div>

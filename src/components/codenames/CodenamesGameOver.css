@@ -1,80 +1,62 @@
-/* 코드네임 종료 화면 — 승리 팀 색 + 최종 보드 미니어처.
-   cn 스코프 변수는 CodenamesApp.css 의 .cn-app 에서 내려온다. */
+/* 코드네임 결과 오버레이 — 승리 팀 + 사유 + 최종 보드 + 명단.
+   버튼(.cn-primary-button · .cn-ghost-button)과 팀 글자(.cn-team)는 CodenamesApp.css 것을 쓴다. */
 
 .cn-game-over {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--cn-dark-elevated) 0%,
-    var(--cn-dark) 100%
-  );
+  background: var(--scrim);
   padding: var(--space-lg);
+  overflow-y: auto;
 }
 
 .cn-over-container {
   width: 100%;
-  max-width: 460px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-xl);
+  max-width: 420px;
+  /* 내용이 화면보다 길면 위에서부터 스크롤된다 (가운데 정렬은 margin 으로) */
+  margin: auto;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
   padding: var(--space-xl) 28px;
   text-align: center;
-}
-
-.cn-over-mark {
-  font-size: 40px;
-  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  box-shadow: var(--shadow-modal);
 }
 
 .cn-over-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-display-md);
-  letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
-}
-
-.cn-over-title.red {
-  color: var(--cn-red);
-}
-
-.cn-over-title.blue {
-  color: var(--cn-blue);
+  font-weight: 600;
+  font-size: var(--text-display-sm);
+  letter-spacing: var(--tracking-display-sm);
+  color: var(--color-ink);
 }
 
 .cn-over-sub {
   margin: 0;
-  color: var(--cn-fog);
   font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
 .cn-over-verdict {
   margin: 0;
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-.cn-over-verdict.win {
-  color: var(--color-success);
-}
-
-.cn-over-verdict.lose {
-  color: var(--cn-fog);
-}
-
-/* ---------- 최종 보드 미니어처 (280px에서도 5열 유지) ---------- */
+/* ---------- 최종 보드 미니어처 (게임 말 색, 280px에서도 5열 유지) ---------- */
 
 .cn-over-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
+  margin: var(--space-xs) 0;
 }
 
 .cn-over-cell {
@@ -85,18 +67,18 @@
   padding: 6px 2px;
   border-radius: var(--radius-xs);
   font-size: clamp(8px, 2.4vw, 11px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .cn-over-cell.red {
-  background: var(--cn-red-deep);
-  color: var(--color-on-dark);
+  background: var(--cn-red);
+  color: var(--color-on-primary);
 }
 
 .cn-over-cell.blue {
-  background: var(--cn-blue-deep);
-  color: var(--color-on-dark);
+  background: var(--cn-blue);
+  color: var(--color-on-primary);
 }
 
 .cn-over-cell.neutral {
@@ -106,64 +88,60 @@
 
 .cn-over-cell.assassin {
   background: var(--cn-assassin);
-  color: var(--color-on-dark);
-  border: 1px solid var(--cn-red);
+  color: var(--color-on-primary);
 }
 
-/* 종료 스냅샷에 색이 없는(미공개) 칸 — 상아빛 종이 그대로 */
+/* 종료 스냅샷에 색이 없는(미공개) 칸 — 흰 카드 그대로 */
 .cn-over-cell.hidden {
   background: var(--cn-card-face);
   color: var(--color-muted);
 }
 
-/* ---------- 팀 명단 ---------- */
+/* ---------- 명단 ---------- */
 
 .cn-over-roster {
   list-style: none;
-  margin: 0;
+  margin: 0 0 var(--space-xs);
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-xxs);
 }
 
 .cn-over-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  text-align: left;
-}
-
-.cn-over-row.red {
-  background: var(--cn-red-tint);
-}
-
-.cn-over-row.blue {
-  background: var(--cn-blue-tint);
-}
-
-.cn-over-row.winner {
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-.cn-over-team {
-  font-weight: 800;
+  background: var(--color-canvas);
   font-size: var(--text-body-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
 }
 
-.cn-over-names {
+.cn-over-name {
+  font-weight: 600;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  font-size: var(--text-caption);
-  color: var(--cn-fog);
+  align-items: center;
+  gap: 6px;
 }
 
-@media (max-width: 400px) {
+.cn-over-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 팀은 글자색으로만 */
+.cn-over-team {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+}
+
+@media (max-width: 360px) {
   .cn-game-over {
     padding: var(--space-sm);
   }

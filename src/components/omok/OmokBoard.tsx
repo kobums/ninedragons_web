@@ -98,9 +98,7 @@ export function OmokBoard({ game, lastEvent, onPlace }: OmokBoardProps) {
   const myTurn = game.currentColor === game.yourColor;
   const opponentName = game.yourColor === 'black' ? game.whiteName : game.blackName;
 
-  const statusText = myTurn
-    ? '내 차례 — 빈 교차점을 눌러 돌을 놓으세요'
-    : `${opponentName}님의 차례...`;
+  const statusText = myTurn ? '내 차례입니다' : `${opponentName}님 차례입니다`;
 
   const seat = (color: OmokColor, name: string) => (
     <div className={`omok-seat${game.currentColor === color ? ' active' : ''}`}>
@@ -114,6 +112,10 @@ export function OmokBoard({ game, lastEvent, onPlace }: OmokBoardProps) {
 
   return (
     <div className="omok-board-page">
+      <div className={`omok-status${myTurn ? ' my-turn' : ''}`}>
+        {lastEvent ? lastEvent.message : statusText}
+      </div>
+
       <div className="omok-seats">
         {seat('black', game.blackName)}
         <span className="omok-move-count">{game.moveCount}수</span>
@@ -127,10 +129,6 @@ export function OmokBoard({ game, lastEvent, onPlace }: OmokBoardProps) {
         myColor={game.yourColor}
         onPlace={onPlace}
       />
-
-      <div className={`omok-status${myTurn ? ' my-turn' : ''}`}>
-        {lastEvent ? lastEvent.message : statusText}
-      </div>
     </div>
   );
 }

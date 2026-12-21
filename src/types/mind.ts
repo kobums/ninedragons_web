@@ -133,13 +133,6 @@ export const MI_MAX_PLAYERS = 4;
 // mi_fill_bots 는 3인까지 채우고 즉시 시작한다
 export const MI_BOT_FILL_TARGET = 3;
 
-// 인원별 최종 라운드 — 서버 maxRound 가 진실이고 이 표는 대기실 안내용이다
-export const MI_MAX_ROUND_BY_PLAYERS: Record<number, number> = {
-  2: 12,
-  3: 10,
-  4: 8,
-};
-
 // 수리검 투표 제한 (서버 endsAt 이 진실이고, 이 값은 안내 문구용)
 export const MI_STAR_VOTE_MS = 20_000;
 
@@ -149,8 +142,8 @@ export const MI_STAR_REWARD_ROUNDS: readonly number[] = [2, 5, 8];
 
 // 방금 마친 라운드의 보상 문구 ('' 면 보상 없음)
 export const miRewardText = (round: number): string => {
-  if (MI_LIFE_REWARD_ROUNDS.includes(round)) return '❤️ 생명 +1';
-  if (MI_STAR_REWARD_ROUNDS.includes(round)) return '⭐ 수리검 +1';
+  if (MI_LIFE_REWARD_ROUNDS.includes(round)) return '생명 +1';
+  if (MI_STAR_REWARD_ROUNDS.includes(round)) return '수리검 +1';
   return '';
 };
 

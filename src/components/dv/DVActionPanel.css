@@ -1,26 +1,22 @@
+/* 다빈치 코드 행동 패널 — 지금 할 일 한 줄 + 선택지 */
+
 .dv-action-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 14px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
 }
 
 .dv-action-hint {
   margin: 0;
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
   text-align: center;
-}
-
-.dv-action-sub {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 12px;
+  word-break: keep-all;
 }
 
 .dv-number-pad {
@@ -32,33 +28,45 @@
 }
 
 .dv-pad-button {
-  padding: 10px 0;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
+/* 고른 값 */
 .dv-pad-button.picked {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .dv-pad-button.joker {
   grid-column: span 2;
 }
 
+.dv-action-panel > .dv-primary-button {
+  width: 100%;
+  max-width: 360px;
+}
+
 .dv-choice-buttons {
   display: flex;
-  gap: 10px;
+  gap: var(--space-xs);
   width: 100%;
   max-width: 360px;
 }
 
 .dv-choice-buttons > button {
   flex: 1;
+}
+
+.dv-choice-buttons > .dv-ghost-button {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: 600;
 }

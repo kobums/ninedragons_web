@@ -38,7 +38,7 @@ function toastText(event: CCEvent, game: CCGameState): string {
     case 'declared':
       return `${name(event.seat)}님이 선언했습니다`;
     case 'doubt':
-      return `${name(event.seat)}님이 의심합니다!`;
+      return `${name(event.seat)}님이 의심합니다`;
     case 'allow':
       return `${name(event.seat)}님이 믿기로 했습니다`;
     case 'eliminated':
@@ -50,7 +50,7 @@ function toastText(event: CCEvent, game: CCGameState): string {
   }
 }
 
-// 주사위 한 개 — 1~4는 3×3 CSS 도트, 0(X)은 ☠ (YachtBoard 도트 결)
+// 주사위 한 개 — 1~4는 3×3 CSS 도트, 0(X)은 글자 X
 export function CCDie({
   value,
   size = 'md',
@@ -66,8 +66,8 @@ export function CCDie({
       aria-label={isX ? '주사위 X' : `주사위 ${value}`}
     >
       {isX ? (
-        <span className="cc-die-skull" aria-hidden="true">
-          ☠
+        <span className="cc-die-x" aria-hidden="true">
+          X
         </span>
       ) : (
         <span className="cc-die-face" aria-hidden="true">
@@ -91,11 +91,11 @@ function revealText(reveal: CCLastReveal, nameOf: (s: number) => string): string
   const doubter = reveal.doubterSeat ?? -1;
   const lied = reveal.actual === 0 || reveal.declared !== reveal.actual;
   if (doubter < 0) {
-    return `모두 믿었습니다 — ${nameOf(reveal.seat)}님의 말이 ${reveal.declared}칸 전진`;
+    return `모두 믿었습니다. ${nameOf(reveal.seat)}님의 말이 ${reveal.declared}칸 전진합니다`;
   }
   return lied
-    ? `${nameOf(doubter)}님의 의심 적중! ${nameOf(reveal.seat)}님의 말이 다리에서 떨어졌습니다 💨`
-    : `의심 실패! ${nameOf(doubter)}님의 말이 떨어지고, ${nameOf(reveal.seat)}님은 ${reveal.declared}칸 전진`;
+    ? `${nameOf(doubter)}님의 의심이 맞았습니다. ${nameOf(reveal.seat)}님의 말이 떨어졌습니다`
+    : `${nameOf(doubter)}님의 의심이 틀렸습니다. ${nameOf(doubter)}님의 말이 떨어지고 ${nameOf(reveal.seat)}님은 ${reveal.declared}칸 전진합니다`;
 }
 
 export function CiaoCiaoBoard({
@@ -172,17 +172,31 @@ export function CiaoCiaoBoard({
     onAllow();
   };
 
-  // 상단 배너 보조 문구
+  // 상단 배너 — 누구 차례인지 한 줄, 지금 할 일 한 줄
+  const myDeclaration =
+    isDoubtWindow && !isSpectator && game.currentSeat === game.yourSeat;
+  const bannerTitle =
+    myTurn || myDeclaration
+      ? '내 차례입니다'
+      : `${nameOf(game.currentSeat)}님 차례`;
   const bannerSub = myTurn
     ? rolledX
-      ? '☠ X가 나왔습니다 — 반드시 거짓 선언!'
-      : '컵 속 주사위는 나만 봅니다 — 값을 선언하세요 (거짓말 가능)'
+      ? 'X가 나왔습니다. 거짓으로 선언하세요'
+      : '주사위 값을 선언하세요'
     : isRolling
-      ? `🎲 ${nameOf(game.currentSeat)}님이 컵 속 주사위를 확인하는 중…`
+      ? isSpectator
+        ? '관전 중입니다. 주사위 값은 보이지 않습니다.'
+        : '주사위를 확인하고 있습니다'
       : isDoubtWindow
-        ? canJudge
-          ? `${nameOf(game.currentSeat)}님의 「${game.declared ?? '?'}」 선언 — 믿을까요?`
-          : `다른 플레이어들이 ${nameOf(game.currentSeat)}님의 선언을 판단하는 중…`
+        ? judged === 'doubt'
+          ? '의심했습니다. 판정을 기다리고 있습니다'
+          : judged === 'allow'
+            ? '믿기로 했습니다. 판정을 기다리고 있습니다'
+            : canJudge
+              ? '의심하거나 믿으세요'
+              : isSpectator
+                ? '관전 중입니다'
+                : '판정을 기다리고 있습니다'
         : '';
 
   // 판정 공개 — 내용이 바뀔 때마다 카드 뒤집힘 연출을 다시 튼다
@@ -227,11 +241,9 @@ export function CiaoCiaoBoard({
       {/* 상단 단계 배너 */}
       <div className="cc-phase-banner">
         <span className="cc-phase-title">
-          🌉 차오차오 · 말 {CC_WIN_CROSSED}개 먼저 통과
+          {bannerTitle}
           {game.endsAt > 0 && (
-            <span className={`cc-deadline ${remaining < 5_000 ? 'urgent' : ''}`}>
-              ⏱ {seconds}초
-            </span>
+            <span className="cc-deadline">{seconds}초</span>
           )}
         </span>
         {bannerSub && <span className="cc-phase-sub">{bannerSub}</span>}
@@ -253,7 +265,7 @@ export function CiaoCiaoBoard({
               </span>
             </div>
           </div>
-          <p className={`cc-reveal-text ${revealLied ? 'lied' : 'honest'}`}>
+          <p className="cc-reveal-text">
             {revealText(reveal, nameOf)}
             {revealDropSeat >= 0 && (
               <span
@@ -265,11 +277,10 @@ export function CiaoCiaoBoard({
         </div>
       )}
 
-      {/* 다리 — 가로 7칸 트랙 + 통과 🏁 존 */}
+      {/* 다리 — 가로 7칸 트랙 + 통과 존 */}
       <div className="cc-bridge-wrap">
         <div className="cc-bridge" role="img" aria-label="다리 트랙">
           <div className="cc-bridge-end start">
-            <span className="cc-bridge-end-icon">⛺</span>
             <span className="cc-bridge-end-label">출발</span>
           </div>
           {Array.from({ length: bridgeLen }).map((_, i) => {
@@ -295,7 +306,6 @@ export function CiaoCiaoBoard({
             );
           })}
           <div className="cc-bridge-end goal">
-            <span className="cc-bridge-end-icon">🏁</span>
             <span className="cc-bridge-end-label">통과</span>
             <span className="cc-goal-flags">
               {players
@@ -306,15 +316,12 @@ export function CiaoCiaoBoard({
                       className={`cc-pawn cc-seat-color-${p.seat % 4}`}
                       aria-hidden="true"
                     />
-                    ×{p.crossed}
+                    {p.crossed}
                   </span>
                 ))}
             </span>
           </div>
         </div>
-        <p className="cc-bridge-hint">
-          널빤지 다리 {bridgeLen}칸 — 끝을 넘으면 통과, 거짓이 들키면 낙하 💨
-        </p>
       </div>
 
       {/* 내 차례 rolling — 컵 + 나만 보이는 주사위 + 선언 버튼 */}
@@ -328,19 +335,14 @@ export function CiaoCiaoBoard({
             {hasRoll ? (
               <div className="cc-secret">
                 <CCDie value={game.yourRoll as number} />
-                <span className="cc-secret-label">🤫 나만 보입니다</span>
+                <span className="cc-secret-label">나만 보입니다</span>
               </div>
             ) : (
               <div className="cc-secret">
-                <span className="cc-secret-rolling">주사위를 굴리는 중…</span>
+                <span className="cc-secret-rolling">주사위를 굴리고 있습니다</span>
               </div>
             )}
           </div>
-          {rolledX && (
-            <p className="cc-x-warning">
-              ☠ X — 어떤 숫자든 <strong>반드시 거짓 선언!</strong>
-            </p>
-          )}
           <div className="cc-declare-row">
             {[1, 2, 3, 4].map((v) => (
               <button
@@ -354,13 +356,10 @@ export function CiaoCiaoBoard({
               </button>
             ))}
           </div>
-          <p className="cc-declare-hint">
-            선언한 값만큼 전진합니다 — 과장할수록 의심받기 쉽습니다
-          </p>
         </div>
       )}
 
-      {/* 의심 창 — 선언 값 카드 + 하단 판단 바 */}
+      {/* 의심 창 — 선언 값 + 하단 판단 바 */}
       {isDoubtWindow && (
         <div className="cc-doubt-panel">
           <div className="cc-declared-card">
@@ -368,9 +367,8 @@ export function CiaoCiaoBoard({
               {nameOf(game.currentSeat)}님의 선언
             </span>
             <CCDie value={game.declared ?? 1} />
-            <span className="cc-declared-value">「{game.declared ?? '?'}」</span>
           </div>
-          {canJudge ? (
+          {canJudge && (
             <div className="cc-doubt-bar">
               <button
                 type="button"
@@ -378,7 +376,7 @@ export function CiaoCiaoBoard({
                 onClick={handleDoubt}
                 disabled={judged !== null}
               >
-                🤨 의심
+                의심
               </button>
               <button
                 type="button"
@@ -386,32 +384,11 @@ export function CiaoCiaoBoard({
                 onClick={handleAllow}
                 disabled={judged !== null}
               >
-                👌 믿는다
+                믿는다
               </button>
             </div>
-          ) : (
-            <p className="cc-doubt-passive">
-              {isSpectator
-                ? '👀 관전 중 — 생존자들의 판단을 기다립니다'
-                : game.currentSeat === game.yourSeat
-                  ? '내 선언 — 다른 플레이어들의 판단을 기다립니다…'
-                  : '판단 자격이 없습니다 — 결과를 기다립니다'}
-            </p>
-          )}
-          {judged && (
-            <p className="cc-doubt-passive">
-              {judged === 'doubt'
-                ? '🤨 의심을 선언했습니다 — 판정을 기다립니다'
-                : '👌 믿기로 했습니다 — 다른 생존자를 기다립니다'}
-            </p>
           )}
         </div>
-      )}
-
-      {isSpectator && !isDoubtWindow && (
-        <p className="cc-spectator-note">
-          👀 관전 중 — 컵 속 주사위 값은 본인에게만 보입니다
-        </p>
       )}
 
       {/* 좌석 스트립 — 남은 말·통과 수 */}
@@ -437,19 +414,18 @@ export function CiaoCiaoBoard({
             >
               <div className="cc-tile-head">
                 <span className="cc-tile-name">
-                  {isCurrent && <span className="cc-tile-turn">▶</span>}
                   <span className="cc-pawn" aria-hidden="true" />
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="cc-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
+                  {!p.alive && <span className="ui-tag">탈락</span>}
                 </span>
-                <span className="cc-tile-crossed" title="통과시킨 말">
-                  🏁 {p.crossed}/{CC_WIN_CROSSED}
+                <span className="cc-tile-crossed">
+                  통과 {p.crossed}/{CC_WIN_CROSSED}
                 </span>
-              </div>
-              <div className="cc-tile-badges">
-                {p.bot && <span className="cc-badge">🤖 봇</span>}
-                {offline && <span className="cc-badge off">끊김</span>}
-                {!p.alive && <span className="cc-badge off">💨 탈락</span>}
               </div>
               <div className="cc-tile-pawns">
                 <span className="cc-tile-pawns-label">남은 말</span>

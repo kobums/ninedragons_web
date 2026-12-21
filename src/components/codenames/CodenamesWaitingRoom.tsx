@@ -4,8 +4,8 @@ import {
   CN_BOT_FILL_TARGET,
   CN_MAX_PLAYERS,
   CN_MIN_PLAYERS,
+  CN_ROLE_LABEL,
   CN_TEAM_LABEL,
-  CN_TEAM_MARK,
   cnPreviewTeams,
 } from '../../types/codenames';
 import type { CNToast } from '../../hooks/useCodenamesGameState';
@@ -15,6 +15,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './CodenamesWaitingRoom.css';
 
 interface CodenamesWaitingRoomProps {
@@ -59,38 +60,49 @@ export function CodenamesWaitingRoom({
   const needMore = Math.max(0, CN_MIN_PLAYERS - filled);
   // 팀·역할 미리보기 — 실제 배정은 서버가 시작 시 확정한다
   const preview = cnPreviewTeams(players);
+  // 빈 자리는 채워진 수 + 1 과 최소 인원 중 큰 쪽까지만 그린다.
+  // 입장 순서대로 번갈아 배정되므로 빨간 팀이 한 자리 먼저 찬다
+  const visibleSlots = Math.min(
+    CN_MAX_PLAYERS,
+    Math.max(filled + 1, CN_MIN_PLAYERS),
+  );
+  const slotsOf = (team: CNTeam, members: CNPlayerView[]) =>
+    Math.max(
+      members.length,
+      team === 'red' ? Math.ceil(visibleSlots / 2) : Math.floor(visibleSlots / 2),
+    );
 
   const renderTeam = (team: CNTeam, members: CNPlayerView[]) => {
     const spymasterSeat = preview.spymasterSeat(members);
+    const emptyCount = slotsOf(team, members) - members.length;
     return (
-      <div className={`cn-team-panel ${team}`}>
-        <h2 className="cn-team-panel-title">
-          {CN_TEAM_MARK[team]} {CN_TEAM_LABEL[team]}
+      <div className="cn-team-panel">
+        <h2 className={`cn-team-panel-title cn-team ${team}`}>
+          {CN_TEAM_LABEL[team]}
         </h2>
-        {members.length === 0 ? (
-          <p className="cn-team-empty">입장을 기다리는 중...</p>
-        ) : (
-          <ul className="cn-team-list">
-            {members.map((p) => (
-              <li key={p.seat} className="cn-team-member">
-                <span className="cn-member-name">
-                  {p.seat === hostSeat && <span className="cn-crown">👑</span>}
+        <ul className="cn-seat-list">
+          {members.map((p) => (
+            <li key={p.seat} className="cn-seat-item">
+              <span className="cn-seat-item-name">
+                <span className="cn-seat-item-text">
                   {p.name}
-                  {p.bot && ' 🤖'}
                   {p.seat === game?.yourSeat && ' (나)'}
                 </span>
-                <span className="cn-member-side">
-                  <span
-                    className={`cn-role-chip ${p.seat === spymasterSeat ? 'spymaster' : ''}`}
-                  >
-                    {p.seat === spymasterSeat ? '🕵️ 팀장' : '팀원'}
-                  </span>
-                  <span className={`cn-dot ${p.connected ? 'on' : 'off'}`} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+                {p.seat === hostSeat && <span className="ui-tag">호스트</span>}
+                {p.seat === spymasterSeat && (
+                  <span className="ui-tag">{CN_ROLE_LABEL.spymaster}</span>
+                )}
+                {p.bot && <span className="ui-tag">봇</span>}
+              </span>
+              <span className={`cn-dot ${p.connected ? 'on' : 'off'}`} />
+            </li>
+          ))}
+          {Array.from({ length: emptyCount }).map((_, i) => (
+            <li key={`empty-${i}`} className="cn-seat-item empty">
+              빈 자리
+            </li>
+          ))}
+        </ul>
       </div>
     );
   };
@@ -113,7 +125,9 @@ export function CodenamesWaitingRoom({
       )}
       <div className="cn-waiting-container">
         <h1 className="cn-title">코드네임</h1>
-        <p className="cn-subtitle">팀 대항 단어 추리 · 4~8인 (짝수 권장)</p>
+        <p className="cn-subtitle">
+          {GAMES.codenames.tag} · {GAMES.codenames.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="cn-join-form">
@@ -129,7 +143,7 @@ export function CodenamesWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="cn" />
+            <RoomJoinControls join={roomJoin} idPrefix="cn" />
             <button
               type="submit"
               className="cn-primary-button"
@@ -144,17 +158,13 @@ export function CodenamesWaitingRoom({
         ) : !game ? (
           <p className="cn-waiting-hint">입장 중...</p>
         ) : (
-          <div className="cn-lobby">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+          <div className="cn-seat-list-wrap">
+            <RoomCodeBadge code={game.roomCode} />
 
             <div className="cn-team-preview">
               {renderTeam('red', preview.red)}
               {renderTeam('blue', preview.blue)}
             </div>
-            <p className="cn-preview-note">
-              입장 순서대로 빨강·파랑 번갈아 배정 — 팀의 첫 사람이 팀장이
-              됩니다
-            </p>
 
             <p className="cn-waiting-hint">
               {filled}/{CN_MAX_PLAYERS}명
@@ -179,14 +189,14 @@ export function CodenamesWaitingRoom({
                     className="cn-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우기 ({CN_BOT_FILL_TARGET}인)
+                    봇으로 채우기
                   </button>
                 )}
               </div>
             ) : (
               <p className="cn-waiting-hint">
-                👑 {players.find((p) => p.seat === hostSeat)?.name ?? '호스트'}
-                님이 시작을 결정합니다
+                {players.find((p) => p.seat === hostSeat)?.name ?? '호스트'}님이
+                시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

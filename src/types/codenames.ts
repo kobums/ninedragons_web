@@ -127,11 +127,6 @@ export const CN_TEAM_LABEL: Record<CNTeam, string> = {
   blue: '파란 팀',
 };
 
-export const CN_TEAM_MARK: Record<CNTeam, string> = {
-  red: '🔴',
-  blue: '🔵',
-};
-
 export const CN_ROLE_LABEL: Record<CNRole, string> = {
   spymaster: '팀장',
   agent: '팀원',

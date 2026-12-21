@@ -3,13 +3,13 @@ import type {
   DMGameState,
   DMPlayerView,
 } from '../../types/dalmuti';
-import { DM_TOTAL_HANDS } from '../../types/dalmuti';
 import './DalmutiGameOver.css';
 
 interface DalmutiGameOverProps {
   // 마지막 스냅샷 (phase 'game_over' — 3핸드 누적 점수 전원 공개)
   game: DMGameState;
-  // dm_game_over 페이로드 (없으면 스냅샷에서 승자를 유추)
+  // dm_game_over 페이로드 (없으면 스냅샷에서 승자를 유추).
+  // message 는 제목·순위표와 겹쳐 화면에 쓰지 않는다.
   result: DMGameOverPayload | null;
   // 사설 방 코드 — 있으면 같은 방 재대결 버튼을 보여준다 (공용 로비는 ''/생략)
   roomCode?: string;
@@ -54,74 +54,58 @@ export function DalmutiGameOver({
   return (
     <div className="dm-game-over">
       <div className="dm-game-over-container">
-        <span className="dm-over-mark">👑</span>
         <h1 className="dm-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 우승' : '님의 우승'}
+          {winnerNames.length > 0 ? winnerNames.join(', ') : '?'}
+          {winnerNames.length > 1 ? ' 공동 승리' : ' 승리'}
         </h1>
-        <p className="dm-over-sub">
-          {result?.message ?? `${DM_TOTAL_HANDS}핸드 종료 — 총점 최고가 위대한 달무티`}
-        </p>
         {game.yourSeat >= 0 && (
-          <p className={`dm-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 위대한 달무티가 되었습니다!' : '아쉽게 패배했습니다'}
+          <p className="dm-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
-        {/* 3핸드 총점 순위 표 */}
-        <div className="dm-over-table-wrap">
-          <table className="dm-over-table">
-            <thead>
-              <tr>
-                <th>순위</th>
-                <th className="left">플레이어</th>
-                <th>총점</th>
-              </tr>
-            </thead>
-            <tbody>
-              {standings.map((p) => {
-                const isWinner = winnerSeats.includes(p.seat);
-                const place = placeOf(p);
-                return (
-                  <tr key={p.seat} className={isWinner ? 'winner' : undefined}>
-                    <td className="dm-over-place">
-                      {place === 1 ? '👑 1위' : `${place}위`}
-                    </td>
-                    <td className="left">
-                      <span className="dm-over-name">
-                        {p.name}
-                        {p.seat === game.yourSeat && ' (나)'}
-                        {p.bot && ' 🤖'}
-                      </span>
-                    </td>
-                    <td className="dm-over-score">{p.points}점</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {/* 3핸드 총점 순위표 */}
+        <ul className="dm-over-roster">
+          {standings.map((p) => (
+            <li key={p.seat} className="dm-over-row">
+              <span className="dm-over-name">
+                <span className="dm-over-rank">{placeOf(p)}위</span>
+                <span className="dm-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {winnerSeats.includes(p.seat) && (
+                  <span className="ui-tag">승리</span>
+                )}
+              </span>
+              <span className="dm-over-score">{p.points}점</span>
+            </li>
+          ))}
+        </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="dm-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="dm-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="dm-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'dm-ghost-button' : 'dm-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="dm-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

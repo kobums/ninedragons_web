@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { DVLobbyState } from '../../types/davinci';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './DVLobby.css';
 
 const MAX_PLAYERS = 4;
+const MIN_PLAYERS = 2;
 
 interface DVLobbyProps {
   lobby: DVLobbyState | null;
@@ -36,7 +38,9 @@ export function DVLobby({ lobby, onJoin, onStart, onFillBots, onLeave, onBack }:
     <div className="dv-lobby">
       <div className="dv-lobby-container">
         <h1 className="dv-title">다빈치 코드</h1>
-        <p className="dv-subtitle">숫자 추리 게임 · 2~4인</p>
+        <p className="dv-subtitle">
+          {GAMES.davinci.tag} · {GAMES.davinci.players}
+        </p>
 
         {!lobby ? (
           <form onSubmit={handleSubmit} className="dv-join-form">
@@ -71,22 +75,25 @@ export function DVLobby({ lobby, onJoin, onStart, onFillBots, onLeave, onBack }:
               {lobby.players.map((p) => (
                 <li key={p.seat} className="dv-player-item">
                   <span className="dv-player-item-name">
-                    {p.seat === lobby.hostSeat && <span className="dv-crown">👑</span>}
                     {p.name}
                     {p.seat === lobby.yourSeat && ' (나)'}
+                    {p.seat === lobby.hostSeat && <span className="ui-tag">호스트</span>}
                   </span>
                   <span className={`dv-dot ${p.connected ? 'on' : 'off'}`} />
                 </li>
               ))}
               {Array.from({ length: MAX_PLAYERS - lobby.players.length }).map((_, i) => (
                 <li key={`empty-${i}`} className="dv-player-item empty">
-                  대기 중...
+                  빈 자리
                 </li>
               ))}
             </ul>
 
             <p className="dv-lobby-hint">
-              {lobby.players.length}/{MAX_PLAYERS}명 · 4명이 모이면 자동 시작됩니다
+              {lobby.players.length}/{MAX_PLAYERS}명
+              {lobby.canStart
+                ? ' · 호스트가 시작할 수 있습니다'
+                : ` · 시작까지 ${Math.max(1, MIN_PLAYERS - lobby.players.length)}명 더 필요합니다`}
             </p>
 
             {lobby.yourSeat === lobby.hostSeat ? (
@@ -97,7 +104,7 @@ export function DVLobby({ lobby, onJoin, onStart, onFillBots, onLeave, onBack }:
                   onClick={onStart}
                   disabled={!lobby.canStart}
                 >
-                  {lobby.canStart ? '게임 시작' : '2명 이상 모여야 합니다'}
+                  게임 시작
                 </button>
                 {lobby.players.length < MAX_PLAYERS && (
                   <button
@@ -105,14 +112,14 @@ export function DVLobby({ lobby, onJoin, onStart, onFillBots, onLeave, onBack }:
                     className="dv-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </>
             ) : (
               <p className="dv-lobby-hint">
-                👑 {lobby.players.find((p) => p.seat === lobby.hostSeat)?.name ?? '호스트'}
-                님이 시작 버튼을 누르면 게임이 시작됩니다
+                {lobby.players.find((p) => p.seat === lobby.hostSeat)?.name ?? '호스트'}
+                님이 시작하기를 기다리고 있습니다
               </p>
             )}
 

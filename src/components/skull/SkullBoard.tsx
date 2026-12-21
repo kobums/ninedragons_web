@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SKEvent, SKGameState, SKPlayerView } from '../../types/skull';
-import { SK_CARD_ICON, SK_CARD_LABEL, SK_WIN_POINTS } from '../../types/skull';
+import { SK_CARD_LABEL, SK_WIN_POINTS } from '../../types/skull';
 import type { SKToast } from '../../hooks/useSkullGameState';
 import './SkullBoard.css';
 
@@ -179,37 +179,34 @@ export function SkullBoard({
   // 뒤집기 진행 — flipTarget 은 "남은 장미 수"
   const flippedRoses = Math.max(0, game.highBid - Math.max(0, game.flipTarget));
 
-  // 상단 배너 보조 문구
+  // 상단 배너 보조 문구 — 지금 할 일 한 가지만
   const bannerSub = (() => {
     if (isPlacing) {
       if (!allPlacedFirst) {
         const placedCount = alivePlayers.filter((p) => p.stackCount > 0).length;
         if (canPlace && (me?.stackCount ?? 0) === 0)
-          return '첫 카드 1장을 비공개로 내려놓으세요 (의무)';
-        return `전원이 첫 카드를 내려놓는 중… (${placedCount}/${alivePlayers.length})`;
+          return '첫 카드 1장을 내려놓으세요';
+        return `첫 카드를 내려놓고 있습니다 · ${placedCount}/${alivePlayers.length}명`;
       }
-      if (myTurn) return '카드를 더 내려놓거나, 베팅을 선언해 배치를 끝내세요';
+      if (myTurn) return '카드를 더 내려놓거나 베팅을 선언하세요';
       if (game.currentSeat >= 0)
-        return `${nameOf(game.currentSeat)}님이 배치 또는 베팅을 고르는 중…`;
-      return '배치가 진행 중입니다…';
+        return `${nameOf(game.currentSeat)}님 차례입니다`;
+      return '배치 중입니다';
     }
     if (isBidding) {
-      if (canRaise || canPassBid)
-        return `현재 베팅 ${game.highBid} — 더 크게 부르거나 패스하세요`;
+      if (canRaise || canPassBid) return '더 부르거나 패스하세요';
       if (game.currentSeat >= 0)
-        return `현재 베팅 ${game.highBid} · ${nameOf(game.currentSeat)}님의 차례…`;
+        return `현재 베팅 ${game.highBid} · ${nameOf(game.currentSeat)}님 차례입니다`;
       return `현재 베팅 ${game.highBid}`;
     }
     if (isFlipping) {
-      if (amChallenger)
-        return `상대 더미를 탭해 위에서부터 뒤집으세요 — 장미 ${Math.max(0, game.flipTarget)}장 남음`;
+      const left = Math.max(0, game.flipTarget);
+      if (amChallenger) return `상대 더미를 눌러 뒤집으세요 · 남은 장미 ${left}장`;
       if (game.challengerSeat >= 0)
-        return `⚔️ ${nameOf(game.challengerSeat)}님이 장미 ${game.highBid}장에 도전 중… (남은 장미 ${Math.max(0, game.flipTarget)})`;
-      return '뒤집기가 진행 중입니다…';
+        return `${nameOf(game.challengerSeat)}님이 장미 ${game.highBid}장에 도전합니다 · 남은 장미 ${left}장`;
+      return '뒤집는 중입니다';
     }
-    if (isRoundEnd) {
-      return game.roundResult?.message ?? '라운드가 끝났습니다 — 곧 다음 라운드가 시작됩니다';
-    }
+    if (isRoundEnd) return '곧 다음 라운드가 시작됩니다';
     return '';
   })();
 
@@ -226,15 +223,15 @@ export function SkullBoard({
         })}
       </div>
 
-      {/* 상단 단계 배너 */}
+      {/* 상단 단계 — 상자 없이 글자만 */}
       <div className="sk-phase-banner">
         <span className="sk-phase-title">
-          💀 스컬 · {PHASE_LABEL[game.phase] ?? game.phase}
+          {PHASE_LABEL[game.phase] ?? game.phase}
           {game.endsAt > 0 && (
             <span
               className={`sk-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
             >
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
@@ -257,8 +254,6 @@ export function SkullBoard({
               className={[
                 'sk-tile',
                 isTurnSeat ? 'turn' : '',
-                isChal ? 'challenger' : '',
-                isMe ? 'me' : '',
                 !p.alive ? 'dead' : '',
                 tappable ? 'tappable' : '',
               ]
@@ -269,19 +264,17 @@ export function SkullBoard({
             >
               <span className="sk-tile-head">
                 <span className="sk-tile-name">
-                  {isTurnSeat && <span className="sk-turn-mark">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="sk-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </span>
-                <span className="sk-tile-points" title={`${p.points}점 / ${SK_WIN_POINTS}점 선취`}>
-                  {Array.from({ length: SK_WIN_POINTS }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`sk-point ${i < p.points ? 'won' : ''}`}
-                    >
-                      🌹
-                    </span>
-                  ))}
+                <span
+                  className="sk-tile-points"
+                  title={`${p.points}점 / ${SK_WIN_POINTS}점 선취`}
+                >
+                  {p.points}점
                 </span>
               </span>
 
@@ -292,36 +285,30 @@ export function SkullBoard({
                     <span className="sk-stack-discs">
                       {Array.from({ length: Math.min(p.stackCount, 4) }).map(
                         (_, i) => (
-                          <span
-                            key={i}
-                            className="sk-stack-disc"
-                            style={{ '--i': i } as React.CSSProperties}
-                          />
+                          <span key={i} className="sk-stack-disc" />
                         ),
                       )}
                     </span>
-                    <span className="sk-stack-count">{p.stackCount}장</span>
+                    <span className="sk-stack-count">더미 {p.stackCount}장</span>
                   </>
                 ) : (
                   <span className="sk-stack-none">더미 없음</span>
                 )}
-                {tappable && <span className="sk-flip-hint">탭해서 뒤집기</span>}
+                {tappable && <span className="sk-flip-hint">뒤집기</span>}
               </span>
 
               <span className="sk-tile-badges">
-                <span className="sk-hand-count">손 {p.handCount}장</span>
-                {p.bot && <span className="sk-badge">🤖</span>}
-                {isChal && <span className="sk-badge challenger">⚔️ 도전자</span>}
+                <span className="sk-hand-count">손패 {p.handCount}장</span>
                 {!isChal && p.bid > 0 && (
-                  <span className="sk-badge bid">베팅 {p.bid}</span>
+                  <span className="sk-tile-bid">베팅 {p.bid}</span>
                 )}
+                {isChal && <span className="ui-tag">도전자</span>}
                 {p.passed && (isBidding || isFlipping) && (
-                  <span className="sk-badge passed">패스</span>
+                  <span className="ui-tag">패스</span>
                 )}
-                {offline && <span className="sk-badge off">끊김</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </span>
-
-              {!p.alive && <span className="sk-tile-out">💀 탈락</span>}
             </button>
           );
         })}
@@ -330,22 +317,26 @@ export function SkullBoard({
       {/* 뒤집힌 카드 공개 스트립 — 마지막 장은 뒤집기 연출 */}
       {flipped.length > 0 && (isFlipping || isRoundEnd) && (
         <div className="sk-flip-strip">
-          <span className="sk-flip-title">
-            공개된 카드 — 🌹 {flippedRoses}/{game.highBid}
-          </span>
+          <div className="sk-section-head">
+            <span className="sk-my-label">공개된 카드</span>
+            <span className="sk-section-note">
+              장미 {flippedRoses}/{game.highBid}
+            </span>
+          </div>
           <div className="sk-flip-cards">
             {flipped.map((f, i) => (
               <div
                 key={i}
                 className={[
                   'sk-flip-card',
-                  f.card,
                   i === flipped.length - 1 ? 'reveal' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
               >
-                <span className="sk-flip-icon">{SK_CARD_ICON[f.card]}</span>
+                <span className={`sk-flip-disc ${f.card}`}>
+                  {SK_CARD_LABEL[f.card]}
+                </span>
                 <span className="sk-flip-owner">{nameOf(f.seat)}</span>
               </div>
             ))}
@@ -353,40 +344,39 @@ export function SkullBoard({
         </div>
       )}
 
-      {/* 라운드 결과 연출 — 새 결과마다 key 교체로 애니메이션 재생 */}
+      {/* 라운드 결과 — 새 결과마다 key 교체로 들어오는 전환 재생 */}
       {game.roundResult && (
         <div
           key={`rr-${game.roundResult.kind}-${game.roundResult.seat}`}
-          className={`sk-round-result ${game.roundResult.kind}`}
+          className="sk-round-result"
         >
-          <span className="sk-rr-icon">
-            {game.roundResult.kind === 'success' ? '🌹' : '💀'}
+          <span className="sk-rr-title">
+            {game.roundResult.kind === 'success'
+              ? `${nameOf(game.roundResult.seat)}님 도전 성공`
+              : `${nameOf(game.roundResult.seat)}님 도전 실패`}
           </span>
-          <span className="sk-rr-body">
-            <span className="sk-rr-title">
-              {game.roundResult.kind === 'success'
-                ? `${nameOf(game.roundResult.seat)}님 도전 성공! +1점`
-                : `${nameOf(game.roundResult.seat)}님 도전 실패 — 카드 1장 제거`}
-            </span>
-            {game.roundResult.message && (
-              <span className="sk-rr-sub">{game.roundResult.message}</span>
-            )}
+          <span className="sk-rr-sub">
+            {game.roundResult.message ??
+              (game.roundResult.kind === 'success'
+                ? '1점을 얻습니다'
+                : '카드 1장을 잃습니다')}
           </span>
         </div>
       )}
 
-      {/* 내 영역 — 내 더미(나만 보임) + 손패 원판 카드 */}
+      {/* 내 영역 — 내 더미(나만 보임) + 손패 원판 */}
       {amAlive && (
         <div className="sk-my-area">
           {myStack.length > 0 && (
             <div className="sk-my-stack">
-              <span className="sk-my-label">
-                내 더미 {myStack.length}장 (나만 보여요 · 왼쪽이 먼저 낸 카드)
-              </span>
+              <div className="sk-section-head">
+                <span className="sk-my-label">내 더미 {myStack.length}장</span>
+                <span className="sk-section-note">오른쪽이 맨 위</span>
+              </div>
               <div className="sk-my-stack-cards">
                 {myStack.map((c, i) => (
                   <span key={i} className={`sk-mini-disc ${c}`}>
-                    {SK_CARD_ICON[c]}
+                    {SK_CARD_LABEL[c]}
                   </span>
                 ))}
               </div>
@@ -394,10 +384,12 @@ export function SkullBoard({
           )}
 
           <div className="sk-my-hand">
-            <span className="sk-my-label">
-              내 손패 {hand.length}장
-              {canPlace && ' — 내려놓을 카드를 탭하세요 (비공개)'}
-            </span>
+            <div className="sk-section-head">
+              <span className="sk-my-label">내 손패 {hand.length}장</span>
+              {canPlace && (
+                <span className="sk-section-note">내려놓을 카드를 고르세요</span>
+              )}
+            </div>
             {hand.length > 0 ? (
               <div className="sk-hand-cards">
                 {hand.map((c, i) => (
@@ -417,8 +409,7 @@ export function SkullBoard({
                       setHandSelected((prev) => (prev === i ? null : i))
                     }
                   >
-                    <span className="sk-disc-face">{SK_CARD_ICON[c]}</span>
-                    <span className="sk-disc-label">{SK_CARD_LABEL[c]}</span>
+                    {SK_CARD_LABEL[c]}
                   </button>
                 ))}
               </div>
@@ -432,39 +423,38 @@ export function SkullBoard({
       {/* 베팅 컨트롤 — 숫자 스테퍼 + 선언/패스 */}
       {showBidPanel && (
         <div className="sk-bid-panel">
-          <span className="sk-bid-title">
-            {isBidding
-              ? `현재 베팅 ${game.highBid} — 레이즈 또는 패스`
-              : '베팅을 선언하면 배치가 끝나고 베팅 단계로 넘어갑니다'}
-          </span>
-          {(canDeclare || canRaise) && (
-            <>
-              <div className="sk-bid-stepper">
-                <button
-                  type="button"
-                  className="sk-step-button"
-                  aria-label="베팅 수 줄이기"
-                  onClick={() => setBidCount((v) => Math.max(minBid, v - 1))}
-                  disabled={bidCount <= minBid}
-                >
-                  −
-                </button>
-                <span className="sk-bid-count">{bidCount}</span>
-                <button
-                  type="button"
-                  className="sk-step-button"
-                  aria-label="베팅 수 늘리기"
-                  onClick={() => setBidCount((v) => Math.min(maxBid, v + 1))}
-                  disabled={bidCount >= maxBid}
-                >
-                  ＋
-                </button>
-              </div>
-              <span className="sk-bid-hint">
-                “장미 {bidCount}장을 뒤집겠다”
-                {bidCount === placedTotal && ' — 전체 배치 수! 선언 즉시 도전자가 됩니다'}
+          <div className="sk-section-head">
+            <span className="sk-my-label">
+              {isBidding ? `현재 베팅 ${game.highBid}` : '베팅 선언'}
+            </span>
+            {(canDeclare || canRaise) && bidCount === placedTotal && (
+              <span className="sk-section-note">
+                놓인 카드 전부입니다. 선언하면 바로 도전합니다.
               </span>
-            </>
+            )}
+          </div>
+          {(canDeclare || canRaise) && (
+            <div className="sk-bid-stepper">
+              <button
+                type="button"
+                className="sk-step-button"
+                aria-label="베팅 수 줄이기"
+                onClick={() => setBidCount((v) => Math.max(minBid, v - 1))}
+                disabled={bidCount <= minBid}
+              >
+                −
+              </button>
+              <span className="sk-bid-count">장미 {bidCount}장</span>
+              <button
+                type="button"
+                className="sk-step-button"
+                aria-label="베팅 수 늘리기"
+                onClick={() => setBidCount((v) => Math.min(maxBid, v + 1))}
+                disabled={bidCount >= maxBid}
+              >
+                +
+              </button>
+            </div>
           )}
           <div className="sk-bid-actions">
             {(canDeclare || canRaise) && (
@@ -473,12 +463,12 @@ export function SkullBoard({
                 className="sk-bid-declare"
                 onClick={handleDeclare}
               >
-                베팅 선언 · {bidCount}
+                {bidCount}장 선언
               </button>
             )}
             {canPassBid && (
               <button type="button" className="sk-bid-pass" onClick={handlePass}>
-                패스 (라운드에서 빠짐)
+                패스
               </button>
             )}
           </div>
@@ -489,8 +479,7 @@ export function SkullBoard({
       {canPlace && handSelected !== null && hand[handSelected] !== undefined && (
         <div className="sk-confirm-bar">
           <span className="sk-confirm-text">
-            {SK_CARD_ICON[hand[handSelected]]} {SK_CARD_LABEL[hand[handSelected]]}{' '}
-            카드를 비공개로 내려놓을까요?
+            {SK_CARD_LABEL[hand[handSelected]]} 카드를 내려놓을까요?
           </span>
           <div className="sk-confirm-actions">
             <button
@@ -513,12 +502,12 @@ export function SkullBoard({
 
       {/* 탈락자·관전자 안내 */}
       {!isSpectator && me && !me.alive && (
-        <p className="sk-observer-note">
-          💀 탈락했습니다 — 남은 승부를 지켜보세요
-        </p>
+        <p className="sk-observer-note">탈락했습니다</p>
       )}
       {isSpectator && (
-        <p className="sk-observer-note">👁 관전 중 — 손패는 보이지 않습니다</p>
+        <p className="sk-observer-note">
+          관전 중입니다. 손패는 보이지 않습니다.
+        </p>
       )}
     </div>
   );

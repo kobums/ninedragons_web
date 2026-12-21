@@ -47,74 +47,66 @@ export function NimmtGameOver({
   const standings = [...players].sort(
     (a, b) => a.penalty - b.penalty || a.seat - b.seat,
   );
-  const maxPenalty = Math.max(1, ...players.map((p) => p.penalty));
 
   return (
     <div className="nm-game-over">
       <div className="nm-game-over-container">
-        <span className="nm-over-mark">🐮</span>
         <h1 className="nm-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
+          {winnerNames.length > 0
+            ? `${winnerNames.map((n) => `${n}님`).join(' · ')} ${
+                winnerNames.length > 1 ? '공동 승리' : '승리'
+              }`
+            : '게임 종료'}
         </h1>
-        <p className="nm-over-sub">
-          {result?.message ?? '10라운드 종료 · 소머리 벌점 최소 승리'}
-        </p>
         {game.yourSeat >= 0 && (
-          <p className={`nm-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="nm-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
-        {/* 벌점 순위 — 소머리 합 막대와 함께 */}
+        {/* 벌점 순위 — 낮은 순 */}
         <ul className="nm-over-list">
-          {standings.map((p) => {
-            const isWinner = winnerSeats.includes(p.seat);
-            return (
-              <li
-                key={p.seat}
-                className={`nm-over-row ${isWinner ? 'winner' : ''}`}
-              >
-                <span className="nm-over-name">
-                  {isWinner && '👑 '}
+          {standings.map((p) => (
+            <li key={p.seat} className="nm-over-row">
+              <span className="nm-over-name">
+                <span className="nm-over-name-text">
                   {p.name}
                   {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
                 </span>
-                <span className="nm-over-bar-wrap" aria-hidden="true">
-                  <span
-                    className="nm-over-bar"
-                    style={{
-                      width: `${Math.round((p.penalty / maxPenalty) * 100)}%`,
-                    }}
-                  />
-                </span>
-                <span className="nm-over-penalty">🐮 {p.penalty}</span>
-              </li>
-            );
-          })}
+                {p.bot && <span className="ui-tag">봇</span>}
+                {winnerSeats.includes(p.seat) && (
+                  <span className="ui-tag">승리</span>
+                )}
+              </span>
+              <span className="nm-over-penalty">
+                벌점 <b>{p.penalty}</b>
+              </span>
+            </li>
+          ))}
         </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="nm-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="nm-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="nm-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'nm-ghost-button' : 'nm-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="nm-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

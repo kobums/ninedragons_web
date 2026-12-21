@@ -87,40 +87,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         });
       }
 
+      // 낸 타일은 숫자 없이 홀짝(흰 면·검은 면)만 보이는 작은 타일로 그린다
+      const tileClass = (color: 'blue' | 'red', tile?: number) =>
+        `round-tile-indicator ${color} ${
+          !tile ? 'empty' : tile % 2 === 1 ? 'odd' : 'even'
+        }`;
+
       return (
-        <div key={roundNum} className="round-status-item">
+        <div
+          key={roundNum}
+          className={`round-status-item ${isCurrentRound ? 'current' : ''}`}
+        >
           <div className="round-number">R{roundNum}</div>
           <div className="round-tiles-pair">
-            <div
-              className={`round-tile-indicator blue ${
-                !blueTile ? 'empty' : ''
-              } ${isPlaying && blueTile ? 'current' : ''}`}
-            >
-              {blueTile ? (
-                <span
-                  className={blueTile % 2 === 1 ? 'white-tile' : 'black-tile'}
-                >
-                  {blueTile % 2 === 1 ? '○' : '●'}
-                </span>
-              ) : (
-                <span className="empty-slot">-</span>
-              )}
-            </div>
-            <div
-              className={`round-tile-indicator red ${!redTile ? 'empty' : ''} ${
-                isPlaying && redTile ? 'current' : ''
-              }`}
-            >
-              {redTile ? (
-                <span
-                  className={redTile % 2 === 1 ? 'white-tile' : 'black-tile'}
-                >
-                  {redTile % 2 === 1 ? '○' : '●'}
-                </span>
-              ) : (
-                <span className="empty-slot">-</span>
-              )}
-            </div>
+            <div className={tileClass('blue', blueTile)} />
+            <div className={tileClass('red', redTile)} />
           </div>
           {roundData && roundData.winner && (
             <div className={`round-winner-bar ${roundData.winner}`}></div>
@@ -145,7 +126,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     return (
       <div className="opponent-tiles-display">
         <div className="opponent-tiles-label">
-          상대방 남은 패 ({opponentAvailableTiles.length}개)
+          상대 남은 패 {opponentAvailableTiles.length}개
         </div>
         <div className="opponent-tiles-grid">
           {shuffledTiles.map((tile, index) => {
@@ -170,33 +151,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <div className="round-info">
           <h2>라운드 {gameState.currentRound}/9</h2>
         </div>
+        <p className={`turn-indicator ${isMyTurn ? 'my-turn' : ''}`}>
+          {isMyTurn ? '내 차례입니다' : '상대 차례입니다'}
+        </p>
       </div>
 
       <div className="round-status-board">
-        <div className="round-status-header">
-          <div className="player-label blue">
-            {gameState.blueName || '파랑'} {gameState.yourColor === 'blue' ? '(나)' : ''}
-          </div>
-          <div className="player-label red">
-            {gameState.redName || '빨강'} {gameState.yourColor === 'red' ? '(나)' : ''}
-          </div>
-        </div>
         <div className="round-status-grid">{renderRoundStatus()}</div>
         <div className="score-summary">
-          <div
-            className={`score-item blue ${
-              gameState.yourColor === 'blue' ? 'my-score' : ''
-            }`}
-          >
-            <span className="score-label">{gameState.blueName || '파랑'}</span>
+          <div className="score-item blue">
+            <span className="score-label">
+              {gameState.blueName || '파랑'}
+              {gameState.yourColor === 'blue' && ' (나)'}
+            </span>
             <span className="score-value">{gameState.blueWins}승</span>
           </div>
-          <div
-            className={`score-item red ${
-              gameState.yourColor === 'red' ? 'my-score' : ''
-            }`}
-          >
-            <span className="score-label">{gameState.redName || '빨강'}</span>
+          <div className="score-item red">
+            <span className="score-label">
+              {gameState.redName || '빨강'}
+              {gameState.yourColor === 'red' && ' (나)'}
+            </span>
             <span className="score-value">{gameState.redWins}승</span>
           </div>
         </div>
@@ -204,25 +178,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       {gameState.isGameStarted && renderOpponentTiles()}
 
-      <div className="turn-indicator">
-        {isMyTurn ? (
-          <span className="my-turn">당신의 차례입니다!</span>
-        ) : (
-          <span className="opponent-turn">상대방의 차례입니다</span>
-        )}
-      </div>
-
       <div className="tiles-container">{renderTiles()}</div>
-
-      {gameState.yourColor && (
-        <div className="player-info">
-          당신은{' '}
-          <span className={`color-badge ${gameState.yourColor}`}>
-            {gameState.yourColor === 'blue' ? '파랑' : '빨강'}
-          </span>{' '}
-          플레이어입니다
-        </div>
-      )}
     </div>
   );
 };

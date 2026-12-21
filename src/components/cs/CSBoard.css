@@ -1,3 +1,5 @@
+/* 캔트 스톱 보드 (tokens.css 토큰만 사용) */
+
 .cs-board-page {
   min-height: 100vh;
   background: var(--color-canvas);
@@ -16,13 +18,46 @@
   max-width: 480px;
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-body);
+  gap: var(--space-sm);
+  font-size: var(--text-caption);
+  color: var(--color-ink);
 }
 
-.cs-board-page .cs-score-side.mine {
-  color: var(--color-team-blue);
+.cs-board-page .cs-score-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 진영 색 점 — 말 색과 같다 */
+.cs-board-page .cs-score-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.cs-board-page .cs-score-dot.mine {
+  background: var(--color-team-blue);
+}
+
+.cs-board-page .cs-score-dot.opp {
+  background: var(--color-team-red);
+}
+
+.cs-board-page .cs-score-name {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-board-page .cs-score-count {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==================== 산 모양 트랙 ==================== */
@@ -34,10 +69,9 @@
   gap: 4px;
   align-items: flex-end;
   justify-content: center;
-  background: var(--color-surface-cream-strong);
-  border: 1px solid var(--color-hairline);
-  border-radius: 12px;
-  padding: 10px 8px 6px;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
+  padding: 12px 8px 8px;
   box-sizing: border-box;
 }
 
@@ -61,50 +95,47 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid var(--color-hairline-soft);
-  border-radius: 6px;
-  background: var(--color-surface-card);
+  border-radius: var(--radius-xs);
+  background: var(--color-canvas);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* 꼭대기 칸 */
 .cs-board-page .cs-step.top {
-  border-color: var(--color-primary);
-  border-style: dashed;
-  background: var(--color-primary-tint);
+  background: var(--color-surface-cream-strong);
 }
 
 .cs-board-page .cs-col-label {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--color-body);
+  font-size: var(--text-caption-uppercase);
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-/* 완등된 컬럼 */
+/* 완등된 컬럼 — 차지한 진영 색으로 칠한다 */
 .cs-board-page .cs-col.claimed-mine .cs-step {
   background: var(--color-team-blue-tint);
-  border-color: var(--color-team-blue);
 }
 
 .cs-board-page .cs-col.claimed-opp .cs-step {
   background: var(--color-team-red-tint);
-  border-color: var(--color-team-red);
 }
 
 .cs-board-page .cs-col.claimed-mine .cs-col-label {
-  color: var(--color-team-blue);
+  color: var(--color-team-blue-strong);
 }
 
 .cs-board-page .cs-col.claimed-opp .cs-col-label {
-  color: var(--color-team-red);
+  color: var(--color-team-red-strong);
 }
 
 /* ==================== 마커 ==================== */
 
 .cs-board-page .cs-marker {
   position: absolute;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
 }
 
 /* 확정 마커: 작은 점 (아래쪽) */
@@ -131,6 +162,7 @@
   height: 66%;
   background: var(--color-canvas);
   z-index: 2;
+  box-sizing: border-box;
 }
 
 .cs-board-page .cs-marker.temp.mine {
@@ -141,16 +173,48 @@
   border: 3px solid var(--color-team-red);
 }
 
-/* ==================== 주사위 · 선택지 ==================== */
+/* ==================== 주사위 (3×3 CSS 도트) ==================== */
 
 .cs-board-page .cs-dice {
   display: flex;
   gap: 8px;
-  font-size: 40px;
-  line-height: 1;
-  color: var(--color-ink);
   min-height: 44px;
 }
+
+.cs-board-page .cs-die {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--card-face);
+  flex-shrink: 0;
+}
+
+.cs-board-page .cs-die-face {
+  position: absolute;
+  inset: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.cs-board-page .cs-pip-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-board-page .cs-pip-cell.on::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+/* ==================== 선택지 · 버튼 ==================== */
 
 .cs-board-page .cs-options {
   display: flex;
@@ -159,44 +223,43 @@
   justify-content: center;
 }
 
-.cs-board-page .cs-option-button {
-  padding: 10px 18px;
-  border: 1px solid var(--color-primary);
-  border-radius: 10px;
-  background: var(--color-primary-tint);
-  color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .cs-board-page .cs-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
-.cs-board-page .cs-action-button {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 16px;
-  font-weight: 700;
+/* 선택지 버튼 — 조합 고르기 · 멈추기 */
+.cs-board-page .cs-option-button,
+.cs-board-page .cs-action-button.stop {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-.cs-board-page .cs-action-button.stop {
-  background: var(--color-surface-dark);
+/* 주 버튼 — 굴리기 */
+.cs-board-page .cs-action-button {
+  min-height: 44px;
+  padding: 10px 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .cs-board-page .cs-status {
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
   text-align: center;
-}
-
-.cs-board-page .cs-status.bust {
-  color: var(--color-error);
+  word-break: keep-all;
 }

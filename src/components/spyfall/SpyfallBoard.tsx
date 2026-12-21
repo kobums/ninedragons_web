@@ -23,11 +23,11 @@ function toastText(event: SPEvent, game: SPGameState): string {
     case 'left':
       return `${name(event.seat)}님이 나갔습니다`;
     case 'started':
-      return '🕵️ 게임 시작 — 스파이를 찾아내세요';
+      return '게임이 시작되었습니다';
     case 'guess':
-      return '🕵️ 스파이가 정답을 추리했습니다';
+      return '스파이가 정답을 추리했습니다';
     case 'vote_begin':
-      return '🗳️ 시간 종료 — 스파이 투표를 시작합니다';
+      return '스파이 투표를 시작합니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -153,97 +153,91 @@ export function SpyfallBoard({
 
   const bannerSub = (() => {
     if (isPlaying) {
-      if (game.endsAt > 0 && remaining <= 0) return '곧 투표가 시작됩니다…';
-      if (isSpectator) return '요원들의 대화를 지켜보는 중…';
+      if (game.endsAt > 0 && remaining <= 0) return '곧 투표가 시작됩니다';
+      if (isSpectator) return '토론이 진행 중입니다';
       return game.isSpy
-        ? `정체를 숨기고 대화에서 ${category} 정답을 알아내세요`
-        : `스파이에게 ${category} 정답을 들키지 않게 질문하세요`;
+        ? '대화에서 정답을 알아내세요'
+        : '정답을 들키지 않게 질문하세요';
     }
     if (isVoting) {
-      if (isSpectator)
-        return `스파이 투표가 진행 중입니다 (${votedCount}/${game.players.length})`;
-      if (myVoted)
-        return `투표 완료 (${votedCount}/${game.players.length}) — 마감 전에는 다시 탭해 변경할 수 있습니다`;
+      if (isSpectator) return '스파이 투표 중입니다';
+      if (myVoted) return '마감 전까지 다시 지목할 수 있습니다';
       return '스파이로 의심되는 사람을 지목하세요';
     }
     return '';
   })();
 
+  // 배너의 남은 시간 — 토론은 1분, 투표는 20초 아래로 내려가면 글자색만 바뀐다
+  const showTimer = (isPlaying || isVoting) && game.endsAt > 0;
+  const timerUrgent = isPlaying ? urgent : remaining < 20_000;
+
   return (
-    <div className="sp-board">
+    <div className={`sp-board${isSpectator ? ' spectator' : ''}`}>
       <div className="sp-toasts">
-        {toasts.map((toast) => (
-          <div key={toast.id} className="sp-toast">
-            {toastText(toast.event, game)}
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const text = toastText(toast.event, game);
+          return text ? (
+            <div key={toast.id} className="sp-toast">
+              {text}
+            </div>
+          ) : null;
+        })}
       </div>
 
-      {/* 상단 배너 — playing: 타이머 / voting: 투표 안내 */}
-      <div className={`sp-phase-banner ${isVoting ? 'voting' : ''} ${urgent ? 'urgent' : ''}`}>
-        {isPlaying ? (
-          <>
-            <span className="sp-timer-caption">남은 시간</span>
-            <span className={`sp-timer-digits ${urgent ? 'urgent' : ''}`}>
+      {/* 상단 단계 배너 — 제목 옆에 남은 시간 */}
+      <div className="sp-phase-banner">
+        <span className="sp-phase-title">
+          {isPlaying ? '토론' : '스파이 투표'}
+          {showTimer && (
+            <span className={`sp-timer-digits ${timerUrgent ? 'urgent' : ''}`}>
               {formatRemaining(remaining)}
             </span>
-          </>
-        ) : (
-          <>
-            <span className="sp-phase-title">🗳️ 스파이 투표</span>
-            {isVoting && game.endsAt > 0 && (
-              <span className={`sp-timer-digits ${remaining < 20_000 ? 'urgent' : ''}`}>
-                {formatRemaining(remaining)}
-              </span>
-            )}
-          </>
-        )}
+          )}
+        </span>
         {bannerSub && <span className="sp-phase-sub">{bannerSub}</span>}
       </div>
 
-      {/* 내 카드 — key 교체로 배정 연출이 다시 돈다.
-          관전자는 정체 카드가 없다 (isSpy false·location '' 로 와서 오해 소지). */}
+      {/* 내 역할 카드 — key 교체로 등장 전환이 다시 돈다.
+          관전자는 역할 카드가 없다 (isSpy false·location '' 로 와서 오해 소지). */}
       {isSpectator ? (
-        <div className="sp-identity-card agent">
-          <span className="sp-identity-caption">관전</span>
-          <p className="sp-identity-desc">
-            공개 정보만 볼 수 있습니다 — 정답과 스파이는 종료 시 공개됩니다
-          </p>
-        </div>
+        <p className="sp-spectator-note">
+          관전 중입니다. 비공개 정보는 보이지 않습니다.
+        </p>
       ) : (
-      <div
-        key={`identity-${game.isSpy ? 'spy' : game.location}`}
-        className={`sp-identity-card ${game.isSpy ? 'spy' : 'agent'}`}
-      >
-        {game.isSpy ? (
-          <>
-            <span className="sp-identity-title">🕵️ 당신은 스파이</span>
-            <p className="sp-identity-desc">
-              {isPlaying
-                ? `아래 ${category} 목록에서 탭해 추리할 수 있습니다 — 적중하면 즉시 승리, 빗나가면 즉시 패배`
-                : '들키지 않았기를 빌어보세요…'}
-            </p>
-          </>
-        ) : (
-          <>
-            <span className="sp-identity-caption">{category}</span>
-            <span className="sp-identity-location">{game.location}</span>
-            <p className="sp-identity-desc">
-              당신만 아는 것이 아닙니다 — 스파이만 모릅니다
-            </p>
-          </>
-        )}
-      </div>
+        <div
+          key={`identity-${game.isSpy ? 'spy' : game.location}`}
+          className="sp-identity-card"
+        >
+          <span className="sp-identity-caption">내 역할</span>
+          {game.isSpy ? (
+            <>
+              <div className="sp-identity-head">
+                <span className="sp-identity-name spy">스파이</span>
+              </div>
+              <p className="sp-identity-desc">
+                {isPlaying
+                  ? '정답을 모릅니다. 목록에서 골라 맞히면 승리합니다.'
+                  : '정답을 모릅니다.'}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="sp-identity-head">
+                <span className="sp-identity-name">{game.location}</span>
+                <span className="sp-faction citizen">일반인</span>
+              </div>
+              <p className="sp-identity-desc">스파이만 이 정답을 모릅니다.</p>
+            </>
+          )}
+        </div>
       )}
 
-      {/* 장소 목록 24곳 */}
+      {/* 단어 목록 24개 */}
       <div className="sp-locations">
         <div className="sp-section-head">
           <span className="sp-section-title">{category} 목록</span>
           <span className="sp-section-hint">
-            {canGuess
-              ? '탭해서 추리할 정답 선택'
-              : '탭하면 개인 메모용으로 지워집니다'}
+            {canGuess ? '추리할 정답을 고르세요' : '누르면 줄을 긋습니다'}
           </span>
         </div>
         <div className="sp-location-grid">
@@ -275,7 +269,7 @@ export function SpyfallBoard({
       {/* 플레이어 타일 — voting 에서 탭 지목 */}
       <div className="sp-players">
         <div className="sp-section-head">
-          <span className="sp-section-title">요원 명단</span>
+          <span className="sp-section-title">참가자</span>
           {isVoting && (
             <span className="sp-section-hint">
               투표 {votedCount}/{game.players.length}
@@ -296,7 +290,6 @@ export function SpyfallBoard({
                   'sp-tile',
                   canTap ? 'selectable' : '',
                   votePick === p.seat ? 'selected' : '',
-                  isMe ? 'me' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -308,14 +301,12 @@ export function SpyfallBoard({
                   {isMe && ' (나)'}
                 </span>
                 <span className="sp-tile-badges">
-                  {p.bot && <span className="sp-badge">🤖</span>}
-                  {offline && <span className="sp-badge off">끊김</span>}
+                  {p.bot && <span className="ui-tag">봇</span>}
                   {isVoting && p.voted && (
-                    <span className="sp-badge voted">✓ 투표</span>
+                    <span className="ui-tag">투표 완료</span>
                   )}
-                  {nVotes > 0 && (
-                    <span className="sp-badge count">{nVotes}표</span>
-                  )}
+                  {nVotes > 0 && <span className="ui-tag">{nVotes}표</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
                 </span>
               </button>
             );
@@ -323,14 +314,15 @@ export function SpyfallBoard({
         </div>
       </div>
 
-      {/* 공개 투표 목록 */}
+      {/* 공개 투표 현황 — 누가 누구를 지목했는지 */}
       {isVoting && votes.length > 0 && (
         <div className="sp-vote-list">
-          <span className="sp-vote-list-title">공개 투표</span>
+          <span className="sp-vote-list-title">투표 현황</span>
           {votes.map((v) => (
-            <span key={v.voter} className="sp-vote-row">
-              {nameOf(v.voter)} → <strong>{nameOf(v.target)}</strong>
-            </span>
+            <p key={v.voter} className="sp-vote-row">
+              <span className="sp-vote-row-label">{nameOf(v.voter)}</span>→{' '}
+              {nameOf(v.target)}
+            </p>
           ))}
         </div>
       )}
@@ -339,8 +331,8 @@ export function SpyfallBoard({
       {canGuess && guessPick !== null && (
         <div className="sp-confirm-bar">
           <span className="sp-confirm-text">
-            정답을 <strong>{guessPick}</strong>(으)로 추리할까요? 틀리면 즉시
-            패배합니다
+            {guessPick}
+            <span className="sp-confirm-sub">틀리면 패배합니다</span>
           </span>
           <div className="sp-confirm-actions">
             <button
@@ -348,7 +340,7 @@ export function SpyfallBoard({
               className="sp-confirm-button"
               onClick={handleConfirmGuess}
             >
-              추리 확정
+              추리
             </button>
             <button
               type="button"
@@ -365,7 +357,7 @@ export function SpyfallBoard({
       {canVote && votePick !== null && (
         <div className="sp-confirm-bar">
           <span className="sp-confirm-text">
-            <strong>{nameOf(votePick)}</strong>님을 스파이로 지목할까요?
+            {nameOf(votePick)}님을 스파이로 지목합니다
           </span>
           <div className="sp-confirm-actions">
             <button
@@ -373,7 +365,7 @@ export function SpyfallBoard({
               className="sp-confirm-button"
               onClick={handleConfirmVote}
             >
-              확인
+              지목
             </button>
             <button
               type="button"

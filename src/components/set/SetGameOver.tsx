@@ -53,76 +53,62 @@ export function SetGameOver({
   const rankOf = (score: number) =>
     standings.filter((p) => p.score > score).length + 1;
 
+  const title =
+    winnerNames.length === 0
+      ? '게임 종료'
+      : `${winnerNames.join(', ')} ${winnerNames.length > 1 ? '공동 승리' : '승리'}`;
+
   return (
     <div className="se-scope se-game-over">
       <div className="se-game-over-container">
-        <span className="se-over-mark">🔺</span>
-        <h1 className="se-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
-        </h1>
-        <p className="se-over-sub">
-          {result?.message ??
-            game.result?.message ??
-            `세트 ${game.setsFound}개 발견 · 덱과 바닥에 더는 세트가 없습니다`}
-        </p>
+        <h1 className="se-over-title">{title}</h1>
         {game.yourSeat >= 0 && (
-          <p className={`se-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="se-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
-        <div className="se-over-table-wrap">
-          <table className="se-over-table">
-            <thead>
-              <tr>
-                <th>순위</th>
-                <th className="left">플레이어</th>
-                <th>점수</th>
-              </tr>
-            </thead>
-            <tbody>
-              {standings.map((p) => {
-                const isWinner = winnerSeats.includes(p.seat);
-                return (
-                  <tr key={p.seat} className={isWinner ? 'winner' : undefined}>
-                    <td className="se-over-rank">{rankOf(p.score)}</td>
-                    <td className="left">
-                      <span className="se-over-name">
-                        {isWinner && '👑 '}
-                        {p.name}
-                        {p.seat === game.yourSeat && ' (나)'}
-                        {p.bot && ' 🤖'}
-                      </span>
-                    </td>
-                    <td className="se-over-score">{p.score}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="se-over-list">
+          {standings.map((p) => (
+            <li key={p.seat} className="se-over-row">
+              <span className="se-over-rank">{rankOf(p.score)}위</span>
+              <span className="se-over-who">
+                <span className="se-over-name">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {winnerSeats.includes(p.seat) && (
+                  <span className="ui-tag">승리</span>
+                )}
+              </span>
+              <span className="se-over-score">{p.score}점</span>
+            </li>
+          ))}
+        </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="se-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="se-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="se-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'se-ghost-button' : 'se-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="se-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

@@ -30,30 +30,28 @@ export function LCGameOver({
   return (
     <div className="lc-game-over">
       <div className="lc-over-container">
-        <h1 className="lc-over-title">{isTie ? '무승부' : youWon ? '🏆 승리!' : '패배...'}</h1>
-        <p className="lc-over-reason">
-          {isTie ? (
-            <>동점입니다</>
-          ) : (
-            <>
-              <strong>{result.winnerName}</strong>님 승리
-            </>
-          )}
-        </p>
+        <h1 className="lc-over-title">{isTie ? '무승부' : `${result.winnerName} 승리`}</h1>
+        {!isTie && yourSide !== null && (
+          <p className="lc-over-verdict">{youWon ? '승리했습니다' : '패배했습니다'}</p>
+        )}
 
-        <div className="lc-over-scores">
-          <div className="lc-over-score">
-            <span className="lc-over-score-label">나</span>
-            <span className="lc-over-score-value">{myScore}점</span>
-          </div>
-          <div className="lc-over-score">
-            <span className="lc-over-score-label">상대</span>
-            <span className="lc-over-score-value">{oppScore}점</span>
-          </div>
-        </div>
+        <ul className="lc-over-roster">
+          <li className="lc-over-row">
+            <span className="lc-over-name">
+              나{youWon && <span className="ui-tag">승리</span>}
+            </span>
+            <span className="lc-over-score">{myScore}점</span>
+          </li>
+          <li className="lc-over-row">
+            <span className="lc-over-name">
+              상대{!isTie && !youWon && <span className="ui-tag">승리</span>}
+            </span>
+            <span className="lc-over-score">{oppScore}점</span>
+          </li>
+        </ul>
 
         {rematchOffered && !requested && !expired && (
-          <p className="lc-rematch-offer">상대가 재대결을 원합니다!</p>
+          <p className="lc-rematch-offer">상대가 재대결을 신청했습니다</p>
         )}
         <button
           type="button"
@@ -67,10 +65,10 @@ export function LCGameOver({
           {expired
             ? '재대결 시간 만료'
             : requested
-              ? '상대 수락 대기 중...'
+              ? '수락을 기다리는 중'
               : rematchOffered
-                ? '🔁 재대결 수락'
-                : '🔁 재대결 신청'}
+                ? '재대결 수락'
+                : '재대결 신청'}
         </button>
         {!expired && (
           <p className="lc-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>

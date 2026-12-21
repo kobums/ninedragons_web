@@ -4,10 +4,6 @@ import {
   SL_BOT_FILL_TARGET,
   SL_MAX_PLAYERS,
   SL_MIN_PLAYERS,
-  SL_TARGET_POINTS,
-  SL_TOKENS,
-  SL_TOKEN_LABEL,
-  SL_TOKEN_SHAPE,
 } from '../../types/splendor';
 import type { SLToast } from '../../hooks/useSplendorGameState';
 import {
@@ -16,7 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
-import { SplendorGemIcon } from './SplendorBoard';
+import { GAMES } from '../../config/games';
 import './SplendorWaitingRoom.css';
 
 interface SplendorWaitingRoomProps {
@@ -85,21 +81,8 @@ export function SplendorWaitingRoom({
       <div className="sl-waiting-container">
         <h1 className="sl-title">스플렌더</h1>
         <p className="sl-subtitle">
-          💎 개발 카드를 사 모아 명성 점수 {SL_TARGET_POINTS}점 · 2~4인
+          {GAMES.splendor.tag} · {GAMES.splendor.players}
         </p>
-
-        {/* 보석 6종 — 색만이 아니라 모양으로도 구분된다 */}
-        <div className="sl-gem-legend">
-          {SL_TOKENS.map((t) => (
-            <span key={t} className="sl-gem-legend-item">
-              <SplendorGemIcon gem={t} size={22} />
-              <span className="sl-gem-legend-name">{SL_TOKEN_LABEL[t]}</span>
-              <span className="sl-gem-legend-shape">
-                {SL_TOKEN_SHAPE[t]}
-              </span>
-            </span>
-          ))}
-        </div>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="sl-join-form">
@@ -138,16 +121,16 @@ export function SplendorWaitingRoom({
                 return p ? (
                   <li key={seat} className="sl-seat-item">
                     <span className="sl-seat-item-name">
-                      {seat === hostSeat && <span className="sl-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`sl-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="sl-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -160,14 +143,6 @@ export function SplendorWaitingRoom({
                 : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
-            <p className="sl-rule-hint">
-              차례마다 <b>하나만</b> 합니다 — 서로 다른 색 토큰 3개 가져오기 ·
-              같은 색 토큰 2개 가져오기(공동 창고에 4개 이상일 때) · 개발 카드
-              예약(+황금 1) · 개발 카드 구매. 보유 토큰은 10개까지이고, 구매한
-              개발 카드는 그 색 보너스가 되어 이후 비용을 깎습니다. 귀족 타일은
-              요구 보너스를 모두 채우면 차례 끝에 자동으로 옵니다.
-            </p>
-
             {isHost ? (
               <div className="sl-host-actions">
                 <button
@@ -176,9 +151,7 @@ export function SplendorWaitingRoom({
                   onClick={onStart}
                   disabled={filled < SL_MIN_PLAYERS}
                 >
-                  {filled < SL_MIN_PLAYERS
-                    ? `${SL_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < SL_BOT_FILL_TARGET && (
                   <button
@@ -186,14 +159,13 @@ export function SplendorWaitingRoom({
                     className="sl-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({SL_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="sl-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

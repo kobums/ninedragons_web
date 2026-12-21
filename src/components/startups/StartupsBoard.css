@@ -1,10 +1,10 @@
-/* 스타트업스 보드 — 크림 캔버스 위 투자 라운드 결.
-   팔레트는 StartupsApp.css 의 su-scope 변수 + tokens.css 토큰만 사용한다.
+/* 스타트업스 보드.
+   회사 색은 StartupsApp.css 의 su-scope 변수, 그 밖은 tokens.css 토큰만 쓴다.
    280px 까지 가로 오버플로 금지, 터치 타깃 44px 이상.
 
-   두 축이 화면을 지배한다:
-     1) 회사 현황판 — 가치·각자 앞면 보유·대주주를 한 판에.
-     2) 안티 — 쌓일수록 강조가 세진다 (ante-lv-0 → ante-lv-3). */
+   패널(회색) 안에 항목(흰색), 두 단까지만 쌓는다. 색은 회사 주식 카드의
+   면과 현황판의 회사 색 점에만 쓴다. 차례는 안쪽 2px 테두리, 카드 선택은
+   바깥 파란 외곽선으로 표시한다. */
 
 /* 280px 에서도 가로 스크롤이 생기지 않게 — 긴 한글 문장은 어디서든 접힌다 */
 .su-board,
@@ -40,73 +40,47 @@
 }
 
 .su-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }
 
-/* ---------- 상단 상태 띠 ---------- */
+/* ---------- 상단 안내 — 차례 · 남은 시간 · 직전 행동 ---------- */
 
-.su-status-bar {
+.su-status {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
-  text-align: center;
+  gap: 2px;
+  padding: 0 2px;
 }
 
-.su-status-bar.play {
-  border-color: var(--color-primary);
-}
-
-.su-status-row {
+.su-status-head {
   display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-}
-
-.su-status-chip {
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
-  font-size: var(--text-caption);
-  color: var(--color-body);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.su-timer {
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-body);
-}
-
-.su-timer.urgent {
-  background: var(--su-block-tint);
-  border-color: var(--su-block);
-  color: var(--su-block);
-  font-weight: 700;
 }
 
 .su-status-title {
   color: var(--color-ink);
-  font-weight: 800;
+  font-weight: 600;
   font-size: var(--text-body-md);
   word-break: keep-all;
+}
+
+.su-timer {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.su-timer.urgent {
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 .su-status-sub,
@@ -116,96 +90,25 @@
   word-break: keep-all;
 }
 
-.su-last-action {
-  color: var(--color-muted-soft);
+/* 오른쪽 위 규칙 버튼(i)과 겹치지 않게 비켜 둔다 */
+@media (max-width: 860px) {
+  .su-status {
+    padding-right: 48px;
+  }
 }
 
-.su-spectator-note {
-  background: var(--color-surface-soft);
-  border: 1px dashed var(--color-hairline);
-  border-radius: var(--radius-md);
-  padding: 8px 12px;
-  text-align: center;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
-/* ---------- 안티 (판돈) ----------
-   이 게임의 긴장은 전부 여기 쌓인다. 0 이면 조용하고,
-   쌓일수록 테두리·배경·굵기가 세진다. */
+/* ---------- 안티 (판돈) ---------- */
 
 .su-ante {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-hairline);
-  background: var(--color-surface-soft);
+  font-size: var(--text-caption);
   color: var(--color-muted);
-  font-size: 11px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.su-ante-icon {
-  font-size: 11px;
-  line-height: 1;
-}
-
-.su-ante.ante-lv-0 {
-  border-style: dashed;
-  border-color: var(--su-ante-0);
-  color: var(--color-muted-soft);
-}
-
-.su-ante.ante-lv-1 {
-  border-color: var(--su-ante-1);
-  background: var(--su-ante-1-tint);
-  color: var(--color-body-strong);
-  font-weight: 700;
-}
-
-.su-ante.ante-lv-2 {
-  border-color: var(--su-ante-2);
-  border-width: 2px;
-  background: var(--su-ante-2-tint);
+.su-ante.has {
   color: var(--color-ink);
-  font-weight: 800;
-  font-size: var(--text-caption);
-}
-
-.su-ante.ante-lv-3 {
-  border-color: var(--su-ante-3);
-  border-width: 2px;
-  background: var(--su-ante-3-tint);
-  color: var(--color-ink);
-  font-weight: 800;
-  font-size: var(--text-body-sm);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-}
-
-.su-ante.ante-lv-3 .su-ante-icon {
-  font-size: var(--text-body-sm);
-}
-
-/* 상단 판돈 칩도 같은 단계 규칙을 쓴다 */
-.su-status-chip.ante.ante-lv-1 {
-  border-color: var(--su-ante-1);
-  background: var(--su-ante-1-tint);
-  color: var(--color-ink);
-}
-.su-status-chip.ante.ante-lv-2 {
-  border-color: var(--su-ante-2);
-  background: var(--su-ante-2-tint);
-  color: var(--color-ink);
-  font-weight: 700;
-}
-.su-status-chip.ante.ante-lv-3 {
-  border-color: var(--su-ante-3);
-  background: var(--su-ante-3-tint);
-  color: var(--color-ink);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ---------- 돈 순위 띠 ---------- */
@@ -216,34 +119,20 @@
   gap: 6px;
 }
 
-.su-score-pill {
+.su-score-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-pill);
-  padding: 5px 10px;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
   font-size: var(--text-caption);
-  color: var(--color-body);
+  color: var(--color-ink);
   min-width: 0;
 }
 
-.su-score-pill.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
-.su-score-pill.me {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.su-score-pill.top .su-score-value {
-  color: var(--color-ink);
-  background: var(--su-money-tint);
-  border-radius: var(--radius-pill);
-  padding: 0 6px;
+.su-score-item.active {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .su-score-name {
@@ -254,9 +143,8 @@
 }
 
 .su-score-value {
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
   white-space: nowrap;
 }
 
@@ -267,7 +155,6 @@
   flex-direction: column;
   gap: var(--space-xs);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-sm);
 }
@@ -278,80 +165,78 @@
   justify-content: space-between;
   gap: var(--space-xs);
   flex-wrap: wrap;
+  padding: 0 2px;
 }
 
 .su-section-title {
   color: var(--color-ink);
-  font-weight: 800;
+  font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .su-section-note {
   color: var(--color-muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
   word-break: keep-all;
 }
 
 .su-row-empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   padding: var(--space-xs);
 }
 
-/* ---------- 회사 배지 (이모지 + 이름 + 가치) ----------
-   색은 보조 신호일 뿐이라 이모지와 이름을 늘 함께 적는다. */
+/* ---------- 회사 주식 카드 ----------
+   면 전체가 회사 색이다. 왼쪽 위에 가치(= 총 장수) 숫자와 회사 이름,
+   왼쪽 아래에 안티·대주주. 모양은 ui.css 의 .play-card, 여기서는 색과 크기만 준다.
+   시장 카드와 손패 카드가 같은 모양을 쓴다. */
 
-.su-co-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.su-card {
+  --card-color: var(--su-tone, var(--color-muted));
+  width: 100%;
+  cursor: default;
+}
+
+.su-card.selectable {
+  cursor: pointer;
+}
+
+.su-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
-.su-co-emoji {
-  line-height: 1;
-  flex-shrink: 0;
+.su-card .play-card-name {
+  font-size: 16px;
 }
 
-.su-co-name {
-  color: var(--color-ink);
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.su-co-value {
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--su-tone, var(--color-hairline));
-  background: var(--su-tone-tint, var(--color-surface-soft));
-  color: var(--color-ink);
-  padding: 0 6px;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
+.su-card .play-card-note {
+  max-width: 100%;
   font-variant-numeric: tabular-nums;
 }
 
-.su-co-badge.size-sm .su-co-emoji {
-  font-size: 13px;
-}
-.su-co-badge.size-sm .su-co-name {
-  font-size: 11px;
-}
-
-.su-co-badge.size-md .su-co-emoji {
-  font-size: 17px;
-}
-.su-co-badge.size-md .su-co-name {
-  font-size: var(--text-caption);
+/* 이름이 길어도 카드 밖으로 밀려 나가지 않게 한 줄로 자른다 */
+.su-card .play-card-note > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.su-co-badge.size-lg .su-co-emoji {
-  font-size: 22px;
+/* 이 카드를 가져가면 함께 받는 판돈 */
+.su-card-ante {
+  font-weight: 700;
 }
-.su-co-badge.size-lg .su-co-name {
-  font-size: var(--text-body-md);
+
+/* 이름 앞 회사 색 점 — 현황판의 회사 이름 앞에 쓴다 */
+.su-co-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--su-tone, var(--color-hairline));
 }
 
 /* ---------- 덱 + 시장 ---------- */
@@ -363,17 +248,16 @@
 }
 
 .su-deck {
-  flex: 0 0 168px;
+  flex: 0 0 190px;
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
-  padding: 10px;
+  gap: 10px;
+  padding: 12px;
   min-height: 44px;
-  border: 2px dashed var(--color-muted-soft);
+  border: none;
   border-radius: var(--radius-md);
-  background: var(--color-surface-cream-strong);
-  color: var(--color-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   text-align: left;
   cursor: default;
   box-sizing: border-box;
@@ -384,184 +268,110 @@
 }
 
 .su-deck.selected {
-  border-style: solid;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
-.su-deck:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.su-deck.empty {
+  opacity: 0.4;
 }
 
-/* 덱 위에 안티가 쌓이면 더미 자체가 뜨거워진다 */
-.su-deck.ante-lv-1 {
-  border-color: var(--su-ante-1);
-}
-.su-deck.ante-lv-2 {
-  border-style: solid;
-  border-color: var(--su-ante-2);
-  background: var(--su-ante-2-tint);
-}
-.su-deck.ante-lv-3 {
-  border-style: solid;
-  border-color: var(--su-ante-3);
-  background: var(--su-ante-3-tint);
+/* 카드 뒷면 — 무늬 없는 단색 */
+.su-deck-back {
+  width: 30px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-cream-strong);
+  border: 1px solid var(--color-hairline);
+  box-sizing: border-box;
 }
 
-.su-deck-top {
+.su-deck-body {
   display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.su-deck-face {
-  font-size: 22px;
-  line-height: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .su-deck-count {
-  font-weight: 800;
+  font-weight: 600;
   font-size: var(--text-body-md);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
-.su-deck-action {
-  font-size: 11px;
-  color: var(--color-muted);
-  word-break: keep-all;
-}
-
 /* 뽑기 제약 사유 — "왜 못 가져오는지"를 뽑기 전에 알린다 */
 .su-deck-reason {
-  font-size: 10px;
-  line-height: 1.4;
-  word-break: keep-all;
-  border-top: 1px solid var(--color-hairline);
-  padding-top: 4px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.su-deck-reason.ok {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--color-muted);
-}
-
-.su-deck-reason.warn {
-  color: var(--color-warning);
-  font-weight: 700;
+  word-break: keep-all;
 }
 
 .su-deck-reason.block {
-  color: var(--su-block);
-  font-weight: 800;
+  color: var(--color-error);
 }
 
 .su-market {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-xs);
   align-content: start;
+  align-items: start;
 }
 
-.su-market-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 9px;
-  min-height: 88px;
-  border: 1px solid var(--su-card-edge);
-  border-left: 5px solid var(--su-tone, var(--color-hairline));
-  border-radius: var(--radius-md);
-  background: var(--su-card-face);
-  box-shadow: 0 1px 2px var(--su-card-shadow);
-  text-align: left;
-  cursor: default;
-  box-sizing: border-box;
+.su-market .su-row-empty,
+.su-hand-row .su-row-empty {
+  grid-column: 1 / -1;
 }
 
-.su-market-card.selectable {
-  cursor: pointer;
-}
-
-.su-market-card.selectable:active {
-  background: var(--su-tone-tint, var(--color-surface-soft));
-}
-
-.su-market-card.selected {
-  border-color: var(--color-primary);
-  border-left-color: var(--su-tone, var(--color-primary));
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-}
-
-/* 안티를 잔뜩 인 카드는 멀리서도 보인다 */
-.su-market-card.ante-lv-2 {
-  background: var(--su-ante-2-tint);
-}
-.su-market-card.ante-lv-3 {
-  background: var(--su-ante-3-tint);
-  border-color: var(--su-ante-3);
-}
-
-.su-market-hint {
-  font-size: 10px;
-  color: var(--color-muted);
-  word-break: keep-all;
-}
-
-/* ---------- ★ 회사 현황판 ★ ----------
-   이 게임 판단의 전부. 회사마다 가치·공개 장수·대주주·각자 앞면 보유를
-   한 덩어리로 묶는다. */
-
-.su-standings {
-  border-color: var(--color-primary);
-  border-width: 2px;
-}
+/* ---------- 회사 현황판 ----------
+   이 게임 판단의 전부. 회사마다 가치·공개 장수·각자 앞면 보유·대주주를
+   한 칸에 묶는다. 카드가 아니라 표라서 흰 칸에 회사 색 점만 찍는다. */
 
 .su-standings-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--space-xs);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
 }
 
 .su-standing {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 10px;
-  border: 1px solid var(--color-hairline);
-  border-left: 6px solid var(--su-tone, var(--color-hairline));
+  gap: 4px;
+  padding: 12px 12px 10px;
   border-radius: var(--radius-md);
   background: var(--color-canvas);
+  color: var(--color-ink);
   box-sizing: border-box;
   min-width: 0;
 }
 
-.su-standing.mine {
-  background: var(--su-tone-tint, var(--color-surface-soft));
-  border-color: var(--su-crown);
-}
-
 .su-standing-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.su-standing-value {
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--su-money);
-  background: var(--su-money-tint);
+.su-standing-head .su-co-dot {
+  align-self: center;
+}
+
+.su-standing-name {
+  font-size: var(--text-body-md);
+  font-weight: 600;
   color: var(--color-ink);
-  padding: 2px 9px;
+  word-break: keep-all;
+}
+
+.su-standing-value {
+  margin-left: auto;
   font-size: var(--text-caption);
-  font-weight: 800;
+  color: var(--color-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -569,66 +379,37 @@
 .su-standing-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  font-size: 10px;
+  gap: 2px 10px;
+  font-size: 12px;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .su-standing-hand {
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-.su-standing-major {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  word-break: keep-all;
-}
-
-.su-standing-major.none {
-  background: var(--color-surface-soft);
-  color: var(--color-muted);
-}
-
-.su-standing-major.other {
-  background: var(--su-crown-tint);
   color: var(--color-ink);
+  font-weight: 600;
 }
 
-.su-standing-major.me {
-  background: var(--su-crown-tint);
-  border: 1px solid var(--su-crown);
-  color: var(--color-ink);
-  font-weight: 800;
-}
-
-/* 각자 앞면 보유 — 이름 + 장수 + 최댓값 대비 막대 */
+/* 각자 앞면 보유 — 이름 + 장수 */
 .su-holders {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-hairline-soft);
+  padding-top: 4px;
 }
 
 .su-holder {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-soft);
-  font-size: 11px;
-  color: var(--color-body);
-  overflow: hidden;
+  min-height: 24px;
+  font-size: var(--text-caption);
+  color: var(--color-ink);
   min-width: 0;
 }
 
 .su-holder-name {
-  position: relative;
-  z-index: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -636,99 +417,25 @@
 }
 
 .su-holder-count {
-  position: relative;
-  z-index: 1;
   margin-left: auto;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
   flex-shrink: 0;
 }
 
-/* 막대는 배경 레이어 — 장수 비교가 눈으로 바로 되게 */
-.su-holder-bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  background: var(--su-tone-tint, var(--color-primary-tint));
-  border-right: 2px solid var(--su-tone, var(--color-hairline));
-  z-index: 0;
-  pointer-events: none;
-}
-
-.su-holder.zero {
-  color: var(--color-muted-soft);
-}
-
+.su-holder.zero,
 .su-holder.zero .su-holder-count {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
-}
-
-.su-holder.major {
-  background: var(--su-crown-tint);
-}
-
-.su-holder.major .su-holder-name {
-  font-weight: 800;
-  color: var(--color-ink);
-}
-
-.su-holder.me .su-holder-name {
-  color: var(--color-ink);
-  font-weight: 700;
-}
-
-.su-standings-legend {
-  margin: 0;
-  font-size: 10px;
-  color: var(--color-muted-soft);
-  word-break: keep-all;
 }
 
 /* ---------- 내 손패 ---------- */
 
-.su-my-hand {
-  border-color: var(--color-primary);
-}
-
 .su-hand-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
-}
-
-.su-hand-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 10px;
-  min-height: 66px;
-  border: 1px solid var(--su-card-edge);
-  border-left: 5px solid var(--su-tone, var(--color-hairline));
-  border-radius: var(--radius-md);
-  background: var(--su-card-face);
-  box-shadow: 0 1px 2px var(--su-card-shadow);
-  text-align: left;
-  cursor: default;
-  box-sizing: border-box;
-}
-
-.su-hand-card.selectable {
-  cursor: pointer;
-}
-
-.su-hand-card.selected {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-}
-
-.su-hand-note {
-  font-size: 10px;
-  color: var(--color-muted);
-  word-break: keep-all;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-xs);
+  align-items: start;
 }
 
 /* ---------- 참가자 요약 ---------- */
@@ -743,67 +450,48 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--color-hairline);
+  padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   box-sizing: border-box;
   min-width: 0;
 }
 
 .su-player.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
-.su-player.me {
-  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .su-player-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
 }
 
 .su-player-name {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
   font-size: var(--text-caption);
   color: var(--color-ink);
+}
+
+.su-player-name-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
 }
 
-.su-player-badges {
-  display: inline-flex;
-  gap: 4px;
+.su-player-money {
   flex-shrink: 0;
-}
-
-.su-badge {
-  border-radius: var(--radius-pill);
-  font-size: 10px;
-  padding: 1px 6px;
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
-  color: var(--color-body);
-  white-space: nowrap;
-}
-
-.su-badge.money {
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--color-ink);
-  border-color: var(--su-money);
-  background: var(--su-money-tint);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-.su-badge.off {
-  border-color: var(--su-block);
-  color: var(--su-block);
 }
 
 .su-player-faceup {
@@ -812,37 +500,21 @@
   gap: 4px;
 }
 
+/* 앞면 보유 — 회사마다 작은 카드 (ui.css 의 .play-card.mini), 이름과 장수 */
 .su-face-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--su-tone, var(--color-hairline));
-  background: var(--su-tone-tint, var(--color-canvas));
-  font-size: 10px;
-  color: var(--color-ink);
-}
-
-.su-face-name {
-  white-space: nowrap;
+  --card-color: var(--su-tone, var(--color-muted));
 }
 
 .su-face-count {
-  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  font-weight: 400;
 }
 
 .su-face-empty,
 .su-player-foot {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
-}
-
-.su-player-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 하단 행동 바 ---------- */
@@ -857,16 +529,22 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
   border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-modal);
   box-sizing: border-box;
 }
 
+/* 좁은 화면에서는 오른쪽 아래 반응 버튼 위로 올려 겹치지 않게 한다 */
+@media (max-width: 800px) {
+  .su-action-bar {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .su-action-text {
-  font-size: var(--text-caption);
+  font-size: var(--text-body-sm);
   color: var(--color-ink);
   word-break: keep-all;
 }
@@ -880,11 +558,11 @@
   min-height: 44px;
   padding: 12px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -898,8 +576,7 @@
 }
 
 .su-board .su-primary-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -909,7 +586,7 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -918,7 +595,7 @@
 
 @media (max-width: 460px) {
   .su-board {
-    padding: var(--space-xs) var(--space-xs) 160px;
+    padding: var(--space-sm) var(--space-xs) 160px;
   }
 
   .su-take-area {
@@ -930,14 +607,9 @@
     width: 100%;
   }
 
-  .su-market,
-  .su-hand-row {
+  .su-players,
+  .su-standings-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .su-standings-list,
-  .su-players {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 
   .su-score-name {
@@ -946,8 +618,8 @@
 }
 
 @media (max-width: 330px) {
-  .su-market,
-  .su-hand-row {
+  .su-players,
+  .su-standings-list {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 }

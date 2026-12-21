@@ -1,27 +1,22 @@
-/* 라스베가스 대기실 — 네온 카지노 다크 셸 (팔레트는 LasVegasApp.css 의
-   vg-scope 변수) */
+/* 라스베가스 대기실 (tokens.css 토큰만 사용) */
 
 .vg-waiting {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--vg-night-elevated) 0%,
-    var(--vg-night) 100%
-  );
+  background: var(--color-canvas);
   padding: var(--space-lg);
 }
 
 .vg-waiting-container {
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--vg-line);
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .vg-title {
@@ -30,13 +25,15 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .vg-subtitle {
-  margin: 0 0 var(--space-lg);
-  color: var(--vg-fog);
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .vg-join-form,
@@ -52,7 +49,7 @@
 
 .vg-form-group label {
   display: block;
-  color: var(--vg-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -62,9 +59,9 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--color-on-dark);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
@@ -72,11 +69,11 @@
   padding: 13px;
   min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -85,18 +82,18 @@
 }
 
 .vg-primary-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--vg-fog);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .vg-ghost-button {
   padding: 11px;
   min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--vg-fog);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -122,16 +119,16 @@
   justify-content: space-between;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .vg-seat-item.empty {
-  color: var(--vg-fog);
+  color: var(--color-muted);
   font-weight: 400;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
   padding: 8px 14px;
@@ -146,10 +143,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.vg-crown {
-  font-size: var(--text-body-sm);
 }
 
 .vg-dot {
@@ -169,8 +162,9 @@
 
 .vg-waiting-hint {
   margin: 0;
-  color: var(--vg-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -198,9 +192,8 @@
 }
 
 .vg-waiting-toast {
-  background: var(--vg-night-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);

@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './ReformationWaitingRoom.css';
 
 interface ReformationWaitingRoomProps {
@@ -86,19 +87,8 @@ export function ReformationWaitingRoom({
       <div className="rf-waiting-container">
         <h1 className="rf-title">쿠: 리포메이션</h1>
         <p className="rf-subtitle">
-          ⚜️ 충성파와 ⚒️ 개혁파로 갈린 궁정 — 같은 진영은 서로 공격할 수
-          없습니다 · 2~10인
+          {GAMES.reformation.tag} · {GAMES.reformation.players}
         </p>
-
-        <div className="rf-faction-primer">
-          <span className="rf-primer-chip loyalist">⚜️ 충성파</span>
-          <span className="rf-primer-vs">vs</span>
-          <span className="rf-primer-chip reformist">⚒️ 개혁파</span>
-          <p className="rf-primer-note">
-            진영은 전원 공개입니다. 은화를 피난처에 놓아 개종하거나, 쌓인 피난처 은화를
-            횡령할 수 있습니다.
-          </p>
-        </div>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="rf-join-form">
@@ -114,7 +104,7 @@ export function ReformationWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="rf" />
+            <RoomJoinControls join={roomJoin} idPrefix="rf" />
             <button
               type="submit"
               className="rf-primary-button"
@@ -130,23 +120,23 @@ export function ReformationWaitingRoom({
           <p className="rf-waiting-hint">입장 중...</p>
         ) : (
           <div className="rf-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="rf-seat-list">
               {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="rf-seat-item">
                     <span className="rf-seat-item-name">
-                      {seat === hostSeat && <span className="rf-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`rf-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="rf-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -158,11 +148,6 @@ export function ReformationWaitingRoom({
                 ? ` · 시작까지 ${needMore}명 더 필요합니다`
                 : ' · 호스트가 시작할 수 있습니다'}
             </p>
-            <p className="rf-waiting-hint">
-              시작하면 절반씩 두 진영으로 무작위 배정됩니다 (홀수면 한쪽이 1명
-              많습니다)
-            </p>
-
             {isHost ? (
               <div className="rf-host-actions">
                 <button
@@ -179,13 +164,13 @@ export function ReformationWaitingRoom({
                     className="rf-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 바로 시작 ({RF_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="rf-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

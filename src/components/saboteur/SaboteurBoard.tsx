@@ -10,18 +10,15 @@ import type {
 } from '../../types/saboteur';
 import {
   SB_CARD_DESC,
-  SB_CARD_ICON,
   SB_CARD_LABEL,
   SB_COLS,
   SB_DIRS,
   SB_GOALS,
   SB_GOAL_LABEL,
-  SB_ROLE_ICON,
   SB_ROLE_LABEL,
   SB_ROWS,
   SB_SABOTEUR_COUNT,
   SB_TOOLS,
-  SB_TOOL_ICON,
   SB_TOOL_LABEL,
   sbBoardMap,
   sbBrokenTools,
@@ -67,25 +64,25 @@ function toastText(event: SBEvent, game: SBGameState): string {
     case 'left':
       return `${name(event.seat)}님이 나갔습니다`;
     case 'started':
-      return '게임이 시작되었습니다 — 갱도를 파 내려갑니다';
+      return '게임이 시작되었습니다';
     case 'place':
       return `${name(event.seat)}님이 굴 카드를 놓았습니다`;
     case 'rockfall':
-      return `🪨 ${name(event.seat)}님이 낙석으로 카드를 걷어냈습니다`;
+      return `${name(event.seat)}님이 낙석으로 카드를 걷어냈습니다`;
     case 'break':
-      return `🔨 ${name(event.seat)}님이 도구를 망가뜨렸습니다`;
+      return `${name(event.seat)}님이 도구를 망가뜨렸습니다`;
     case 'repair':
-      return `🔧 ${name(event.seat)}님이 도구를 고쳤습니다`;
+      return `${name(event.seat)}님이 도구를 고쳤습니다`;
     case 'map':
-      return `🗺 ${name(event.seat)}님이 목적지를 몰래 확인했습니다`;
+      return `${name(event.seat)}님이 목적지를 확인했습니다`;
     case 'discard':
       return `${name(event.seat)}님이 카드를 버렸습니다`;
     case 'auto_discard':
-      return '⏳ 시간 초과 — 카드가 자동으로 버려졌습니다';
+      return '시간이 지나 카드를 자동으로 버렸습니다';
     case 'reveal':
-      return '🔎 목적지 카드가 공개되었습니다';
+      return '목적지 카드가 공개되었습니다';
     case 'timeout':
-      return '⏳ 시간이 초과되었습니다';
+      return '시간이 초과되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -94,6 +91,13 @@ function toastText(event: SBEvent, game: SBGameState): string {
     default:
       return '';
   }
+}
+
+// 받침 유무로 목적격 조사를 고른다 ("등불을" / "수레를")
+function withObject(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return `${word}을(를)`;
+  return `${word}${code % 28 === 0 ? '를' : '을'}`;
 }
 
 // ==================== 타일 그림 (인라인 SVG — 외부 에셋 없음) ====================
@@ -189,7 +193,6 @@ export function SaboteurBoard({
   const isSpectator = game.yourSeat < 0 || !me;
   const role = game.yourRole ?? '';
   const myTools = me?.tools;
-  const broken = sbBrokenTools(myTools);
   const toolsOk = sbToolsOk(myTools);
 
   // 스냅샷 컨텍스트(차례·단계·판 크기)가 바뀌면 로컬 선택과 연타 잠금을 리셋한다
@@ -317,27 +320,24 @@ export function SaboteurBoard({
     return false;
   };
 
-  const headline = (() => {
-    if (isSpectator) return `${nameOf(game.currentSeat)}님의 차례`;
-    if (isMyTurn) return '⛏ 내 차례 — 카드 1장을 쓰세요';
-    return `${nameOf(game.currentSeat)}님의 차례`;
-  })();
+  const headline = isMyTurn
+    ? '내 차례입니다'
+    : `${nameOf(game.currentSeat)}님의 차례`;
 
+  // 지금 할 일 한 가지 (남의 차례에는 비운다)
   const subline = (() => {
-    if (isSpectator) return '관전 중 — 손패는 보이지 않습니다';
-    if (!isMyTurn) return '갱도가 어느 쪽으로 뻗는지 지켜보세요';
-    if (!toolsOk)
-      return `${broken
-        .map((t) => SB_TOOL_LABEL[t])
-        .join('·')}이(가) 부서져 굴 카드를 놓을 수 없습니다`;
+    if (isSpectator) return '관전 중입니다. 손패는 보이지 않습니다.';
+    if (!isMyTurn) return '';
     if (!card) return '손패에서 카드를 고르세요';
-    if (sbIsPathCard(card))
+    if (sbIsPathCard(card)) {
+      if (!toolsOk) return '도구가 부서져 굴 카드를 놓을 수 없습니다';
       return placeable.size > 0
-        ? '초록으로 표시된 칸에 놓을 수 있습니다'
-        : '이 모양으로 놓을 칸이 없습니다 — 회전하거나 버리세요';
+        ? '놓을 칸을 고르세요'
+        : '이 모양으로는 놓을 칸이 없습니다';
+    }
     if (card.kind === 'rockfall') return '걷어낼 굴 카드를 고르세요';
-    if (card.kind === 'map') return '몰래 확인할 목적지 카드를 고르세요';
-    if (card.kind === 'break') return '망가뜨릴 상대의 도구를 고르세요';
+    if (card.kind === 'map') return '확인할 목적지를 고르세요';
+    if (card.kind === 'break') return '망가뜨릴 도구를 고르세요';
     if (card.kind === 'repair') return '고칠 도구를 고르세요';
     return '';
   })();
@@ -345,15 +345,15 @@ export function SaboteurBoard({
   const confirmText = (() => {
     if (!card || !target) return '';
     if (target.targetSeat !== undefined && target.tool) {
-      return `${nameOf(target.targetSeat)}님의 ${
-        SB_TOOL_LABEL[target.tool]
-      }을(를) ${card.kind === 'break' ? '망가뜨릴' : '고칠'}까요?`;
+      return `${nameOf(target.targetSeat)}님의 ${withObject(
+        SB_TOOL_LABEL[target.tool],
+      )} ${card.kind === 'break' ? '망가뜨릴' : '고칠'}까요?`;
     }
     const col = (target.col ?? 0) + 1;
     const row = (target.row ?? 0) + 1;
     if (card.kind === 'rockfall') return `${col}열 ${row}행 카드를 걷어낼까요?`;
     if (card.kind === 'map') return `${col}열 ${row}행 목적지를 확인할까요?`;
-    return `${col}열 ${row}행에 ${SB_CARD_LABEL[card.kind]}을(를) 놓을까요?`;
+    return `${col}열 ${row}행에 ${withObject(SB_CARD_LABEL[card.kind])} 놓을까요?`;
   })();
 
   const saboteurCount = SB_SABOTEUR_COUNT[players.length] ?? 0;
@@ -376,23 +376,16 @@ export function SaboteurBoard({
 
     if (tile?.kind === 'goal') {
       const revealed = tile.revealed === true;
+      // 뒷면은 단색 — 지도로 확인한 곳만 내게 결과를 글자로 보여준다
       inner = revealed ? (
         <>
           <TileArt edges={tile} dead={tile.dead} className="goal" />
-          <span className="sb-cell-emoji">{tile.gold ? '💰' : '🪨'}</span>
+          <span className="sb-cell-mark">{tile.gold ? '금덩이' : '돌'}</span>
         </>
       ) : (
-        <>
-          <span className="sb-goal-back">❓</span>
-          {known && (
-            <span
-              className="sb-known-badge"
-              title={`지도로 확인함 — ${known.gold ? '금덩이' : '돌'}`}
-            >
-              👁{known.gold ? '💰' : '🪨'}
-            </span>
-          )}
-        </>
+        <span className={`sb-goal-back ${known ? 'known' : ''}`}>
+          {known ? (known.gold ? '금덩이' : '돌') : '목적지'}
+        </span>
       );
       label = `${SB_GOAL_LABEL[goalIdx] ?? '목적지'} ${
         revealed ? (tile.gold ? '금덩이' : '돌') : '뒷면'
@@ -401,7 +394,7 @@ export function SaboteurBoard({
       inner = (
         <>
           <TileArt edges={tile} dead={tile.dead} />
-          {tile.kind === 'start' && <span className="sb-cell-emoji">🪜</span>}
+          {tile.kind === 'start' && <span className="sb-cell-mark">시작</span>}
         </>
       );
       label = `${col + 1}열 ${row + 1}행 ${
@@ -453,21 +446,19 @@ export function SaboteurBoard({
         ))}
       </div>
 
-      {/* 상단 — 차례 / 덱 잔량 / 카운트다운 */}
-      <div className={`sb-status-bar ${isMyTurn ? 'mine' : ''}`}>
-        <div className="sb-status-row">
-          <span className="sb-status-chip">덱 {game.deckLeft}장</span>
-          <span className="sb-status-chip">
-            놓인 카드 {board.filter((t) => t.kind === 'path').length}장
-          </span>
+      {/* 상단 — 차례 · 남은 시간 / 할 일 / 덱 잔량 / 직전 행동 */}
+      <div className="sb-status-bar">
+        <span className="sb-status-title">
+          {headline}
           {game.endsAt > 0 && (
-            <span className={`sb-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
-            </span>
+            <span className="sb-timer">{clock(remaining)}</span>
           )}
-        </div>
-        <span className="sb-status-title">{headline}</span>
-        <span className="sb-status-sub">{subline}</span>
+        </span>
+        {subline && <span className="sb-status-sub">{subline}</span>}
+        <span className="sb-status-meta">
+          덱 {game.deckLeft}장 · 놓인 카드{' '}
+          {board.filter((t) => t.kind === 'path').length}장
+        </span>
         {game.lastAction && (
           <span className="sb-last-action">
             {game.lastAction.message ||
@@ -475,51 +466,6 @@ export function SaboteurBoard({
           </span>
         )}
       </div>
-
-      {/* 내 역할 카드 — 본인만 (은닉 스냅샷: 관전자는 yourRole 부재) */}
-      {!isSpectator && role !== '' && (
-        <div key={`role-${role}`} className={`sb-role-card role-${role}`}>
-          <div className="sb-role-head">
-            <span className="sb-role-icon">{SB_ROLE_ICON[role]}</span>
-            <span className="sb-role-name">{SB_ROLE_LABEL[role]}</span>
-          </div>
-          <p className="sb-role-desc">
-            {role === 'miner'
-              ? '금덩이까지 길을 이으면 이깁니다 — 방해꾼을 찾아내세요'
-              : '길이 금에 닿지 못하게 막으세요 — 들키지 않는 게 관건입니다'}
-          </p>
-          {saboteurCount > 0 && (
-            <p className="sb-role-pool">
-              {players.length}인 구성 — 💣 방해꾼 {saboteurCount}명 (역할 풀에서
-              인원수만큼만 뽑아 실제 구성은 아무도 모릅니다)
-            </p>
-          )}
-        </div>
-      )}
-      {isSpectator && (
-        <div className="sb-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
-
-      {/* 지도 결과 — 나만 보이는 패널 */}
-      {!isSpectator && maps.length > 0 && (
-        <div className="sb-map-panel">
-          <div className="sb-section-head">
-            <span className="sb-section-title">🗺 내가 확인한 목적지</span>
-            <span className="sb-section-note">나만 볼 수 있습니다</span>
-          </div>
-          <div className="sb-map-rows">
-            {maps.map((m) => (
-              <span
-                key={m.index}
-                className={`sb-map-row ${m.gold ? 'gold' : 'rock'}`}
-              >
-                {SB_GOAL_LABEL[m.index] ?? `목적지 ${m.index + 1}`} —{' '}
-                {m.gold ? '💰 금덩이' : '🪨 돌'}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* 9×5 갱도 판 — 좁은 화면에서는 가로 스크롤 */}
       <div className="sb-grid-wrap">
@@ -532,43 +478,58 @@ export function SaboteurBoard({
         </div>
       </div>
 
-      {/* 내 장비 — 하나라도 망가지면 길 타일을 못 놓는다 */}
+      {/* 내 정보 — 역할(본인만) · 도구 · 지도로 확인한 목적지(본인만) */}
       {!isSpectator && (
-        <div className={`sb-tools-bar ${toolsOk ? '' : 'broken'}`}>
-          <span className="sb-tools-label">내 도구</span>
-          <div className="sb-tools-row">
-            {SB_TOOLS.map((tool) => {
-              const ok = myTools ? myTools[tool] : true;
-              return (
-                <span
-                  key={tool}
-                  className={`sb-tool ${ok ? 'ok' : 'broken'}`}
-                  title={`${SB_TOOL_LABEL[tool]} ${ok ? '정상' : '망가짐'}`}
-                >
-                  <span className="sb-tool-icon">{SB_TOOL_ICON[tool]}</span>
-                  <span className="sb-tool-name">{SB_TOOL_LABEL[tool]}</span>
-                  {!ok && <span className="sb-tool-x">✕</span>}
+        <dl className="sb-me">
+          {role !== '' && (
+            <div className="sb-me-row">
+              <dt>내 역할</dt>
+              <dd>
+                <span className={`sb-role role-${role}`}>
+                  {SB_ROLE_LABEL[role]}
                 </span>
-              );
-            })}
+                {saboteurCount > 0 && (
+                  <span className="sb-me-note">
+                    방해꾼 최대 {saboteurCount}명
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+          <div className="sb-me-row">
+            <dt>내 도구</dt>
+            <dd>
+              {SB_TOOLS.map((tool) => {
+                const ok = myTools ? myTools[tool] : true;
+                return (
+                  <span key={tool} className={`sb-tool ${ok ? '' : 'broken'}`}>
+                    {SB_TOOL_LABEL[tool]}
+                    {!ok && ' 부서짐'}
+                  </span>
+                );
+              })}
+            </dd>
           </div>
-          <span className="sb-tools-note">
-            {toolsOk
-              ? '도구 정상 — 굴 카드를 놓을 수 있습니다'
-              : '도구가 부서져 굴 카드를 놓을 수 없습니다 (행동 카드는 가능)'}
-          </span>
-        </div>
+          {maps.length > 0 && (
+            <div className="sb-me-row">
+              <dt>확인한 곳</dt>
+              <dd>
+                {maps.map((m) => (
+                  <span key={m.index} className="sb-map-item">
+                    {SB_GOAL_LABEL[m.index] ?? `목적지 ${m.index + 1}`}{' '}
+                    <b>{m.gold ? '금덩이' : '돌'}</b>
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
       )}
 
-      {/* 내 손패 — 길 타일은 SVG 미리보기 + 회전, 행동 카드는 이모지+한글 */}
+      {/* 내 손패 — 굴 카드는 SVG 미리보기 + 회전, 행동 카드는 면 전체가 종류 색 */}
       {!isSpectator && (
         <div className="sb-hand">
-          <div className="sb-section-head">
-            <span className="sb-section-title">내 손패 {yourHand.length}장</span>
-            <span className="sb-section-note">
-              {isMyTurn ? '1장을 쓰고 1장을 뽑습니다' : '나만 볼 수 있습니다'}
-            </span>
-          </div>
+          <span className="sb-section-title">내 손패 {yourHand.length}장</span>
           <div className="sb-hand-row">
             {yourHand.map((c, i) => {
               const isPath = sbIsPathCard(c);
@@ -580,9 +541,10 @@ export function SaboteurBoard({
                   key={i}
                   type="button"
                   className={[
+                    isPath ? 'sb-path-card' : 'play-card sb-action-card',
                     'sb-hand-card',
                     `kind-${c.kind}`,
-                    active ? 'active' : '',
+                    active ? 'selected' : '',
                     blockedByTools ? 'blocked' : '',
                   ]
                     .filter(Boolean)
@@ -590,26 +552,36 @@ export function SaboteurBoard({
                   onClick={() => setSelected((prev) => (prev === i ? null : i))}
                   disabled={!canAct}
                   aria-pressed={active}
-                  aria-label={`${SB_CARD_LABEL[c.kind]} 카드`}
+                  aria-label={
+                    c.tool
+                      ? `${SB_CARD_LABEL[c.kind]} ${SB_TOOL_LABEL[c.tool]} 카드`
+                      : `${SB_CARD_LABEL[c.kind]} 카드`
+                  }
                 >
                   {edges ? (
-                    <TileArt edges={edges} dead={c.kind === 'deadend'} />
+                    <>
+                      <TileArt edges={edges} dead={c.kind === 'deadend'} />
+                      <span className="sb-path-label">
+                        {SB_CARD_LABEL[c.kind]}
+                      </span>
+                    </>
                   ) : (
-                    <span className="sb-hand-emoji">{SB_CARD_ICON[c.kind]}</span>
+                    <>
+                      <span className="play-card-name">
+                        {SB_CARD_LABEL[c.kind]}
+                      </span>
+                      {c.tool && (
+                        <span className="play-card-note">
+                          {SB_TOOL_LABEL[c.tool]}
+                        </span>
+                      )}
+                    </>
                   )}
-                  <span className="sb-hand-label">
-                    {c.kind === 'break' || c.kind === 'repair'
-                      ? `${SB_CARD_LABEL[c.kind]}${
-                          c.tool ? ` ${SB_TOOL_ICON[c.tool]}` : ''
-                        }`
-                      : SB_CARD_LABEL[c.kind]}
-                  </span>
-                  {blockedByTools && <span className="sb-hand-lock">🔒</span>}
                 </button>
               );
             })}
             {yourHand.length === 0 && (
-              <span className="sb-hand-empty">— 손패가 비었습니다 —</span>
+              <span className="sb-hand-empty">손패가 없습니다</span>
             )}
           </div>
 
@@ -620,11 +592,11 @@ export function SaboteurBoard({
                 {sbIsPathCard(card) && card.flipable !== false && (
                   <button
                     type="button"
-                    className={`sb-flip-button ${flip ? 'on' : ''}`}
+                    className="sb-flip-button"
                     onClick={() => setFlip((v) => !v)}
                     disabled={!canAct}
                   >
-                    ↻ 180° 회전 {flip ? '(회전됨)' : ''}
+                    {flip ? '회전 취소' : '180° 회전'}
                   </button>
                 )}
                 <button
@@ -633,7 +605,7 @@ export function SaboteurBoard({
                   onClick={handleDiscard}
                   disabled={!canAct}
                 >
-                  🗑 이 카드 버리기
+                  버리기
                 </button>
               </div>
             </div>
@@ -644,11 +616,9 @@ export function SaboteurBoard({
       {/* 장비 대상 고르기 — break/repair */}
       {showToolPicker && (
         <div className="sb-target-panel">
-          <div className="sb-section-head">
-            <span className="sb-section-title">
-              {card?.kind === 'break' ? '🔨 망가뜨릴 도구' : '🔧 고칠 도구'}
-            </span>
-          </div>
+          <span className="sb-section-title">
+            {card?.kind === 'break' ? '망가뜨릴 도구' : '고칠 도구'}
+          </span>
           <div className="sb-target-list">
             {players.map((p) => (
               <div key={p.seat} className="sb-target-row">
@@ -670,7 +640,7 @@ export function SaboteurBoard({
                         disabled={!pickable}
                         aria-label={`${p.name}님의 ${SB_TOOL_LABEL[tool]}`}
                       >
-                        {SB_TOOL_ICON[tool]}
+                        {SB_TOOL_LABEL[tool]}
                       </button>
                     );
                   })}
@@ -686,6 +656,7 @@ export function SaboteurBoard({
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
           const offline = !p.connected && !p.bot;
+          const seatBroken = sbBrokenTools(p.tools);
           return (
             <div
               key={p.seat}
@@ -697,30 +668,22 @@ export function SaboteurBoard({
                 .filter(Boolean)
                 .join(' ')}
             >
-              <span className="sb-seat-name">
-                {p.seat === game.currentSeat && '⛏ '}
-                {p.name}
-                {isMe && ' (나)'}
+              <span className="sb-seat-head">
+                <span className="sb-seat-name">
+                  <span className="sb-seat-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
+                </span>
+                <span className="sb-seat-count">{p.handCount}장</span>
               </span>
-              <span className="sb-seat-tools">
-                {SB_TOOLS.map((tool) => {
-                  const ok = p.tools ? p.tools[tool] : true;
-                  return (
-                    <span
-                      key={tool}
-                      className={`sb-seat-tool ${ok ? 'ok' : 'broken'}`}
-                      title={`${SB_TOOL_LABEL[tool]} ${ok ? '정상' : '망가짐'}`}
-                    >
-                      {SB_TOOL_ICON[tool]}
-                    </span>
-                  );
-                })}
-              </span>
-              <span className="sb-seat-badges">
-                {p.bot && <span className="sb-badge">🤖</span>}
-                {offline && <span className="sb-badge off">끊김</span>}
-                <span className="sb-badge count">{p.handCount}장</span>
-              </span>
+              {seatBroken.length > 0 && (
+                <span className="sb-seat-broken">
+                  {seatBroken.map((t) => SB_TOOL_LABEL[t]).join(', ')} 부서짐
+                </span>
+              )}
             </div>
           );
         })}

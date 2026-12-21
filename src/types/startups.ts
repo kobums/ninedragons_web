@@ -10,7 +10,7 @@
 // 카드가 어디로 흐르는가 (앞면/뒷면을 헷갈리면 이 게임은 안 보인다)
 //
 //        ┌──────────────┐  ① 뽑기(대주주면 못 가져옴 → 안티 1원 얹고 다시)
-//        │  덱 + 안티💰  │ ─────────────────────────────┐
+//        │  덱 + 안티    │ ─────────────────────────────┐
 //        └──────────────┘                              ▼
 //                                              ┌─────────────────┐
 //        ┌──────────────────────────┐          │  내 손패 (비공개) │
@@ -32,7 +32,7 @@
 
 // 회사 id 는 서버가 정하는 와이어 값이라 문자열로 열어 둔다.
 // 화면 표기(이름·가치)는 스냅샷의 companies 를 우선 쓰고,
-// 이모지·색은 아래 표에서 찾는다 (모르는 id 도 안전하게 떨어진다).
+// 색은 아래 표에서 찾는다 (모르는 id 도 안전하게 떨어진다).
 export type SUCompanyId = string;
 
 export type SUPhase = 'waiting' | 'take' | 'play' | 'game_over';
@@ -177,16 +177,16 @@ export const SU_DECK_SIZE = 33;
 export const SU_ANTE_PER_SKIP = 1;
 
 // ---------- 회사 6종 ----------
-// 색만으로 구분되지 않게 이모지 + 한글 이름 + 가치를 늘 함께 적는다.
+// 주식 카드는 면 전체가 회사 색이고, 그 위에 가치 숫자와 한글 이름을 적는다.
 //
-// | 회사     | 총 장수 = 가치 | 이모지 | 색       |
-// |----------|---------------|--------|----------|
-// | 긱스     | 3원 (가장 귀함) | 🤓     | 보라     |
-// | 바우와우 | 4원            | 🐶     | 금       |
-// | 오션     | 5원            | 🌊     | 파랑     |
-// | 슈퍼퓨전 | 6원            | ⚡     | 청록     |
-// | 가가     | 7원            | 🎤     | 빨강     |
-// | 더브     | 8원 (가장 흔함) | 🕊️     | 초록     |
+// | 회사     | 총 장수 = 가치 | 색       |
+// |----------|---------------|----------|
+// | 긱스     | 3원 (가장 귀함) | 보라     |
+// | 바우와우 | 4원            | 황토     |
+// | 오션     | 5원            | 남색     |
+// | 슈퍼퓨전 | 6원            | 청록     |
+// | 가가     | 7원            | 빨강     |
+// | 더브     | 8원 (가장 흔함) | 풀색     |
 //
 // 장수가 적은 회사일수록 귀하지만, 대주주가 됐을 때 받는 돈은 적다.
 export interface SUCompanyMeta {
@@ -194,18 +194,17 @@ export interface SUCompanyMeta {
   name: string;
   // 총 장수 = 정산 가치(원)
   size: number;
-  emoji: string;
   // 0~5 — CSS 의 .su-tone-N 과 짝을 이룬다
   tone: number;
 }
 
 export const SU_COMPANIES: readonly SUCompanyMeta[] = [
-  { id: 'geeks', name: '긱스', size: 3, emoji: '🤓', tone: 0 },
-  { id: 'bowwow', name: '바우와우', size: 4, emoji: '🐶', tone: 1 },
-  { id: 'ocean', name: '오션', size: 5, emoji: '🌊', tone: 2 },
-  { id: 'superfusion', name: '슈퍼퓨전', size: 6, emoji: '⚡', tone: 3 },
-  { id: 'gaga', name: '가가', size: 7, emoji: '🎤', tone: 4 },
-  { id: 'dove', name: '더브', size: 8, emoji: '🕊️', tone: 5 },
+  { id: 'geeks', name: '긱스', size: 3, tone: 0 },
+  { id: 'bowwow', name: '바우와우', size: 4, tone: 1 },
+  { id: 'ocean', name: '오션', size: 5, tone: 2 },
+  { id: 'superfusion', name: '슈퍼퓨전', size: 6, tone: 3 },
+  { id: 'gaga', name: '가가', size: 7, tone: 4 },
+  { id: 'dove', name: '더브', size: 8, tone: 5 },
 ];
 
 export const SU_TONE_COUNT = 6;
@@ -220,7 +219,7 @@ const META_BY_KEY: Record<string, SUCompanyMeta> = (() => {
   return map;
 })();
 
-// 모르는 id 도 늘 같은 색·이모지를 받도록 하는 안정 해시
+// 모르는 id 도 늘 같은 색을 받도록 하는 안정 해시
 function stableHash(text: string): number {
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
@@ -229,15 +228,12 @@ function stableHash(text: string): number {
   return hash;
 }
 
-const FALLBACK_EMOJI = ['🏢', '🏭', '🏬', '🏦', '🚀', '📦'];
-
 // 화면에 쓸 회사 표기 한 벌. 이름·가치는 스냅샷(companies)을 우선한다.
 export interface SUCompanyDisplay {
   id: SUCompanyId;
   name: string;
   // 총 장수 = 가치(원). 알 수 없으면 0.
   size: number;
-  emoji: string;
   tone: number;
 }
 
@@ -254,7 +250,6 @@ export function suCompanyDisplay(
     id,
     name: server?.name || meta?.name || String(id),
     size: server?.size ?? meta?.size ?? 0,
-    emoji: meta?.emoji ?? FALLBACK_EMOJI[hash % FALLBACK_EMOJI.length],
     tone: meta?.tone ?? hash % SU_TONE_COUNT,
   };
 }
@@ -321,14 +316,6 @@ export function suTotalAnte(
   market: SUMarketCard[],
 ): number {
   return market.reduce((sum, c) => sum + (c.ante ?? 0), deckAnte);
-}
-
-// 안티 강조 단계 — 쌓일수록 눈에 띄게. CSS 의 .ante-lv-N 과 짝.
-export function suAnteLevel(ante: number): number {
-  if (ante <= 0) return 0;
-  if (ante <= 2) return 1;
-  if (ante <= 4) return 2;
-  return 3;
 }
 
 // su_take payload 의 from 값 — 'deck' 또는 'market:N'

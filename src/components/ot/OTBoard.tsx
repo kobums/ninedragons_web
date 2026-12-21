@@ -125,15 +125,17 @@ export function OTBoard({ game, lastEvent, onMove, onPass }: OTBoardProps) {
   };
 
   const statusText = (() => {
-    if (!myTurn) return `${opponentName}님의 차례...`;
-    if (mustPass) return '둘 수 있는 수가 없습니다 — 교환할 카드를 고르세요';
-    if (!selectedCard) return '내 차례 — 쓸 카드를 고르세요';
+    if (!myTurn) return `${opponentName}님 차례입니다`;
+    if (mustPass) return '둘 수 있는 수가 없습니다. 교환할 카드를 고르세요';
+    if (!selectedCard) return '쓸 카드를 고르세요';
     if (!selectedFrom) return '움직일 기물을 고르세요';
     return '도착 칸을 고르세요';
   })();
 
   return (
     <div className="ot-board-page">
+      <div className={`ot-status${myTurn ? ' my-turn' : ''}`}>{statusText}</div>
+
       <div className="ot-hand opp">
         {oppHand.map((card) => (
           <OTCardView key={card} name={card} rotated />
@@ -156,6 +158,7 @@ export function OTBoard({ game, lastEvent, onMove, onPass }: OTBoardProps) {
                   : '',
                 fromCells.has(key) && !selectedFrom ? 'from' : '',
                 toCells.has(key) ? 'target' : '',
+                piece ? 'occupied' : '',
                 eventCell && eventCell.row === row && eventCell.col === col ? 'flash' : '',
               ]
                 .filter(Boolean)
@@ -173,6 +176,7 @@ export function OTBoard({ game, lastEvent, onMove, onPass }: OTBoardProps) {
                       {piece.master ? '★' : ''}
                     </span>
                   )}
+                  {!piece && temples[key] && <span className="ot-temple-label">사원</span>}
                 </button>
               );
             }),
@@ -203,8 +207,6 @@ export function OTBoard({ game, lastEvent, onMove, onPass }: OTBoardProps) {
         ))}
       </div>
 
-      <div className="ot-status">{statusText}</div>
-
       {mustPass && (
         <button
           type="button"
@@ -212,7 +214,7 @@ export function OTBoard({ game, lastEvent, onMove, onPass }: OTBoardProps) {
           disabled={!selectedCard}
           onClick={() => selectedCard && onPass(selectedCard)}
         >
-          카드 교환하고 패스
+          교환하고 패스
         </button>
       )}
     </div>

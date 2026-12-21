@@ -147,37 +147,33 @@ export function JHGameBoard({
 
   const confirmLabel = (() => {
     if (isPlayPhase) return '카드 내기';
-    if (game.phase === 'exchange') return `${game.exchangeCount}장 교환하기`;
+    if (game.phase === 'exchange') return `${game.exchangeCount}장 교환`;
     return `${game.greedPickCount}장 넘기기`;
   })();
 
   const statusText = (() => {
     switch (game.phase) {
       case 'exchange':
-        if (game.youSubmitted) return '상대의 교환 제출을 기다리는 중...';
+        if (game.youSubmitted) return `${oppName}님이 교환할 카드를 고르고 있습니다`;
         return game.mustIncludePotion
-          ? `교환할 카드 ${game.exchangeCount}장을 고르세요 — 물약이 2장 이상이라 물약을 최소 1장 포함해야 합니다`
+          ? `물약을 넣어 교환할 카드 ${game.exchangeCount}장을 고르세요`
           : `교환할 카드 ${game.exchangeCount}장을 고르세요`;
       case 'lead':
-        return game.yourTurn
-          ? '선입니다. 낼 카드를 고르세요'
-          : `${oppName}님이 리드하는 중...`;
+        return game.yourTurn ? '낼 카드를 고르세요' : `${oppName}님 차례입니다`;
       case 'declare':
         return game.yourTurn
-          ? '물약을 냈습니다. 상대에게 강요할 색을 선언하세요'
-          : `${oppName}님이 색을 선언하는 중...`;
+          ? '상대가 따라 낼 색을 고르세요'
+          : `${oppName}님이 색을 고르고 있습니다`;
       case 'follow':
-        return game.yourTurn
-          ? '따라 낼 카드를 고르세요 (밝은 카드만 낼 수 있습니다)'
-          : `${oppName}님이 따라 내는 중...`;
+        return game.yourTurn ? '따라 낼 카드를 고르세요' : `${oppName}님 차례입니다`;
       case 'pride_steal':
         return game.yourTurn
-          ? '오만의 힘! 상대의 트릭 하나를 골라 빼앗으세요'
-          : `${oppName}님이 빼앗을 트릭을 고르는 중...`;
+          ? '빼앗을 상대 트릭을 고르세요'
+          : `${oppName}님이 빼앗을 트릭을 고르고 있습니다`;
       case 'greed_exchange':
         return game.youSubmitted
-          ? '상대의 카드 선택을 기다리는 중...'
-          : `탐욕의 거래! 상대에게 넘길 카드 ${game.greedPickCount}장을 고르세요`;
+          ? `${oppName}님이 넘길 카드를 고르고 있습니다`
+          : `상대에게 넘길 카드 ${game.greedPickCount}장을 고르세요`;
       default:
         return '';
     }
@@ -198,35 +194,40 @@ export function JHGameBoard({
         const winnerLabel = lastEvent.winner === 'jekyll' ? '지킬' : '하이드';
         const effect =
           lastEvent.effect && lastEvent.effect !== 'potion'
-            ? ` — ${SUIT_LABELS[lastEvent.effect]} 물약 발동!`
+            ? ` · ${SUIT_LABELS[lastEvent.effect]} 물약 발동`
             : '';
         return `${winnerLabel} 트릭 승리${effect}`;
       }
       case 'rank_reset':
-        return '분노의 물약 — 색 서열이 초기화되었습니다!';
+        return '색 서열이 초기화되었습니다';
       case 'trick_stolen':
-        return `${lastEvent.role === 'jekyll' ? '지킬' : '하이드'}이(가) 트릭을 빼앗았습니다!`;
+        return `${lastEvent.role === 'jekyll' ? '지킬이' : '하이드가'} 트릭을 빼앗았습니다`;
       case 'greed_exchanged':
-        return '탐욕의 거래 — 카드를 맞바꿨습니다';
+        return '카드를 맞바꿨습니다';
       case 'round_result':
-        return `라운드 ${lastEvent.round} 종료: 지킬 ${lastEvent.jekyllTricks} - ${lastEvent.hydeTricks} 하이드 → 마커 ${lastEvent.moved}칸 이동`;
+        return `라운드 ${lastEvent.round} 종료 · 지킬 ${lastEvent.jekyllTricks}, 하이드 ${lastEvent.hydeTricks} · 마커 ${lastEvent.moved}칸 이동`;
       default:
         return null;
     }
   })();
 
   const stealMode = game.phase === 'pride_steal' && game.yourTurn;
+  // 내가 지금 고르거나 내야 하면 상태 문구를 굵게 보인다
+  const myAction =
+    isPickPhase ||
+    (game.yourTurn && game.phase !== 'exchange' && game.phase !== 'greed_exchange');
 
   return (
     <div className="jh-board">
+      <p className={`jh-status-text${myAction ? ' my-turn' : ''}`}>{statusText}</p>
+
       {/* 상대 정보 */}
       <div className="jh-player-bar">
         <div className="jh-player-info">
-          <span className={`jh-turn-dot${!game.yourTurn ? ' active' : ''}`} />
+          <span className="jh-player-name">{oppName}</span>
           <span className={`jh-role-chip jh-role-${isJekyll ? 'hyde' : 'jekyll'}`}>
             {oppRoleLabel}
           </span>
-          <span className="jh-player-name">{oppName}</span>
         </div>
         <span className="jh-player-meta">
           손패 {game.oppHandCount}장 · 트릭 {game.oppTricks.length}개
@@ -237,9 +238,6 @@ export function JHGameBoard({
       <div className="jh-track-section">
         <div className="jh-track-header">
           <span className="jh-round-label">라운드 {game.round}/3</span>
-          <span className="jh-track-caption">
-            마커가 끝에 닿으면 하이드 승리
-          </span>
         </div>
         <div className="jh-track">
           {Array.from({ length: JH_TRACK_LENGTH + 1 }, (_, i) => (
@@ -259,8 +257,8 @@ export function JHGameBoard({
           ))}
         </div>
         <div className="jh-track-ends">
-          <span>지킬</span>
-          <span>하이드</span>
+          <span className="jh-role-chip jh-role-jekyll">지킬</span>
+          <span className="jh-role-chip jh-role-hyde">하이드</span>
         </div>
       </div>
 
@@ -268,7 +266,7 @@ export function JHGameBoard({
       <div className="jh-rank-row">
         <span className="jh-rank-title">색 서열</span>
         {game.rankOrder.length === 0 ? (
-          <span className="jh-rank-empty">아직 없음 — 먼저 나온 색이 약합니다</span>
+          <span className="jh-rank-empty">아직 없음</span>
         ) : (
           <div className="jh-rank-chips">
             {game.rankOrder.map((suit, i) => (
@@ -287,7 +285,7 @@ export function JHGameBoard({
       <div className="jh-table">
         <div className="jh-table-slot">
           <span className="jh-slot-label">
-            선{game.leader === game.yourRole ? ' (나)' : ` (${oppName})`}
+            선{game.leader === game.yourRole ? ' (나)' : ''}
           </span>
           {showLead ? (
             <JHCardView card={showLead} />
@@ -301,7 +299,9 @@ export function JHGameBoard({
           )}
         </div>
         <div className="jh-table-slot">
-          <span className="jh-slot-label">응수</span>
+          <span className="jh-slot-label">
+            응수{game.leader === game.yourRole ? '' : ' (나)'}
+          </span>
           {showFollow ? (
             <JHCardView card={showFollow} />
           ) : (
@@ -310,10 +310,9 @@ export function JHGameBoard({
         </div>
       </div>
 
-      {/* 이벤트 배너 / 상태 안내 */}
-      {eventBanner && <div className="jh-event-banner">{eventBanner}</div>}
+      {/* 방금 일어난 일 */}
+      {eventBanner && <p className="jh-event-banner">{eventBanner}</p>}
       <div className="jh-status-row">
-        <span className="jh-status-text">{statusText}</span>
         {(isPlayPhase || isPickPhase) && (
           <button
             type="button"
@@ -346,7 +345,7 @@ export function JHGameBoard({
       <div className="jh-tricks-section">
         <div className={`jh-tricks-row${stealMode ? ' steal-mode' : ''}`}>
           <span className="jh-tricks-label">
-            상대 트릭 {game.oppTricks.length}
+            상대 트릭
           </span>
           <div className="jh-tricks-list">
             {game.oppTricks.map((trick, i) =>
@@ -366,7 +365,7 @@ export function JHGameBoard({
           </div>
         </div>
         <div className="jh-tricks-row">
-          <span className="jh-tricks-label">내 트릭 {game.yourTricks.length}</span>
+          <span className="jh-tricks-label">내 트릭</span>
           <div className="jh-tricks-list">
             {game.yourTricks.map((trick, i) => (
               <TrickPair key={i} trick={trick} />
@@ -378,15 +377,12 @@ export function JHGameBoard({
       {/* 내 정보 + 손패 */}
       <div className="jh-player-bar">
         <div className="jh-player-info">
-          <span className={`jh-turn-dot${game.yourTurn ? ' active' : ''}`} />
+          <span className="jh-player-name">{yourName} (나)</span>
           <span className={`jh-role-chip jh-role-${game.yourRole}`}>
             {yourRoleLabel}
           </span>
-          <span className="jh-player-name">{yourName} (나)</span>
         </div>
-        <span className="jh-player-meta">
-          {isJekyll ? '목표: 트릭 수 균형 유지' : '목표: 트릭 수 격차 만들기'}
-        </span>
+        <span className="jh-player-meta">트릭 {game.yourTricks.length}개</span>
       </div>
 
       <div className="jh-hand" ref={handRef}>

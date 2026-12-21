@@ -320,9 +320,10 @@ export function slTotalCards(cards: SLGemCount | undefined): number {
   return SL_GEMS.reduce((sum, g) => sum + (cards?.[g] ?? 0), 0);
 }
 
-// 부족분을 한 줄 한국어로 — "사파이어 2 · 루비 1"
+// 부족분을 한 줄 한국어로 — "사파이어 2, 루비 1"
+// (보석이 다섯 가지까지 이어질 수 있어 가운뎃점 대신 쉼표로 잇는다)
 export function slShortageText(shortages: SLShortage[]): string {
   return shortages
     .map((s) => `${SL_TOKEN_LABEL[s.gem]} ${s.count}`)
-    .join(' · ');
+    .join(', ');
 }

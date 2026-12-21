@@ -1,10 +1,12 @@
+/* 다빈치 코드 종료 화면 — 승자 + 전원의 타일 공개 */
+
 .dv-game-over {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .dv-game-over-container {
@@ -12,25 +14,37 @@
   max-width: 560px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-sm);
   text-align: center;
 }
 
 .dv-over-title {
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-sm);
+  letter-spacing: var(--tracking-display-sm);
   color: var(--color-ink);
-  font-size: 34px;
+  overflow-wrap: anywhere;
 }
 
-.dv-over-winner {
+.dv-over-verdict {
   margin: 0;
-  color: var(--color-body);
-  font-size: 16px;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .dv-over-board {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-xs);
   text-align: left;
+  margin: var(--space-xs) 0;
+}
+
+@media (max-width: 360px) {
+  .dv-game-over {
+    padding: var(--space-sm);
+  }
 }

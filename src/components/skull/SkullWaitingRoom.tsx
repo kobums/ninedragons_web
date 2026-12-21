@@ -4,6 +4,7 @@ import { SK_MAX_PLAYERS, SK_MIN_PLAYERS } from '../../types/skull';
 import type { SKToast } from '../../hooks/useSkullGameState';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SkullWaitingRoom.css';
 
 interface SkullWaitingRoomProps {
@@ -71,7 +72,9 @@ export function SkullWaitingRoom({
       )}
       <div className="sk-waiting-container">
         <h1 className="sk-title">스컬</h1>
-        <p className="sk-subtitle">🌹 장미와 해골 · 베팅 심리전 · 3~6인</p>
+        <p className="sk-subtitle">
+          {GAMES.skull.tag} · {GAMES.skull.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="sk-join-form">
@@ -87,7 +90,7 @@ export function SkullWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="sk" />
+            <RoomJoinControls join={roomJoin} idPrefix="sk" />
             <button
               type="submit"
               className="sk-primary-button"
@@ -103,23 +106,23 @@ export function SkullWaitingRoom({
           <p className="sk-waiting-hint">입장 중...</p>
         ) : (
           <div className="sk-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="sk-seat-list">
               {Array.from({ length: SK_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="sk-seat-item">
                     <span className="sk-seat-item-name">
-                      {seat === hostSeat && <span className="sk-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`sk-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="sk-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,13 +151,13 @@ export function SkullWaitingRoom({
                     className="sk-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우기 (6인)
+                    봇으로 채우기
                   </button>
                 )}
               </div>
             ) : (
               <p className="sk-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

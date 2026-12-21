@@ -181,16 +181,6 @@ export const AZ_COLOR_LABEL: Record<AZColor, string> = {
   cyan: '하늘색',
 };
 
-// 색약 대비 — 색마다 다른 무늬 기호를 타일 위에 겹쳐 그린다.
-// 색을 못 가려도 기호만으로 5종이 구분된다.
-export const AZ_COLOR_GLYPH: Record<AZColor, string> = {
-  blue: '◆',
-  yellow: '●',
-  red: '▲',
-  black: '■',
-  cyan: '✦',
-};
-
 // 선 플레이어 마커의 표기
 export const AZ_FIRST_LABEL = '선 플레이어 마커';
 export const AZ_FIRST_GLYPH = '1';

@@ -36,14 +36,11 @@ export function CockroachGameOver({
   );
   const reasonSentence =
     reasonLabel === '같은 동물 4장'
-      ? '진열에 같은 동물 4장이 모여 패배했습니다'
+      ? '진열에 같은 동물 4장이 모였습니다'
       : reasonLabel === '손패 소진'
-        ? '차례인데 건넬 손패가 없어 패배했습니다'
-        : reasonLabel
-          ? `패배 사유: ${reasonLabel}`
-          : '';
+        ? '건넬 손패가 없었습니다'
+        : reasonLabel;
 
-  const winners = players.filter((p) => p.seat !== loserSeat);
   const youLost = game.yourSeat >= 0 && game.yourSeat === loserSeat;
 
   // 패자를 맨 위에 — 이 게임의 결과는 "누가 졌는가" 하나다
@@ -55,48 +52,32 @@ export function CockroachGameOver({
   return (
     <div className="cr-game-over">
       <div className="cr-game-over-container">
-        <span className="cr-over-mark">🪳</span>
-        <h1 className="cr-over-title">{loserName}님의 패배</h1>
-        {reasonLabel && (
-          <span className="cr-over-reason-badge">{reasonLabel}</span>
-        )}
-        <p className="cr-over-sub">
-          {result?.message ?? reasonSentence ?? ''}
-          {winners.length > 0 &&
-            ` — 나머지 ${winners.length}명 전원 승리`}
-        </p>
+        <h1 className="cr-over-title">{loserName}님 패배</h1>
+        {reasonSentence && <p className="cr-over-sub">{reasonSentence}</p>}
         {game.yourSeat >= 0 && (
-          <p className={`cr-over-verdict ${youLost ? 'lose' : 'win'}`}>
-            {youLost
-              ? '💥 내가 패배했습니다…'
-              : '🏆 승리했습니다!'}
+          <p className="cr-over-verdict">
+            {youLost ? '패배했습니다' : '승리했습니다'}
           </p>
         )}
 
-        {/* 최종 진열 — 패자 강조, 전원 공개 */}
+        {/* 최종 진열 — 전원 공개 */}
         <ul className="cr-over-list">
-          {ordered.map((p) => {
-            const isLoser = p.seat === loserSeat;
-            return (
-              <li
-                key={p.seat}
-                className={`cr-over-row ${isLoser ? 'loser' : ''}`}
-              >
-                <div className="cr-over-row-head">
-                  <span className="cr-over-name">
-                    {isLoser ? '💥 ' : '👑 '}
+          {ordered.map((p) => (
+            <li key={p.seat} className="cr-over-row">
+              <div className="cr-over-row-head">
+                <span className="cr-over-name">
+                  <span className="cr-over-name-text">
                     {p.name}
                     {p.seat === game.yourSeat && ' (나)'}
-                    {p.bot && ' 🤖'}
                   </span>
-                  <span className="cr-over-handcount">
-                    손패 {p.handCount}장
-                  </span>
-                </div>
-                <CRDisplayGrid display={p.display ?? {}} />
-              </li>
-            );
-          })}
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {p.seat === loserSeat && <span className="ui-tag">패배</span>}
+                </span>
+                <span className="cr-over-handcount">손패 {p.handCount}장</span>
+              </div>
+              <CRDisplayGrid display={p.display ?? {}} />
+            </li>
+          ))}
         </ul>
 
         {roomCode && (
@@ -109,12 +90,12 @@ export function CockroachGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="cr-primary-button"
+          className="cr-ghost-button"
           onClick={onFindNewGame}
         >
           새 게임 찾기

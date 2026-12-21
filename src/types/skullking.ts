@@ -176,27 +176,11 @@ export const KG_SUIT_LABEL: Record<Exclude<KGSuit, ''>, string> = {
   black: '검정',
 };
 
-// 무늬 아이콘 — 앵무새·지도·보물상자·해골(해적기).
-// 해적 카드(🏴‍☠️)와 헷갈리지 않게 검정 무늬는 ☠ 로 구분한다.
-export const KG_SUIT_ICON: Record<Exclude<KGSuit, ''>, string> = {
-  green: '🦜',
-  yellow: '🗺',
-  purple: '💰',
-  black: '☠',
-};
-
 export const KG_SPECIAL_LABEL: Record<Exclude<KGCardKind, 'number'>, string> = {
   escape: '탈출',
   pirate: '해적',
   mermaid: '인어',
   skullking: '스컬킹',
-};
-
-export const KG_SPECIAL_ICON: Record<Exclude<KGCardKind, 'number'>, string> = {
-  escape: '🏳️',
-  pirate: '🏴‍☠️',
-  mermaid: '🧜‍♀️',
-  skullking: '💀',
 };
 
 // 카드 한 줄 표기 — 툴팁·정산 문구용

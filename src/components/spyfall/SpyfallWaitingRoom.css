@@ -1,26 +1,22 @@
-/* 스파이폴 대기실 — 첩보물 차콜 + 앰버 포인트 (tokens.css 토큰만 사용) */
+/* 스파이폴 대기실 — 틀은 중립색, 아발론 대기실과 같은 모양 */
 
 .sp-waiting {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--sp-dark-elevated) 0%,
-    var(--sp-dark) 100%
-  );
+  background: var(--color-canvas);
   padding: var(--space-lg);
 }
 
 .sp-waiting-container {
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .sp-title {
@@ -29,13 +25,15 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .sp-subtitle {
-  margin: 0 0 var(--space-lg);
-  color: var(--sp-fog);
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .sp-join-form,
@@ -51,7 +49,7 @@
 
 .sp-form-group label {
   display: block;
-  color: var(--sp-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -61,20 +59,21 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--color-on-dark);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
 .sp-primary-button {
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -83,17 +82,18 @@
 }
 
 .sp-primary-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--sp-fog);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .sp-ghost-button {
   padding: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--sp-fog);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -119,16 +119,16 @@
   justify-content: space-between;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .sp-seat-item.empty {
-  color: var(--sp-fog);
+  color: var(--color-muted);
   font-weight: 400;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
   padding: 8px 14px;
@@ -143,10 +143,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.sp-crown {
-  font-size: var(--text-body-sm);
 }
 
 .sp-dot {
@@ -164,63 +160,68 @@
   background: var(--color-muted-soft);
 }
 
-/* ---------- 타이머 선택 (host 토글) ---------- */
+/* ---------- 토론 시간 · 카테고리 선택 (호스트만 조작) ---------- */
 
 .sp-timer-picker {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 10px 14px 14px;
   border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  flex-wrap: wrap;
+  background: var(--color-canvas);
+  text-align: left;
 }
 
 .sp-timer-label {
-  color: var(--sp-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 700;
 }
 
 .sp-timer-options {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  /* 카테고리 픽커는 10개 버튼 — 좁은 화면에서 줄바꿈 */
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 
+/* 카테고리는 10개 — 다섯 칸씩 두 줄 */
+.sp-timer-options.category {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* 선택지 버튼 — 흰 바탕 + 헤어라인, 고른 것은 파란 안쪽 링 */
 .sp-timer-option {
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: transparent;
-  color: var(--sp-fog);
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease;
+}
+
+.sp-timer-option.active {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .sp-timer-option:disabled {
   cursor: default;
 }
 
-.sp-timer-option.active {
-  border-color: var(--sp-amber);
-  background: var(--sp-amber-tint);
-  color: var(--sp-amber-strong);
+/* 호스트가 아니면 고르지 못한다 — 고른 것만 또렷하게 */
+.sp-timer-option:disabled:not(.active) {
+  opacity: 0.4;
 }
 
 .sp-waiting-hint {
   margin: 0;
-  color: var(--sp-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -230,9 +231,5 @@
 
   .sp-waiting-container {
     padding: var(--space-lg) var(--space-md);
-  }
-
-  .sp-timer-picker {
-    justify-content: center;
   }
 }

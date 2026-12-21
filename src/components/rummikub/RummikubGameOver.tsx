@@ -4,8 +4,6 @@ import type {
   RUResultRow,
 } from '../../types/rummikub';
 import {
-  RU_JOKER_PENALTY,
-  RU_NO_MELD_PENALTY,
   ruRackPenalty,
   ruTileKey,
 } from '../../types/rummikub';
@@ -53,9 +51,9 @@ export function RummikubGameOver({
 
   const title =
     winnerNames.length > 1
-      ? `🤝 공동 승리 — ${winnerNames.join(' · ')}`
+      ? `${winnerNames.join(', ')} 공동 승리`
       : winnerNames.length === 1
-        ? `🏆 ${winnerNames[0]} 승리`
+        ? `${winnerNames[0]} 승리`
         : '게임 종료';
 
   const sets = game.sets ?? [];
@@ -65,143 +63,97 @@ export function RummikubGameOver({
   return (
     <div className="ru-game-over">
       <div className="ru-game-over-container">
-        <span className="ru-over-mark">🁢</span>
         <h1 className="ru-over-title">{title}</h1>
-        <p className="ru-over-sub">
-          {message ||
-            '받침대를 먼저 비운 사람이 승리합니다 — 타일더미가 떨어지면 남은 타일 점수가 가장 낮은 사람이 승리합니다'}
-        </p>
         {!isSpectator && winnerSeats.length > 0 && (
-          <p className={`ru-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신이 이겼습니다' : '당신이 졌습니다'}
+          <p className="ru-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
+        {message && <p className="ru-over-sub">{message}</p>}
 
-        {/* 정산 내역 — 점수 내림차순 */}
-        <div className="ru-over-table-wrap">
-          <table className="ru-over-table">
-            <thead>
-              <tr>
-                <th className="left">순위</th>
-                <th className="left">이름</th>
-                <th>점수</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, i) => {
-                const p = playerOf(row.seat);
-                return (
-                  <tr
-                    key={row.seat}
-                    className={isWinner(row.seat) ? 'winner' : undefined}
-                  >
-                    <td className="left ru-over-place">{i + 1}위</td>
-                    <td className="left">
-                      <span className="ru-over-name">
-                        {nameOf(row.seat)}
-                        {row.seat === game.yourSeat && ' (나)'}
-                        {p?.bot && ' 🤖'}
-                        {p && !p.melded && (
-                          <span className="ru-over-tag">미등록</span>
-                        )}
-                      </span>
-                      {row.detail && (
-                        <span className="ru-over-detail">{row.detail}</span>
-                      )}
-                    </td>
-                    <td
-                      className={`ru-over-score ${row.score < 0 ? 'minus' : ''}`}
-                    >
-                      {row.score > 0 ? `+${row.score}` : row.score}점
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <p className="ru-over-legend">
-          패자는 받침대에 남은 타일의 숫자 합이 마이너스이고(조커는{' '}
-          {RU_JOKER_PENALTY}점), 그 합계가 그대로 승자의 플러스 점수가 됩니다.
-          등록도 못 하고 끝난 사람은 타일 점수와 무관하게 벌점{' '}
-          {RU_NO_MELD_PENALTY}점입니다.
-        </p>
+        {/* 순위표 — 점수 내림차순 */}
+        <ul className="ru-over-rows">
+          {rows.map((row, i) => {
+            const p = playerOf(row.seat);
+            return (
+              <li key={row.seat} className="ru-over-row">
+                <span className="ru-over-place">{i + 1}위</span>
+                <span className="ru-over-who">
+                  <span className="ru-over-name">
+                    <span className="ru-over-name-text">
+                      {nameOf(row.seat)}
+                      {row.seat === game.yourSeat && ' (나)'}
+                    </span>
+                    {p?.bot && <span className="ui-tag">봇</span>}
+                    {isWinner(row.seat) && <span className="ui-tag">승리</span>}
+                    {p && !p.melded && <span className="ui-tag">미등록</span>}
+                  </span>
+                  <span className="ru-over-detail">
+                    {row.detail || (p ? `남은 타일 ${p.rackCount}개` : '')}
+                  </span>
+                </span>
+                <span className="ru-over-score">
+                  {row.score > 0 ? `+${row.score}` : row.score}점
+                </span>
+              </li>
+            );
+          })}
+        </ul>
 
         {/* 내 받침대에 남은 타일 */}
-        {!isSpectator && (
-          <div className="ru-over-rack">
+        {!isSpectator && myRack.length > 0 && (
+          <div className="ru-over-section">
             <span className="ru-over-section-title">
-              내 받침대 — 남은 {myRack.length}개 · {myPenalty}점
+              내 받침대 {myRack.length}개 · {myPenalty}점
             </span>
             <div className="ru-over-tiles">
               {myRack.map((tile) => (
                 <RummikubTile key={ruTileKey(tile)} tile={tile} size="sm" />
               ))}
-              {myRack.length === 0 && (
-                <span className="ru-over-empty">
-                  받침대를 비웠습니다 — 루미큐브! 🎉
-                </span>
-              )}
             </div>
           </div>
         )}
 
         {/* 마지막 테이블 */}
-        <div className="ru-over-board">
-          <span className="ru-over-section-title">
-            마지막 테이블 · 세트 {sets.length}개
-          </span>
-          <div className="ru-over-sets">
-            {sets.map((set, i) => (
-              <div key={i} className="ru-over-set">
-                {(set ?? []).map((tile) => (
-                  <RummikubTile key={ruTileKey(tile)} tile={tile} size="sm" />
-                ))}
-              </div>
-            ))}
-            {sets.length === 0 && (
-              <span className="ru-over-empty">테이블이 비어 있습니다</span>
-            )}
-          </div>
-        </div>
-
-        {/* 남은 타일 수 */}
-        <div className="ru-over-players">
-          {players.map((p) => (
-            <div key={p.seat} className="ru-over-player">
-              <span className="ru-over-player-name">
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
-              </span>
-              <span className="ru-over-player-meta">
-                남은 타일 {p.rackCount}개 · {p.melded ? '등록✔' : '미등록'}
-              </span>
+        {sets.length > 0 && (
+          <div className="ru-over-section">
+            <span className="ru-over-section-title">
+              마지막 테이블 · 세트 {sets.length}개
+            </span>
+            <div className="ru-over-sets">
+              {sets.map((set, i) => (
+                <div key={i} className="ru-over-set">
+                  {(set ?? []).map((tile) => (
+                    <RummikubTile key={ruTileKey(tile)} tile={tile} size="sm" />
+                  ))}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="ru-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="ru-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="ru-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'ru-ghost-button' : 'ru-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="ru-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

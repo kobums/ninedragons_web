@@ -80,11 +80,13 @@ function useKeyboardSafeInput() {
 function ClueCard({ clue, mine }: { clue: JOClue; mine: boolean }) {
   return (
     <li className={`jo-clue-card ${clue.removed ? 'removed' : ''}`}>
-      <span className="jo-clue-text">{clue.text || '(빈 단서)'}</span>
+      <span className="jo-clue-text">{clue.text || '빈 단서'}</span>
       <span className="jo-clue-by">
-        {clue.name}
-        {mine && ' (나)'}
-        {clue.removed && ' · 겹쳐서 소거'}
+        <span className="jo-clue-name">
+          {clue.name}
+          {mine && ' (나)'}
+        </span>
+        {clue.removed && <span className="ui-tag">소거</span>}
       </span>
     </li>
   );
@@ -227,28 +229,28 @@ export function JustOneBoard({
   const bannerSub = (() => {
     if (isSpectator) {
       return phase === 'clue'
-        ? `👀 관전 중 — 단서를 적는 중입니다 (${submittedCount}/${totalCluePlayers}명)`
-        : `👀 관전 중 — 맞히는 사람은 ${guesserName}님입니다`;
+        ? `단서를 적고 있습니다 · ${submittedCount}/${totalCluePlayers}명 제출`
+        : `맞히는 사람은 ${guesserName}님입니다`;
     }
     switch (phase) {
       case 'clue':
         return isGuesser
-          ? '✏️ 당신이 맞히는 차례입니다 — 다른 참가자들이 단서를 적는 중'
+          ? '내가 맞히는 차례입니다'
           : clueLocked
-            ? '단서를 냈습니다 — 다른 참가자를 기다리는 중'
+            ? '단서를 냈습니다'
             : '제시어를 떠올릴 단어 하나를 적으세요';
       case 'guess':
         return isGuesser
-          ? '살아남은 단서를 보고 제시어를 맞혀 보세요'
-          : `${guesserName}님이 답을 고르는 중…`;
+          ? '단서를 보고 제시어를 맞히세요'
+          : `${guesserName}님이 답을 고르고 있습니다`;
       case 'judging':
         return judged?.correct
-          ? '정답입니다!'
+          ? '정답입니다'
           : isGuesser
-            ? '다른 참가자들의 인정을 기다리는 중…'
-            : '뜻이 통했다면 정답으로 인정해 주세요';
+            ? '인정을 기다리고 있습니다'
+            : '뜻이 통하면 정답으로 인정하세요';
       case 'round_end':
-        return '다음 라운드를 준비하는 중…';
+        return '다음 라운드를 준비하고 있습니다';
       default:
         return '';
     }
@@ -267,18 +269,16 @@ export function JustOneBoard({
         })}
       </div>
 
-      {/* 상단 — 라운드 n/총 + 점수 + ⏱ 카운트다운 */}
+      {/* 상단 — 라운드 n/총 + 점수 + 남은 시간 */}
       <div className="jo-phase-banner">
         <span className="jo-phase-title">
           <span className="jo-round">
             라운드 {game.round}/{game.totalRounds}
           </span>
-          <span className="jo-score" title="협력 점수 (정답 +1 · 오답 −1)">
-            🎯 {game.score}점
-          </span>
+          <span className="jo-score">{game.score}점</span>
           {game.endsAt > 0 && remaining > 0 && (
             <span className={`jo-deadline ${seconds <= 10 ? 'urgent' : ''}`}>
-              ⏱ {seconds}초
+              {seconds}초
             </span>
           )}
         </span>
@@ -291,21 +291,11 @@ export function JustOneBoard({
           <div className="jo-word-card">
             <span className="jo-word-label">제시어</span>
             <span className="jo-word-text">{revealedWord}</span>
-            {phase === 'clue' && (
-              <span className="jo-word-hint">
-                이 단어를 떠올리게 할 단어 하나를 적으세요
-              </span>
-            )}
           </div>
         ) : (
-          <div className="jo-word-card secret">
+          <div className="jo-word-card">
             <span className="jo-word-label">제시어</span>
-            <span className="jo-word-text secret">제시어는 비밀입니다</span>
-            <span className="jo-word-hint">
-              {isGuesser
-                ? '당신이 맞혀야 하는 단어입니다'
-                : '맞히는 사람에게는 공개되지 않습니다'}
-            </span>
+            <span className="jo-word-text secret">비공개</span>
           </div>
         )}
       </div>
@@ -315,18 +305,13 @@ export function JustOneBoard({
         <div className="jo-panel">
           {clueLocked ? (
             <div className="jo-locked">
-              <span className="jo-locked-label">🔒 제출 완료</span>
-              <span className="jo-locked-value">
-                {myClue || trimmedClue || '—'}
-              </span>
-              <span className="jo-locked-note">
-                이번 라운드에는 바꿀 수 없습니다
-              </span>
+              <span className="jo-locked-label">제출한 단서</span>
+              <span className="jo-locked-value">{myClue || trimmedClue}</span>
             </div>
           ) : (
             <form className="jo-input-form" onSubmit={handleClueSubmit}>
               <label className="jo-input-label" htmlFor="joClueInput">
-                내 단서 (한 단어 · 띄어쓰기 없이)
+                내 단서
               </label>
               <div className="jo-input-row">
                 <input
@@ -337,7 +322,7 @@ export function JustOneBoard({
                   type="text"
                   value={clueText}
                   onChange={(e) => setClueText(e.target.value)}
-                  placeholder="예: 바다"
+                  placeholder="한 단어"
                   maxLength={JO_TEXT_MAX_LEN}
                   autoComplete="off"
                   autoCorrect="off"
@@ -367,54 +352,21 @@ export function JustOneBoard({
               >
                 단서 제출
               </button>
-              <span className="jo-input-note">
-                엔터로도 제출됩니다 · 최대 {JO_TEXT_MAX_LEN}자
-              </span>
             </form>
           )}
-          <div className="jo-progress">
-            <span className="jo-progress-text">
-              {submittedCount}/{totalCluePlayers}명 제출
-            </span>
-            <span className="jo-progress-bar" aria-hidden="true">
-              <span
-                className="jo-progress-fill"
-                style={{
-                  width: `${
-                    totalCluePlayers > 0
-                      ? Math.min(100, (submittedCount / totalCluePlayers) * 100)
-                      : 0
-                  }%`,
-                }}
-              />
-            </span>
-          </div>
+          <span className="jo-progress-text">
+            {submittedCount}/{totalCluePlayers}명 제출
+          </span>
         </div>
       )}
 
       {/* 단서 단계의 출제자 — 대기 화면 (입력 UI 없음) */}
       {phase === 'clue' && isGuesser && (
         <div className="jo-panel jo-wait-panel">
-          <span className="jo-wait-title">
-            다른 참가자들이 단서를 적는 중…
+          <span className="jo-wait-title">단서를 기다리고 있습니다</span>
+          <span className="jo-progress-text">
+            {submittedCount}/{totalCluePlayers}명 제출
           </span>
-          <div className="jo-progress">
-            <span className="jo-progress-text">
-              {submittedCount}/{totalCluePlayers}명 제출
-            </span>
-            <span className="jo-progress-bar" aria-hidden="true">
-              <span
-                className="jo-progress-fill"
-                style={{
-                  width: `${
-                    totalCluePlayers > 0
-                      ? Math.min(100, (submittedCount / totalCluePlayers) * 100)
-                      : 0
-                  }%`,
-                }}
-              />
-            </span>
-          </div>
         </div>
       )}
 
@@ -423,8 +375,8 @@ export function JustOneBoard({
         <div className="jo-panel">
           <span className="jo-panel-title">
             {showRemoved
-              ? `단서 ${clues.length}개 중 ${survivedCount}개 생존`
-              : `살아남은 단서 ${visibleClues.length}개`}
+              ? `단서 ${clues.length}개 중 ${survivedCount}개 남음`
+              : `남은 단서 ${visibleClues.length}개`}
           </span>
           {visibleClues.length > 0 ? (
             <ul className="jo-clue-list">
@@ -437,14 +389,7 @@ export function JustOneBoard({
               ))}
             </ul>
           ) : (
-            <p className="jo-empty">
-              살아남은 단서가 없습니다 — 전부 겹쳤습니다
-            </p>
-          )}
-          {showRemoved && removedCount > 0 && (
-            <span className="jo-panel-note">
-              취소선 {removedCount}개는 겹치거나 제시어와 닿아 지워졌습니다
-            </span>
+            <p className="jo-empty">남은 단서가 없습니다</p>
           )}
         </div>
       )}
@@ -454,9 +399,8 @@ export function JustOneBoard({
         <div className="jo-panel">
           {guessPending ? (
             <div className="jo-locked">
-              <span className="jo-locked-label">🔒 제출 완료</span>
+              <span className="jo-locked-label">제출한 답</span>
               <span className="jo-locked-value">{trimmedGuess || '넘김'}</span>
-              <span className="jo-locked-note">판정을 기다리는 중…</span>
             </div>
           ) : (
             <form className="jo-input-form" onSubmit={handleGuessSubmit}>
@@ -503,12 +447,9 @@ export function JustOneBoard({
                   className="jo-skip-button"
                   onClick={handlePass}
                 >
-                  넘기기 (0점)
+                  넘기기
                 </button>
               </div>
-              <span className="jo-input-note">
-                엔터로도 제출됩니다 · 오답은 −1점, 넘기면 0점
-              </span>
             </form>
           )}
         </div>
@@ -516,11 +457,7 @@ export function JustOneBoard({
 
       {/* 판정 — 제출된 답 + 인정 창 */}
       {(phase === 'judging' || phase === 'round_end') && (
-        <div
-          className={`jo-panel jo-verdict ${
-            judged ? (judged.correct ? 'correct' : 'wrong') : ''
-          }`}
-        >
+        <div className="jo-panel jo-verdict">
           <span className="jo-verdict-line">
             <span className="jo-verdict-label">
               {guesserName}님의 답
@@ -537,13 +474,13 @@ export function JustOneBoard({
             <span className="jo-verdict-mark">
               {judged.correct
                 ? judged.accepted
-                  ? '⭕ 인정 — 정답 처리 (+1점)'
-                  : '⭕ 정답 (+1점)'
+                  ? '정답 인정 · +1점'
+                  : '정답 · +1점'
                 : phase === 'round_end'
                   ? guess
-                    ? '❌ 오답 (−1점)'
-                    : '➖ 넘김 (0점)'
-                  : '판정 중…'}
+                    ? '오답 · −1점'
+                    : '넘김 · 0점'
+                  : '판정 중...'}
             </span>
           )}
           {judged?.message && (
@@ -551,29 +488,19 @@ export function JustOneBoard({
           )}
 
           {showAcceptWindow && (
-            <div className="jo-accept-wrap">
-              <span className="jo-accept-hint">
-                뜻이 통하는 답이라면 한 명만 인정해도 정답이 됩니다
-              </span>
-              <button
-                type="button"
-                className="jo-accept-button"
-                onClick={handleAccept}
-                disabled={acceptPending}
-              >
-                {acceptPending ? '✓ 인정했습니다' : '정답 인정'}
-              </button>
-            </div>
-          )}
-          {phase === 'judging' && isSpectator && (
-            <span className="jo-verdict-note">
-              👀 관전 중 — 인정은 참가자만 할 수 있습니다
-            </span>
+            <button
+              type="button"
+              className="jo-submit-button"
+              onClick={handleAccept}
+              disabled={acceptPending}
+            >
+              {acceptPending ? '인정했습니다' : '정답 인정'}
+            </button>
           )}
         </div>
       )}
 
-      {/* 좌석 스트립 — 제출 여부 ✓ · 맞히는 사람 ✏️ */}
+      {/* 좌석 스트립 — 맞히는 사람은 테두리로, 제출 여부는 글자로 */}
       <div className="jo-seat-strip">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -584,23 +511,19 @@ export function JustOneBoard({
               className={[
                 'jo-seat-chip',
                 p.isGuesser ? 'guesser' : '',
-                isMe ? 'me' : '',
                 offline ? 'offline' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
-              <span className="jo-seat-mark">
-                {p.isGuesser ? '✏️' : p.submitted ? '✓' : '·'}
-              </span>
               <span className="jo-seat-name">
                 {p.name}
                 {isMe && ' (나)'}
-                {p.bot && ' 🤖'}
               </span>
+              {p.bot && <span className="ui-tag">봇</span>}
               <span className="jo-seat-state">
                 {p.isGuesser
-                  ? '추리 중'
+                  ? '맞히는 사람'
                   : offline
                     ? '끊김'
                     : p.submitted
@@ -614,7 +537,7 @@ export function JustOneBoard({
 
       {isSpectator && (
         <p className="jo-spectator-note">
-          👀 관전 중 — 단서·답 제출은 참가자만 할 수 있습니다
+          관전 중입니다. 단서와 답은 낼 수 없습니다.
         </p>
       )}
     </div>

@@ -48,7 +48,7 @@ function toastText(event: LVEvent, game: LVGameState): string {
   }
 }
 
-// 캐릭터 카드 한 장 — 실물 카드 결 (모서리 인덱스 + 세리프 인물 이름 + 한 줄 효과)
+// 캐릭터 카드 한 장 — 흰 종이. 왼쪽 위에 값과 인물 이름, 왼쪽 아래에 효과
 function LVCard({
   value,
   selected = false,
@@ -63,19 +63,19 @@ function LVCard({
   const meta = LV_CARDS[value];
   const body = (
     <>
-      <span className="lv-card-index tl">{value}</span>
-      <span className="lv-card-face">
-        <span className="lv-card-name">{meta?.name ?? '?'}</span>
-        <span className="lv-card-effect">{meta?.effect ?? ''}</span>
+      <span className="lv-card-head">
+        <span className="play-card-index">{value}</span>
+        <span className="play-card-name">{meta?.name ?? '?'}</span>
       </span>
-      <span className="lv-card-index br">{value}</span>
+      <span className="play-card-note">{meta?.effect ?? ''}</span>
     </>
   );
   const classes = [
+    'play-card',
+    'paper',
     'lv-card',
-    `lv-card-v${value}`,
     selected ? 'selected' : '',
-    onClick ? 'clickable' : '',
+    disabled ? 'dimmed' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -87,16 +87,17 @@ function LVCard({
       className={classes}
       disabled={disabled}
       onClick={onClick}
+      aria-pressed={selected}
     >
       {body}
     </button>
   );
 }
 
-// 버린 카드·공개 제거용 미니 카드 — 값 + 이름
+// 버린 카드·공개 제거용 작은 카드 — 값 + 이름
 function LVMiniCard({ value }: { value: number }) {
   return (
-    <span className={`lv-mini-card lv-card-v${value}`} title={lvCardName(value)}>
+    <span className="play-card paper mini lv-mini-card" title={lvCardName(value)}>
       <span className="lv-mini-value">{value}</span>
       <span className="lv-mini-name">{lvCardName(value)}</span>
     </span>
@@ -233,16 +234,31 @@ export function LoveLetterBoard({
   const roundResult = game.roundResult ?? null;
   const reasonText = roundResult ? lvReasonLabel(roundResult.reason) : '';
 
-  // 상단 배너 보조 문구
+  // 상단 배너 — 누구 차례인지 한 줄, 지금 할 일 한 줄
+  const bannerTitle = isRoundEnd
+    ? '라운드 종료'
+    : myTurn
+      ? '내 차례입니다'
+      : isPlaying
+        ? `${nameOf(game.currentSeat)}님 차례입니다`
+        : '';
   const bannerSub = isRoundEnd
-    ? '잠시 후 다음 라운드가 시작됩니다…'
+    ? '곧 다음 라운드가 시작됩니다'
     : myTurn
       ? countessForced
-        ? '손에 왕/왕자가 함께 있어 백작부인을 내야 합니다'
-        : '카드 한 장을 골라 내세요 — 시간 초과 시 자동으로 냅니다'
-      : isPlaying
-        ? `💌 ${nameOf(game.currentSeat)}님이 고민하는 중…`
-        : '';
+        ? '왕이나 왕자와 함께 있어 백작부인을 내야 합니다'
+        : '낼 카드를 고르세요'
+      : '';
+
+  // 확인 바 보조 문구 — 공주만 실제 경고다
+  const confirmNote =
+    selectedValue === 8
+      ? '공주를 버리면 즉시 탈락합니다'
+      : noTargetPlay
+        ? '지목할 대상이 없어 효과 없이 냅니다'
+        : selectedValue === 4
+          ? '다음 내 턴까지 보호받습니다'
+          : '';
 
   return (
     <div className="lv-board">
@@ -260,12 +276,12 @@ export function LoveLetterBoard({
       {/* 상단 단계 배너 */}
       <div className="lv-phase-banner">
         <span className="lv-phase-title">
-          💌 러브레터 · 목표 ❤️ {game.targetTokens}
+          {bannerTitle}
           {isPlaying && game.endsAt > 0 && (
             <span
               className={`lv-deadline ${remaining < 15_000 ? 'urgent' : ''}`}
             >
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
@@ -275,8 +291,15 @@ export function LoveLetterBoard({
       {/* 테이블 중앙 — 덱 + 공개 제거 카드 */}
       <div className="lv-table">
         <div className="lv-deck">
-          <div className="lv-deck-back">{game.deckCount}</div>
-          <span className="lv-deck-label">남은 카드</span>
+          <div className="lv-deck-back" aria-hidden="true" />
+          <div className="lv-deck-info">
+            <span>
+              남은 카드 <strong>{game.deckCount}장</strong>
+            </span>
+            <span>
+              목표 토큰 <strong>{game.targetTokens}개</strong>
+            </span>
+          </div>
         </div>
         {removedFaceUp.length > 0 && (
           <div className="lv-removed">
@@ -293,13 +316,13 @@ export function LoveLetterBoard({
       {/* 라운드 결과 — round_end 동안 잠시 표시 */}
       {isRoundEnd && roundResult && (
         <div className="lv-round-result">
-          {roundResult.winnerSeat >= 0 ? (
-            <>
-              🏆 <strong>{nameOf(roundResult.winnerSeat)}</strong>님이 라운드
-              승리{reasonText && ` — ${reasonText}`} · ❤️ 토큰 획득!
-            </>
-          ) : (
-            <>라운드 무승부{reasonText && ` — ${reasonText}`}</>
+          <span className="lv-round-result-title">
+            {roundResult.winnerSeat >= 0
+              ? `${nameOf(roundResult.winnerSeat)}님 라운드 승리`
+              : '라운드 무승부'}
+          </span>
+          {reasonText && (
+            <span className="lv-round-result-reason">{reasonText}</span>
           )}
         </div>
       )}
@@ -325,21 +348,18 @@ export function LoveLetterBoard({
             >
               <div className="lv-tile-head">
                 <span className="lv-tile-name">
-                  {isCurrent && <span className="lv-tile-turn">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="lv-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {p.protected && p.alive && (
+                    <span className="ui-tag">보호</span>
+                  )}
+                  {!p.alive && <span className="ui-tag">탈락</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
                 </span>
-                <span className="lv-tile-tokens" title="애정 토큰">
-                  ❤️ {p.tokens}
-                </span>
-              </div>
-              <div className="lv-tile-badges">
-                {p.bot && <span className="lv-badge">🤖 봇</span>}
-                {p.protected && p.alive && (
-                  <span className="lv-badge shield">🛡 보호</span>
-                )}
-                {!p.alive && <span className="lv-badge out">💔 탈락</span>}
-                {offline && <span className="lv-badge off">끊김</span>}
+                <span className="lv-tile-tokens">토큰 {p.tokens}</span>
               </div>
               {discards.length > 0 && (
                 <div className="lv-tile-discards">
@@ -355,18 +375,14 @@ export function LoveLetterBoard({
 
       {/* 사제 열람·남작 비교 개인 결과 — 나에게만 보인다 */}
       {privateInfo && (
-        <div className="lv-private-panel">
-          <span className="lv-private-icon">
-            {privateInfo.kind === 'priest' ? '👁' : '⚖️'}
-          </span>
+        <div className="lv-private">
           <span className="lv-private-text">{privateInfo.message}</span>
           <button
             type="button"
             className="lv-private-close"
-            aria-label="닫기"
             onClick={onClearPrivate}
           >
-            ×
+            닫기
           </button>
         </div>
       )}
@@ -374,11 +390,7 @@ export function LoveLetterBoard({
       {/* 내 손패 — 실물 캐릭터 카드 (관전자는 손패 없음) */}
       {!isSpectator && (me?.alive ?? false) && hand.length > 0 ? (
         <div className="lv-hand-wrap">
-          <p className="lv-hand-hint">
-            {myTurn
-              ? '내 차례 — 낼 카드를 선택하세요'
-              : '내 손패 (내 차례에 한 장을 냅니다)'}
-          </p>
+          <p className="lv-hand-hint">내 손패</p>
           <div className="lv-hand">
             {hand.map((v, i) => (
               <LVCard
@@ -392,22 +404,25 @@ export function LoveLetterBoard({
           </div>
         </div>
       ) : isSpectator ? (
-        <p className="lv-spectator-note">👀 관전 중 — 공개 정보만 표시됩니다</p>
-      ) : me && !me.alive ? (
         <p className="lv-spectator-note">
-          💔 이번 라운드에서 탈락했습니다 — 다음 라운드를 기다리세요
+          관전 중입니다. 손패는 보이지 않습니다.
         </p>
+      ) : me && !me.alive ? (
+        <p className="lv-spectator-note">이번 라운드에서 탈락했습니다</p>
       ) : null}
 
       {/* 대상 없는 카드(4·7·8)·효과 없는 플레이 확인 바 */}
       {selectedValue !== null && !showTargetOverlay && (
-        <div className="lv-confirm-bar">
-          <span className="lv-confirm-text">
-            {lvCardName(selectedValue)}
-            {selectedValue === 8 && ' — ⚠️ 공주를 버리면 즉시 탈락합니다!'}
-            {noTargetPlay && ' — 지목할 대상이 없어 효과 없이 냅니다'}
-            {selectedValue === 4 && ' — 다음 내 턴까지 보호받습니다'}
-            {selectedValue === 7 && ' — 카드를 내려놓습니다'}
+        <div className="lv-play-bar">
+          <span className="lv-play-bar-text">
+            <span className="lv-play-bar-name">{lvCardName(selectedValue)}</span>
+            {confirmNote && (
+              <span
+                className={`lv-play-bar-note ${selectedValue === 8 ? 'warn' : ''}`}
+              >
+                {confirmNote}
+              </span>
+            )}
           </span>
           <div className="lv-confirm-actions">
             <button
@@ -433,10 +448,8 @@ export function LoveLetterBoard({
       {showTargetOverlay && selectedValue !== null && (
         <div className="lv-overlay" onClick={cancelSelection}>
           <div className="lv-overlay-card" onClick={(e) => e.stopPropagation()}>
-            <h2 className="lv-overlay-title">
-              {lvCardName(selectedValue)} — 대상 선택
-            </h2>
-            <p className="lv-overlay-sub">{LV_CARDS[selectedValue]?.effect}</p>
+            <h2 className="lv-overlay-title">{lvCardName(selectedValue)}</h2>
+            <p className="lv-overlay-sub">대상을 고르세요</p>
             <div className="lv-target-grid">
               {selectedTargets.map((p) => (
                 <button
@@ -455,9 +468,7 @@ export function LoveLetterBoard({
 
             {isGuard && (
               <>
-                <p className="lv-overlay-sub">
-                  손패 값을 추측하세요 (경비병 1은 제외)
-                </p>
+                <p className="lv-overlay-sub">추측할 카드를 고르세요</p>
                 <div className="lv-guess-grid">
                   {LV_GUARD_GUESSES.map((v) => (
                     <button
@@ -485,13 +496,7 @@ export function LoveLetterBoard({
                   submitted || targetSeat === null || (isGuard && guess === null)
                 }
               >
-                {targetSeat !== null
-                  ? isGuard
-                    ? guess !== null
-                      ? `${nameOf(targetSeat)}님을 ${lvCardName(guess)}(${guess})로 추측`
-                      : '추측할 값을 고르세요'
-                    : `${nameOf(targetSeat)}님에게 사용`
-                  : '대상을 고르세요'}
+                {isGuard ? '추측' : '사용'}
               </button>
               <button
                 type="button"

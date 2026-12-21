@@ -1,32 +1,39 @@
+/* 로스트 시티 입장 화면 (tokens.css 토큰만 사용) */
+
 .lc-waiting-room {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .lc-waiting-room .lc-waiting-container {
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: 16px;
-  padding: 32px 28px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .lc-waiting-room .lc-title {
   margin: 0 0 4px;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .lc-waiting-room .lc-subtitle {
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .lc-waiting-room .lc-join-form {
@@ -41,8 +48,8 @@
 
 .lc-waiting-room .lc-form-group label {
   display: block;
-  color: var(--color-body);
-  font-size: 13px;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
   margin-bottom: 6px;
 }
 
@@ -50,53 +57,78 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: var(--text-body-md);
 }
 
+/* 주 버튼 */
 .lc-waiting-room .lc-join-button {
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: 16px;
+  font-size: var(--text-body-md);
   font-weight: 700;
   cursor: pointer;
 }
 
 .lc-waiting-room .lc-join-button:disabled {
   background: var(--color-primary-disabled);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
+/* 보조 버튼 — 혼자 연습 · 게임 선택으로 */
+.lc-waiting-room .lc-bot-button,
 .lc-waiting-room .lc-back-button {
   padding: 11px;
+  min-height: 44px;
   border: 1px solid var(--color-hairline);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   cursor: pointer;
+}
+
+.lc-waiting-room .lc-bot-button {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lc-waiting-room .lc-back-button {
+  color: var(--color-muted);
+}
+
+.lc-waiting-room .lc-bot-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .lc-waiting-room .lc-waiting-message {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  color: var(--color-body);
+  gap: var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.lc-waiting-room .lc-waiting-message p {
+  margin: 0;
 }
 
 .lc-waiting-room .lc-spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--color-hairline);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-hairline);
+  border-top-color: var(--color-muted);
+  border-radius: var(--radius-full);
   animation: lc-spin 0.9s linear infinite;
 }
 
@@ -106,18 +138,12 @@
   }
 }
 
-.lc-waiting-room .lc-bot-button {
-  padding: 12px;
-  border: 1px solid var(--color-primary);
-  border-radius: 10px;
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
+@media (max-width: 360px) {
+  .lc-waiting-room {
+    padding: var(--space-sm);
+  }
 
-.lc-waiting-room .lc-bot-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  .lc-waiting-room .lc-waiting-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }

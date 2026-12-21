@@ -1,32 +1,40 @@
+/* 다빈치 코드 로비 (tokens.css 토큰만 사용).
+   버튼(.dv-primary-button·.dv-ghost-button)은 게임판·종료 화면도 함께 쓴다. */
+
 .dv-lobby {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .dv-lobby-container {
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: 16px;
-  padding: 32px 28px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .dv-title {
   margin: 0 0 4px;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .dv-subtitle {
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .dv-join-form,
@@ -42,8 +50,8 @@
 
 .dv-form-group label {
   display: block;
-  color: var(--color-body);
-  font-size: 13px;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
   margin-bottom: 6px;
 }
 
@@ -51,39 +59,46 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: var(--text-body-md);
 }
 
 .dv-primary-button {
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: 16px;
+  font-size: var(--text-body-md);
   font-weight: 700;
   cursor: pointer;
 }
 
+.dv-primary-button:not(:disabled):active {
+  background: var(--color-primary-active);
+}
+
 .dv-primary-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .dv-ghost-button {
   padding: 11px;
-  border: 1px solid var(--color-hairline);
-  border-radius: 10px;
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
-  font-size: 14px;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
   cursor: pointer;
 }
+
 
 .dv-player-list {
   list-style: none;
@@ -91,42 +106,46 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-xxs);
 }
 
 .dv-player-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--color-surface-soft);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
+  font-size: var(--text-body-sm);
 }
 
 .dv-player-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
+  padding: 8px 14px;
+  font-size: var(--text-caption);
 }
 
 .dv-player-item-name {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.dv-crown {
-  font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dv-dot {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
 }
 
 .dv-dot.on {
@@ -140,5 +159,16 @@
 .dv-lobby-hint {
   margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--text-caption);
+  word-break: keep-all;
+}
+
+@media (max-width: 360px) {
+  .dv-lobby {
+    padding: var(--space-sm);
+  }
+
+  .dv-lobby-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }

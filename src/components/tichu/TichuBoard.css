@@ -21,14 +21,17 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: min(92vw, 480px);
+  align-items: center;
+  /* 글자 폭만큼만 — 판을 가로로 덮지 않는다 */
+  width: max-content;
+  max-width: 92vw;
   pointer-events: none;
 }
 
 .tc-toast {
-  background: var(--color-surface-dark);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: var(--space-xs) 14px;
   font-size: var(--text-caption);
@@ -47,73 +50,62 @@
   }
 }
 
-/* ---------- 점수 헤더 ---------- */
+/* ---------- 점수 헤더 — 상자 없이 팀 이름(팀 색 글자) + 점수 ---------- */
 
 .tc-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs);
+  padding: 4px 0;
 }
 
 .tc-score {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px var(--space-sm);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
   font-size: var(--text-body-sm);
-  color: var(--color-body);
+  color: var(--color-ink);
 }
 
 .tc-score strong {
   font-size: var(--text-title-md);
+  font-weight: 700;
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.tc-score.team02 {
-  border-left: 4px solid var(--color-team-blue);
-}
-
-.tc-score.team13 {
-  border-left: 4px solid var(--color-team-red);
-}
-
-.tc-score.mine {
-  background: var(--color-surface-card);
+.tc-score .ui-tag {
+  align-self: center;
 }
 
 .tc-score-label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tc-score.team02 .tc-score-label {
-  color: var(--color-team-blue);
+  color: var(--color-team-blue-strong);
 }
 
 .tc-score.team13 .tc-score-label {
-  color: var(--color-team-red);
+  color: var(--color-team-red-strong);
 }
 
 .tc-header-mid {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   font-size: var(--text-caption);
   color: var(--color-muted);
   flex-wrap: wrap;
   justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
+/* 참새 소원 — 지금 걸려 있는 조건이라 굵은 잉크로 */
 .tc-wish-chip {
-  background: var(--tc-special-tint);
-  border: 1px solid var(--tc-special);
-  color: var(--tc-special);
-  border-radius: var(--radius-pill);
-  padding: 2px var(--space-xs);
-  font-weight: 700;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 /* ---------- 테이블 배치 ---------- */
@@ -150,10 +142,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  border: 1px dashed var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-xs);
-  background: var(--color-surface-soft);
+  background: var(--color-surface-card);
 }
 
 .tc-pos-right {
@@ -177,23 +168,13 @@
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-top-width: 3px;
   min-width: 84px;
   max-width: 180px;
-}
-
-.tc-plate.team02 {
-  border-top-color: var(--color-team-blue);
-}
-
-.tc-plate.team13 {
-  border-top-color: var(--color-team-red);
+  box-sizing: border-box;
 }
 
 .tc-plate.turn {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .tc-plate.offline {
@@ -203,15 +184,25 @@
 .tc-plate-name {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-weight: 700;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  font-weight: 600;
   font-size: var(--text-body-sm);
   color: var(--color-ink);
   min-width: 0;
 }
 
-/* flex 컨테이너에서는 자식에 min-width:0 + ellipsis 가 있어야 말줄임이 동작한다 */
-.tc-plate-name > * {
+/* 팀은 이름 글자색으로 구분한다 */
+.tc-plate.team02 .tc-plate-name-text {
+  color: var(--color-team-blue-strong);
+}
+
+.tc-plate.team13 .tc-plate-name-text {
+  color: var(--color-team-red-strong);
+}
+
+.tc-plate-name-text {
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -234,43 +225,7 @@
 .tc-plate-count {
   font-size: var(--text-caption);
   color: var(--color-muted);
-}
-
-.tc-badge {
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: var(--radius-pill);
-  padding: 1px 7px;
-}
-
-.tc-badge-tichu {
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  border: 1px solid var(--color-primary);
-}
-
-.tc-badge-grand {
-  background: var(--tc-special-tint);
-  color: var(--tc-special);
-  border: 1px solid var(--tc-special);
-}
-
-.tc-badge-out {
-  background: var(--color-surface-cream-strong);
-  color: var(--color-body-strong);
-  border: 1px solid var(--color-hairline);
-}
-
-.tc-badge-offline {
-  background: var(--color-surface-soft);
-  color: var(--color-error);
-  border: 1px solid var(--color-error);
-}
-
-.tc-badge-dragon {
-  background: var(--color-surface-soft);
-  color: var(--color-warning);
-  border: 1px solid var(--color-warning);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 트릭 영역 ---------- */
@@ -280,12 +235,11 @@
   color: var(--color-muted);
   text-align: center;
   padding: 0 var(--space-xs);
+  word-break: keep-all;
 }
 
 /* 트릭 더미 — 실제 탁자처럼 낸 패가 앞의 패 위에 포개진다.
-   예전에는 세로로 늘어놓고 220px 넘으면 스크롤이었는데, 트릭이 길어지면
-   방금 낸 패를 보려고 스크롤해야 해서 판이 안 읽혔다. 지금은 위쪽 가장자리만
-   내밀고 겹치므로 최신 패가 항상 맨 앞·전부 보인다. */
+   위쪽 가장자리만 내밀고 겹치므로 최신 패가 항상 맨 앞·전부 보인다. */
 .tc-trick {
   display: flex;
   flex-direction: column;
@@ -305,7 +259,7 @@
   gap: 3px;
   padding: 4px 8px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   border: 1px solid var(--color-hairline);
 }
 
@@ -315,12 +269,6 @@
   margin-top: -52px;
 }
 
-.tc-trick-play.last {
-  background: var(--color-canvas);
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-modal);
-}
-
 .tc-trick-meta {
   font-size: 11px;
   color: var(--color-muted);
@@ -328,7 +276,7 @@
 }
 
 .tc-trick-play.last .tc-trick-meta {
-  color: var(--color-body-strong);
+  color: var(--color-ink);
 }
 
 .tc-trick-cards {
@@ -344,11 +292,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-sm);
+  gap: var(--space-sm);
+  padding: var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
 }
 
 .tc-exchange-slots {
@@ -366,8 +313,8 @@
 
 .tc-exchange-target {
   font-size: 11px;
-  font-weight: 700;
-  color: var(--color-body);
+  font-weight: 600;
+  color: var(--color-muted);
   max-width: 90px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -377,12 +324,8 @@
 .tc-exchange-empty {
   width: 34px;
   height: 48px;
-  border: 1px dashed var(--color-hairline);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-muted-soft);
+  border: 1px dashed rgba(0, 0, 0, 0.24);
+  border-radius: var(--radius-xs);
   box-sizing: border-box;
 }
 
@@ -442,51 +385,46 @@
 
 .tc-action-buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-xs);
 }
 
-.tc-primary-button {
-  padding: var(--space-sm) var(--space-lg);
+/* 주 버튼 — 파란 알약 (화면에 하나) */
+.tc-board .tc-primary-button {
+  min-height: 44px;
+  padding: 0 var(--space-lg);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-button);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.tc-primary-button:disabled {
+.tc-board .tc-primary-button:disabled {
   background: var(--color-primary-disabled);
   color: var(--color-muted-soft);
   cursor: not-allowed;
 }
 
-.tc-pass-button {
-  padding: var(--space-sm) var(--space-lg);
+/* 그 밖의 선택지 — 흰 바탕 + 헤어라인 */
+.tc-option-button {
+  min-height: 44px;
+  padding: 0 var(--space-md);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  color: var(--color-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-button);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.tc-pass-button:disabled {
-  opacity: 0.45;
+.tc-option-button:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
-}
-
-.tc-tichu-button {
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--tc-special);
-  border-radius: var(--radius-md);
-  background: var(--tc-special-tint);
-  color: var(--tc-special);
-  font-size: var(--text-button);
-  font-weight: 700;
-  cursor: pointer;
 }
 
 /* ---------- 소원 선택 ---------- */
@@ -500,8 +438,8 @@
 
 .tc-wish-label {
   font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--tc-special);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .tc-wish-options {
@@ -514,20 +452,19 @@
 
 .tc-wish-option {
   min-width: 34px;
+  min-height: 34px;
   padding: 5px 7px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
 }
 
 .tc-wish-option.active {
-  background: var(--tc-special);
-  border-color: var(--tc-special);
-  color: var(--color-on-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 /* ---------- 오버레이 ---------- */
@@ -548,8 +485,7 @@
   max-width: 440px;
   max-height: 86vh;
   overflow-y: auto;
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-lg);
   display: flex;
@@ -568,19 +504,31 @@
   font-size: var(--text-display-sm);
   letter-spacing: var(--tracking-display-sm);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .tc-overlay-desc {
   margin: 0;
   font-size: var(--text-body-sm);
-  color: var(--color-body);
+  color: var(--color-muted);
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
 }
 
 .tc-overlay-cards {
-  display: flex;
-  flex-wrap: wrap;
+  /* 열을 맞춰 여러 줄로 놓는다. 가운데 정렬 줄바꿈은 줄마다 개수가 달라져(7+3) 어긋나 보인다 */
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, 52px);
   justify-content: center;
   gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .tc-overlay-cards {
+    grid-template-columns: repeat(auto-fit, 44px);
+  }
 }
 
 .tc-overlay-actions {
@@ -595,44 +543,48 @@
 .tc-result-rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
   width: 100%;
 }
 
 .tc-result-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
+  gap: var(--space-sm);
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  border-left-width: 4px;
+  background: var(--color-canvas);
   font-size: var(--text-body-sm);
-  color: var(--color-body);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.tc-result-row.team02 {
-  border-left-color: var(--color-team-blue);
+.tc-result-team {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-align: left;
 }
 
-.tc-result-row.team13 {
-  border-left-color: var(--color-team-red);
+.tc-result-row.team02 .tc-result-team {
+  color: var(--color-team-blue-strong);
 }
 
-.tc-result-row.mine {
-  background: var(--color-surface-card);
-  font-weight: 700;
+.tc-result-row.team13 .tc-result-team {
+  color: var(--color-team-red-strong);
 }
 
 .tc-result-delta {
-  font-weight: 700;
-  color: var(--color-primary-active);
+  color: var(--color-muted);
 }
 
 .tc-result-row strong {
+  min-width: 48px;
+  text-align: right;
   font-size: var(--text-title-sm);
+  font-weight: 700;
   color: var(--color-ink);
 }
 
@@ -650,7 +602,7 @@
     padding: var(--space-sm) var(--space-xs) var(--space-md);
   }
 
-  /* 우상단 고정 ⓘ 버튼(34px + 여백)과 1·3팀 배지가 겹치지 않게 비켜준다 */
+  /* 우상단 고정 규칙 버튼(34px + 여백)과 1·3팀 점수가 겹치지 않게 비켜준다 */
   .tc-header {
     padding-right: 52px;
   }
@@ -668,15 +620,7 @@
     min-height: 120px;
   }
 
-
-
   .tc-exchange-slots {
     gap: var(--space-sm);
   }
-}
-
-/* 소원 픽커 버튼 터치 타깃 보강 */
-.tc-wish-options button {
-  min-height: 34px;
-  min-width: 34px;
 }

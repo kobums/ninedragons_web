@@ -144,36 +144,31 @@ export const CP_FORCED_COUP_CHIPS = 10;
 
 export interface CPRoleMeta {
   name: string;
-  en: string;
   // 카드에 새길 한 줄 능력 요약
   ability: string;
 }
 
 export const CP_ROLES: Record<CPRole, CPRoleMeta> = {
-  duke: { name: '공작', en: 'Duke', ability: '세금 징수 +은화 3 · 외부 원조 저지' },
+  duke: { name: '공작', ability: '세금 징수 +은화 3 · 외부 원조 저지' },
   assassin: {
     name: '암살자',
-    en: 'Assassin',
     ability: '은화 3개 지불로 카드 1장 암살',
   },
   captain: {
     name: '사령관',
-    en: 'Captain',
     ability: '최대 은화 2개 갈취 · 갈취 저지',
   },
   ambassador: {
     name: '대사',
-    en: 'Ambassador',
     ability: '궁정 덱과 캐릭터 교환 · 갈취 저지',
   },
-  contessa: { name: '백작 부인', en: 'Contessa', ability: '암살 저지' },
+  contessa: { name: '백작 부인', ability: '암살 저지' },
 };
 
 // ---------- 액션 메타 (표시 전용) ----------
 
 export interface CPActionMeta {
   label: string;
-  icon: string;
   // 지불 비용 (0 = 무료)
   cost: number;
   needsTarget: boolean;
@@ -187,7 +182,6 @@ export interface CPActionMeta {
 export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   income: {
     label: '소득',
-    icon: '🪙',
     cost: 0,
     needsTarget: false,
     claim: null,
@@ -196,7 +190,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   aid: {
     label: '외부 원조',
-    icon: '💰',
     cost: 0,
     needsTarget: false,
     claim: null,
@@ -205,7 +198,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   coup: {
     label: '쿠데타',
-    icon: '💥',
     cost: CP_COUP_COST,
     needsTarget: true,
     claim: null,
@@ -214,7 +206,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   tax: {
     label: '세금 징수',
-    icon: '🏛️',
     cost: 0,
     needsTarget: false,
     claim: 'duke',
@@ -223,7 +214,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   assassinate: {
     label: '암살',
-    icon: '🗡️',
     cost: CP_ASSASSINATE_COST,
     needsTarget: true,
     claim: 'assassin',
@@ -232,7 +222,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   steal: {
     label: '갈취',
-    icon: '🪝',
     cost: 0,
     needsTarget: true,
     claim: 'captain',
@@ -241,7 +230,6 @@ export const CP_ACTIONS: Record<CPActionKind, CPActionMeta> = {
   },
   exchange: {
     label: '캐릭터 교환',
-    icon: '🔄',
     cost: 0,
     needsTarget: false,
     claim: 'ambassador',

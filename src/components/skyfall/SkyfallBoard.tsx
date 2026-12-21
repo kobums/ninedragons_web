@@ -16,25 +16,19 @@ interface SkyfallBoardProps {
   onVote: (target: number) => void;
 }
 
-const ROLE_ICON: Record<Exclude<SFRole, ''>, string> = {
-  mafia: '🔪',
-  police: '🔍',
-  doctor: '💊',
-  citizen: '🕯️',
-};
-
+// 역할 카드의 한 줄 안내
 const ROLE_DESC: Record<Exclude<SFRole, ''>, string> = {
-  mafia: '밤마다 동료와 함께 한 명을 지목해 제거합니다',
-  police: '밤마다 한 명을 조사해 마피아 여부를 확인합니다',
-  doctor: '밤마다 한 명을 지목해 마피아의 습격에서 지킵니다',
-  citizen: '낮 토론과 투표로 마피아를 찾아내세요',
+  mafia: '밤마다 동료와 함께 한 명을 지목해 제거합니다.',
+  police: '밤마다 한 명을 조사해 마피아인지 확인합니다.',
+  doctor: '밤마다 한 명을 지목해 마피아의 습격에서 지킵니다.',
+  citizen: '낮 토론과 투표로 마피아를 찾아내세요.',
 };
 
 // 밤 행동 안내 문구 (행동 역할만)
 const NIGHT_PROMPT: Partial<Record<SFRole, string>> = {
-  mafia: '암살할 대상을 선택하세요',
-  police: '조사할 대상을 선택하세요',
-  doctor: '치료할 대상을 선택하세요 (자신 포함)',
+  mafia: '암살할 사람을 지목하세요',
+  police: '조사할 사람을 지목하세요',
+  doctor: '치료할 사람을 지목하세요',
 };
 
 const NIGHT_VERB: Partial<Record<SFRole, string>> = {
@@ -42,6 +36,10 @@ const NIGHT_VERB: Partial<Record<SFRole, string>> = {
   police: '조사',
   doctor: '치료',
 };
+
+// 진영 글자색 — 마피아만 빨강, 나머지 역할은 시민 편(파랑)
+const factionOf = (role: Exclude<SFRole, ''>) =>
+  role === 'mafia' ? 'mafia' : 'citizen';
 
 // 이벤트 토스트 문구 — 서버 message 우선, 없으면 kind 로 조립
 function toastText(event: SFEvent, game: SFGameState): string {
@@ -58,15 +56,15 @@ function toastText(event: SFEvent, game: SFGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'night_begin':
-      return '🌙 밤이 되었습니다';
+      return '밤이 되었습니다';
     case 'day_result':
-      return '☀️ 아침이 밝았습니다';
+      return '낮이 되었습니다';
     case 'vote_begin':
-      return '🗳️ 투표를 시작합니다';
+      return '투표를 시작합니다';
     case 'executed':
-      return `⚖️ ${name(event.seat)}님이 처형되었습니다`;
+      return `${name(event.seat)}님이 처형되었습니다`;
     case 'no_execution':
-      return '이번 낮에는 아무도 처형되지 않았습니다';
+      return '아무도 처형되지 않았습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -180,18 +178,33 @@ export function SkyfallBoard({
     votes.filter((v) => v.target === seat).length;
   const hasVoted = (seat: number) => votes.some((v) => v.voter === seat);
 
+  // 투표 현황 — 지목된 사람별로 누가 찍었는지 묶는다 (표 많은 순, 기권은 맨 끝)
+  const voteRows = (() => {
+    const byTarget = new Map<number, number[]>();
+    for (const v of votes) {
+      byTarget.set(v.target, [...(byTarget.get(v.target) ?? []), v.voter]);
+    }
+    return [...byTarget.entries()].sort(([a, aVoters], [b, bVoters]) => {
+      if (a < 0 !== b < 0) return a < 0 ? 1 : -1;
+      return bVoters.length - aVoters.length || a - b;
+    });
+  })();
+
+  // 관전자(yourSeat -1)는 좌석이 없다 — 탈락자와 문구를 구분한다
+  const isSpectator = game.yourSeat < 0;
+  const actionDone = game.night?.yourActionDone ?? false;
+
   // 상단 배너 보조 문구
   const bannerSub = (() => {
     if (isNight) {
-      if (canAct && (game.night?.yourActionDone ?? false))
-        return '제출 완료 — 해소 전에는 다시 지목해 변경할 수 있습니다';
+      if (canAct && actionDone)
+        return '제출했습니다 · 다시 지목해 바꿀 수 있습니다';
       if (canAct) return NIGHT_PROMPT[role] ?? '';
-      return '마을이 잠들었습니다… 밤이 지나가길 기다립니다';
+      return '밤이 지나가기를 기다리고 있습니다';
     }
-    if (game.phase === 'day_result') return '밤 사이 무슨 일이 있었을까요…';
     if (isVote) {
-      if (!amAlive) return '사망자는 투표할 수 없습니다 — 관전 중';
-      if (myVote) return '투표 완료 — 마감 전에는 다시 탭해 변경할 수 있습니다';
+      if (isSpectator || !amAlive) return '투표 중입니다';
+      if (myVote) return '투표했습니다 · 다시 지목해 바꿀 수 있습니다';
       if (canVote) return '처형할 사람을 지목하거나 기권하세요';
       return '';
     }
@@ -199,83 +212,86 @@ export function SkyfallBoard({
   })();
 
   const pendingCount = game.night?.pendingCount ?? 0;
+  const announcement = game.announcement;
 
   return (
-    <div className={`sf-board ${isNight ? 'night' : 'day'}`}>
+    <div className={`sf-board${isSpectator ? ' spectator' : ''}`}>
       <div className="sf-toasts">
-        {toasts.map((toast) => (
-          <div key={toast.id} className="sf-toast">
-            {toastText(toast.event, game)}
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const text = toastText(toast.event, game);
+          return text ? (
+            <div key={toast.id} className="sf-toast">
+              {text}
+            </div>
+          ) : null;
+        })}
       </div>
 
       {/* 상단 단계 배너 */}
-      <div className={`sf-phase-banner ${isNight ? 'night' : 'day'}`}>
+      <div className="sf-phase-banner">
         <span className="sf-phase-title">
-          {isNight ? '🌙' : '☀️'} {game.dayNo}일차 · {isNight ? '밤' : '낮'}
+          {game.dayNo}일차 · {isNight ? '밤' : '낮'}
           {game.endsAt > 0 && (
             <span className={`sf-deadline ${remaining < 20_000 ? 'urgent' : ''}`}>
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
         {bannerSub && <span className="sf-phase-sub">{bannerSub}</span>}
       </div>
 
-      {/* 관전자(yourSeat -1, me 없음)에게는 사망 배너를 띄우지 않는다 */}
+      {/* 관전자(yourSeat -1, me 없음)에게는 탈락 안내를 띄우지 않는다 */}
       {me && !amAlive && (
-        <div className="sf-dead-banner">
-          💀 당신은 사망했습니다 — 관전 중입니다
-        </div>
+        <p className="sf-dead-banner">탈락했습니다. 관전 중입니다.</p>
       )}
 
-      {/* 낮 발표 배너 (day_result 크게, 이후엔 칩으로) */}
-      {game.announcement && game.phase === 'day_result' && (
-        <div
-          className={`sf-announce ${game.announcement.kind === 'killed' ? 'killed' : 'saved'}`}
-        >
-          {game.announcement.kind === 'killed'
-            ? `💀 ${nameOf(game.announcement.seat)}님이 살해당했습니다`
-            : '🕊️ 아무도 죽지 않았습니다'}
-        </div>
-      )}
-      {game.announcement && isVote && (
-        <div className="sf-announce-chip">
-          {game.announcement.kind === 'killed'
-            ? `지난 밤 — ${nameOf(game.announcement.seat)}님 사망`
-            : '지난 밤 — 아무도 죽지 않았습니다'}
-        </div>
+      {/* 지난 밤 결과 — 발표 단계부터 투표가 끝날 때까지 같은 자리에 둔다 */}
+      {announcement && (game.phase === 'day_result' || isVote) && (
+        <p key={`announce-${game.dayNo}`} className="sf-announce">
+          <span className="sf-announce-label">지난 밤</span>
+          {announcement.kind === 'killed'
+            ? `${nameOf(announcement.seat)}님이 살해당했습니다`
+            : '아무도 죽지 않았습니다'}
+        </p>
       )}
 
-      {/* 내 역할 카드 — 첫 배정 시 key 교체로 등장 연출이 다시 돈다 */}
+      {/* 내 역할 카드 — 첫 배정 시 key 교체로 등장 전환이 다시 돈다 */}
       {role !== '' && (
-        <div key={`role-${role}`} className={`sf-role-card role-${role}`}>
+        <div key={`role-${role}`} className="sf-role-card">
+          <span className="sf-role-label">내 역할</span>
           <div className="sf-role-head">
-            <span className="sf-role-icon">{ROLE_ICON[role]}</span>
-            <span className="sf-role-name">{SF_ROLE_LABEL[role]}</span>
+            {/* 역할 이름이 곧 진영인 마피아·시민은 이름에 진영색을 쓰고 진영 글자를 겹쳐 쓰지 않는다 */}
+            <span
+              className={`sf-role-name${
+                role === 'mafia' ? ' mafia' : role === 'citizen' ? ' citizen' : ''
+              }`}
+            >
+              {SF_ROLE_LABEL[role]}
+            </span>
+            {(role === 'police' || role === 'doctor') && (
+              <span className="sf-faction citizen">시민 편</span>
+            )}
           </div>
           <p className="sf-role-desc">{ROLE_DESC[role]}</p>
           {role === 'mafia' && mafiaSet.size > 1 && (
             <p className="sf-role-mates">
-              동료:{' '}
+              <span className="sf-role-mates-label">동료</span>
               {[...mafiaSet]
                 .filter((seat) => seat !== game.yourSeat)
-                .map((seat) => {
-                  const dead =
-                    game.players.find((p) => p.seat === seat)?.alive === false;
-                  return `${dead ? '💀 ' : ''}${nameOf(seat)}`;
-                })
-                .join(' · ')}
+                .map((seat) => nameOf(seat))
+                .join(', ')}
             </p>
           )}
           {role === 'police' && game.investigation && (
-            <span
-              className={`sf-invest-chip ${game.investigation.isMafia ? 'mafia' : 'clear'}`}
-            >
-              🔍 {nameOf(game.investigation.seat)} —{' '}
-              {game.investigation.isMafia ? '마피아입니다' : '마피아가 아닙니다'}
-            </span>
+            <p className="sf-role-mates">
+              <span className="sf-role-mates-label">조사 결과</span>
+              {nameOf(game.investigation.seat)}님은{' '}
+              <span
+                className={`sf-faction ${game.investigation.isMafia ? 'mafia' : 'citizen'}`}
+              >
+                {game.investigation.isMafia ? '마피아입니다' : '마피아가 아닙니다'}
+              </span>
+            </p>
           )}
         </div>
       )}
@@ -298,7 +314,6 @@ export function SkyfallBoard({
                 p.alive ? '' : 'dead',
                 canTap ? 'selectable' : '',
                 selected === p.seat ? 'selected' : '',
-                isMe ? 'me' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -310,51 +325,63 @@ export function SkyfallBoard({
                 {isMe && ' (나)'}
               </span>
               <span className="sf-tile-badges">
-                {p.bot && <span className="sf-badge">🤖</span>}
-                {mateMark && <span className="sf-badge mate">🔪 동료</span>}
-                {offline && <span className="sf-badge off">끊김</span>}
-                {isVote && p.alive && hasVoted(p.seat) && (
-                  <span className="sf-badge voted">✓ 투표</span>
-                )}
-                {nVotes > 0 && p.alive && (
-                  <span className="sf-badge count">{nVotes}표</span>
-                )}
-              </span>
-              {!p.alive && (
-                <span className="sf-tile-dead-line">
-                  💀 사망
-                  {p.role !== '' && (
-                    <span className={`sf-role-chip role-${p.role}`}>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {/* 동료 표시가 우선 — 공개된 역할(마피아)과 뜻이 겹친다 */}
+                {mateMark ? (
+                  <span className="sf-faction mafia">동료</span>
+                ) : (
+                  !p.alive &&
+                  p.role !== '' && (
+                    <span className={`sf-faction ${factionOf(p.role)}`}>
                       {SF_ROLE_LABEL[p.role]}
                     </span>
-                  )}
-                </span>
-              )}
+                  )
+                )}
+                {isVote && p.alive && hasVoted(p.seat) && (
+                  <span className="ui-tag">투표 완료</span>
+                )}
+                {nVotes > 0 && p.alive && (
+                  <span className="ui-tag">{nVotes}표</span>
+                )}
+                {offline && <span className="ui-tag">끊김</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
+              </span>
             </button>
           );
         })}
       </div>
 
+      {/* 기권 (투표 중, 아직 아무도 고르지 않았을 때) */}
+      {canVote && selected === null && (
+        <button
+          type="button"
+          className="sf-abstain-button"
+          onClick={handleAbstain}
+        >
+          기권
+        </button>
+      )}
+
       {/* 밤 대기 — 인원수만 (역할 목록은 사망자 역할 추론 여지가 있어 비공개) */}
       {isNight && pendingCount > 0 && (
         <p className="sf-night-pending">
-          아직 {pendingCount}명이 행동 중입니다…
+          {pendingCount}명이 행동하고 있습니다
         </p>
       )}
 
-      {/* 공개 투표 목록 */}
-      {isVote && votes.length > 0 && (
+      {/* 공개 투표 현황 */}
+      {isVote && voteRows.length > 0 && (
         <div className="sf-vote-list">
-          <span className="sf-vote-list-title">공개 투표</span>
-          {votes.map((v) => (
-            <span key={v.voter} className="sf-vote-row">
-              {nameOf(v.voter)} →{' '}
-              {v.target < 0 ? (
-                <em>기권</em>
-              ) : (
-                <strong>{nameOf(v.target)}</strong>
-              )}
-            </span>
+          <span className="sf-vote-list-title">투표 현황</span>
+          {voteRows.map(([target, voters]) => (
+            <p key={target} className="sf-vote-row">
+              <span className="sf-vote-row-label">
+                {target < 0 ? '기권' : nameOf(target)} {voters.length}표
+              </span>
+              <span className="sf-vote-row-voters">
+                {voters.map((seat) => nameOf(seat)).join(', ')}
+              </span>
+            </p>
           ))}
         </div>
       )}
@@ -364,8 +391,8 @@ export function SkyfallBoard({
         <div className="sf-confirm-bar">
           <span className="sf-confirm-text">
             {canAct
-              ? `${nameOf(selected)}님을 ${NIGHT_VERB[role] ?? '지목'}할까요?`
-              : `${nameOf(selected)}님에게 투표할까요?`}
+              ? `${nameOf(selected)}님을 ${NIGHT_VERB[role] ?? '지목'}합니다`
+              : `${nameOf(selected)}님에게 투표합니다`}
           </span>
           <div className="sf-confirm-actions">
             <button
@@ -373,7 +400,7 @@ export function SkyfallBoard({
               className="sf-confirm-button"
               onClick={handleConfirm}
             >
-              확인
+              {canAct ? '지목' : '투표'}
             </button>
             <button
               type="button"
@@ -386,17 +413,6 @@ export function SkyfallBoard({
         </div>
       )}
 
-      {/* 기권 버튼 (투표 중, 아직 미선택 상태) */}
-      {canVote && selected === null && (
-        <button
-          type="button"
-          className="sf-abstain-button"
-          onClick={handleAbstain}
-        >
-          기권하기
-        </button>
-      )}
-
       {/* 처형 발표 오버레이 */}
       {game.phase === 'execution' && (
         <div className="sf-exec-overlay">
@@ -404,23 +420,23 @@ export function SkyfallBoard({
             {game.execution && game.execution.seat >= 0 ? (
               <>
                 <h2 className="sf-exec-title">
-                  ⚖️ {nameOf(game.execution.seat)}님이 처형되었습니다
+                  {nameOf(game.execution.seat)}님이 처형되었습니다
                 </h2>
                 {game.execution.role && (
-                  <span
-                    className={`sf-role-chip big role-${game.execution.role}`}
-                  >
-                    {ROLE_ICON[game.execution.role]}{' '}
-                    {SF_ROLE_LABEL[game.execution.role]}
-                  </span>
+                  <p className="sf-exec-role">
+                    <span className="sf-exec-role-label">역할</span>
+                    <span
+                      className={`sf-faction ${factionOf(game.execution.role)}`}
+                    >
+                      {SF_ROLE_LABEL[game.execution.role]}
+                    </span>
+                  </p>
                 )}
               </>
             ) : (
-              <h2 className="sf-exec-title">
-                이번 낮에는 아무도 처형되지 않았습니다
-              </h2>
+              <h2 className="sf-exec-title">아무도 처형되지 않았습니다</h2>
             )}
-            <p className="sf-exec-sub">잠시 후 밤이 찾아옵니다…</p>
+            <p className="sf-exec-sub">곧 밤이 됩니다</p>
           </div>
         </div>
       )}

@@ -4,7 +4,6 @@ import {
   KG_BOT_FILL_TARGET,
   KG_MAX_PLAYERS,
   KG_MIN_PLAYERS,
-  kgMaxRound,
 } from '../../types/skullking';
 import type { KGToast } from '../../hooks/useSkullKingGameState';
 import {
@@ -13,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SkullKingWaitingRoom.css';
 
 interface SkullKingWaitingRoomProps {
@@ -61,8 +61,14 @@ export function SkullKingWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, KG_MIN_PLAYERS - filled);
-  // 지금 인원으로 시작하면 몇 라운드짜리 판이 되는지 미리 보여준다
-  const rounds = filled > 0 ? kgMaxRound(filled) : 0;
+  // 최대 8인이라 빈 좌석을 전부 그리면 목록이 길어진다 —
+  // 채워진 좌석 + 다음 한 자리(최소 5줄)까지만 보여준다.
+  // 중간 좌석이 비어도 뒤쪽 참가자가 가려지지 않게 마지막 좌석까지는 그린다.
+  const lastSeat = Math.max(-1, ...(game?.players ?? []).map((p) => p.seat));
+  const visibleSlots = Math.min(
+    KG_MAX_PLAYERS,
+    Math.max(filled + 1, lastSeat + 1, KG_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="kg-scope kg-waiting">
@@ -82,7 +88,9 @@ export function SkullKingWaitingRoom({
       )}
       <div className="kg-waiting-container">
         <h1 className="kg-title">스컬킹</h1>
-        <p className="kg-subtitle">🏴‍☠️ 비드 트릭테이킹 · 2~8인</p>
+        <p className="kg-subtitle">
+          {GAMES.skullking.tag} · {GAMES.skullking.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="kg-join-form">
@@ -98,7 +106,7 @@ export function SkullKingWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="kg" />
+            <RoomJoinControls join={roomJoin} idPrefix="kg" />
             <button
               type="submit"
               className="kg-primary-button"
@@ -114,23 +122,23 @@ export function SkullKingWaitingRoom({
           <p className="kg-waiting-hint">입장 중...</p>
         ) : (
           <div className="kg-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="kg-seat-list">
-              {Array.from({ length: KG_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="kg-seat-item">
                     <span className="kg-seat-item-name">
-                      {seat === hostSeat && <span className="kg-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`kg-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="kg-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -143,13 +151,6 @@ export function SkullKingWaitingRoom({
                 : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
-            {filled >= KG_MIN_PLAYERS && (
-              <p className="kg-round-hint">
-                {filled}인이면 총 {rounds}라운드 — r라운드에 각자 r장씩 받습니다
-                (덱 66장을 넘지 않게 라운드 수가 정해집니다)
-              </p>
-            )}
-
             {isHost ? (
               <div className="kg-host-actions">
                 <button
@@ -158,9 +159,7 @@ export function SkullKingWaitingRoom({
                   onClick={onStart}
                   disabled={filled < KG_MIN_PLAYERS}
                 >
-                  {filled < KG_MIN_PLAYERS
-                    ? `${KG_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < KG_BOT_FILL_TARGET && (
                   <button
@@ -168,14 +167,13 @@ export function SkullKingWaitingRoom({
                     className="kg-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({KG_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="kg-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

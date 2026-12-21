@@ -22,6 +22,6 @@ export const useSetGameState = (lastMessage: SEMessage | null) =>
       sessionKey: SE_SESSION_KEY,
       // claim 판정은 보드가 스냅샷(lastClaim)으로 직접 배너를 그리므로 토스트에서 뺀다 —
       // 실시간 게임이라 초당 여러 건이 쏟아지면 토스트가 화면을 덮는다
-      toastSkip: ['react', 'claim'],
+      toastSkip: ['react', 'claim', 'claim_ok', 'claim_fail'],
     },
   );

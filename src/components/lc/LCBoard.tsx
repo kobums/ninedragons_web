@@ -12,6 +12,10 @@ const canPlay = (pile: LCCard[], card: LCCard) => {
 
 const cardLabel = (card: LCCard) => (card.value === LC_WAGER ? '×' : String(card.value));
 
+// 문장에 넣는 카드 이름 — "화산 5", "화산 투자"
+const cardName = (card: LCCard) =>
+  `${LC_COLOR_LABEL[card.color]} ${card.value === LC_WAGER ? '투자' : card.value}`;
+
 // 탐험대 하나의 점수 (서버 lcExpeditionScore 미러 — 표시용)
 const expeditionScore = (pile: LCCard[]) => {
   if (pile.length === 0) return 0;
@@ -101,23 +105,23 @@ export function LCBoard({ game, lastEvent, onMove }: LCBoardProps) {
   };
 
   const statusText = (() => {
-    if (!myTurn) return `${opponentName}님의 차례...`;
+    if (!myTurn) return `${opponentName}님 차례`;
     if (pending) return '덱이나 버림 더미에서 한 장 뽑으세요';
-    if (selectedCard) return '내 탐험대에 놓거나, 같은 색 버림 더미에 버리세요';
-    return '내 차례 — 손에서 카드를 고르세요';
+    if (selectedCard) return '탐험대에 놓거나 버림 더미에 버리세요';
+    return '내 차례입니다';
   })();
 
   const eventText = (() => {
     if (!lastEvent || lastEvent.side === me) return null;
     const who = opponentName;
     if (lastEvent.kind === 'play' && lastEvent.card)
-      return `${who}: ${LC_COLOR_LABEL[lastEvent.card.color]} ${cardLabel(lastEvent.card)} 놓음`;
+      return `${who}님이 ${cardName(lastEvent.card)} 카드를 놓았습니다`;
     if (lastEvent.kind === 'discard' && lastEvent.card)
-      return `${who}: ${LC_COLOR_LABEL[lastEvent.card.color]} ${cardLabel(lastEvent.card)} 버림`;
+      return `${who}님이 ${cardName(lastEvent.card)} 카드를 버렸습니다`;
     if (lastEvent.kind === 'draw')
       return lastEvent.card
-        ? `${who}: 버림 더미에서 ${LC_COLOR_LABEL[lastEvent.card.color]} ${cardLabel(lastEvent.card)} 가져감`
-        : `${who}: 덱에서 뽑음`;
+        ? `${who}님이 버림 더미에서 ${cardName(lastEvent.card)} 카드를 가져갔습니다`
+        : `${who}님이 덱에서 뽑았습니다`;
     return null;
   })();
 
@@ -158,7 +162,7 @@ export function LCBoard({ game, lastEvent, onMove }: LCBoardProps) {
     <div className="lc-board-page">
       <div className="lc-player-bar">
         <span className="lc-player-name">{opponentName}</span>
-        <span className="lc-hand-count">🂠 {game.opponentHandCount}</span>
+        <span className="lc-hand-count">손패 {game.opponentHandCount}장</span>
         <span className="lc-score">{oppScore}점</span>
       </div>
 

@@ -2,12 +2,8 @@ import { useState } from 'react';
 import type { SUGameState } from '../../types/startups';
 import {
   SU_BOT_FILL_TARGET,
-  SU_COMPANIES,
-  SU_DECK_SIZE,
   SU_MAX_PLAYERS,
   SU_MIN_PLAYERS,
-  SU_REMOVED_CARDS,
-  SU_START_MONEY,
 } from '../../types/startups';
 import type { SUToast } from '../../hooks/useStartupsGameState';
 import {
@@ -16,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './StartupsWaitingRoom.css';
 
 interface StartupsWaitingRoomProps {
@@ -64,6 +61,12 @@ export function StartupsWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, SU_MIN_PLAYERS - filled);
+  // 빈 좌석을 전부 그리면 목록이 길어진다 —
+  // 채워진 좌석 + 다음 한 자리(최소 4줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    SU_MAX_PLAYERS,
+    Math.max(filled + 1, SU_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="su-waiting">
@@ -84,26 +87,7 @@ export function StartupsWaitingRoom({
       <div className="su-waiting-container">
         <h1 className="su-title">스타트업스</h1>
         <p className="su-subtitle">
-          📈 회사 6종의 대주주가 되어 돈을 긁어모으세요 · 3~7인
-        </p>
-
-        {/* 회사 6종 범례 — 색만이 아니라 이모지·이름·가치로도 구분된다 */}
-        <div className="su-company-legend">
-          {SU_COMPANIES.map((c) => (
-            <span
-              key={c.id}
-              className={`su-company-legend-item su-tone-${c.tone}`}
-            >
-              <span className="su-legend-emoji" aria-hidden="true">
-                {c.emoji}
-              </span>
-              <span className="su-legend-name">{c.name}</span>
-              <span className="su-legend-size">{c.size}장 · {c.size}원</span>
-            </span>
-          ))}
-        </div>
-        <p className="su-legend-note">
-          장수가 적은 회사일수록 귀하지만, 대주주가 됐을 때 받는 돈은 적습니다
+          {GAMES.startups.tag} · {GAMES.startups.players}
         </p>
 
         {!hasJoined ? (
@@ -138,21 +122,21 @@ export function StartupsWaitingRoom({
           <div className="su-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
             <ul className="su-seat-list">
-              {Array.from({ length: SU_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="su-seat-item">
                     <span className="su-seat-item-name">
-                      {seat === hostSeat && <span className="su-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`su-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="su-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -165,25 +149,6 @@ export function StartupsWaitingRoom({
                 : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
-            <p className="su-rule-hint">
-              주식 카드 {SU_DECK_SIZE}장을 섞고 {SU_REMOVED_CARDS}장을 빼서
-              게임에서 제외합니다(아무도 못 봅니다). 각자 주식 카드 1장과 돈{' '}
-              {SU_START_MONEY}원으로 시작합니다.
-              <br />
-              차례에는 <b>①</b> 덱 맨 위를 뽑거나 시장 카드 하나를 가져오고,{' '}
-              <b>②</b> 손패에서 1장을 시장에 앞면으로 내려놓습니다.
-              <br />
-              <b>내가 대주주인 회사는 덱에서 뽑아도 가져올 수 없습니다</b> —
-              돈 1원을 덱 위에 <b>안티</b>로 얹고 다시 뽑습니다(돈이 없으면
-              시장에서 가져와야 합니다). 시장 카드를 가져오면 그 위에 쌓인
-              안티를 전부 받습니다.
-              <br />
-              덱이 떨어지면 그 라운드를 마치고 정산합니다. 회사마다 앞면 카드를
-              가장 많이 가진 <b>대주주</b>(동수면 없음)가 남들의 그 회사 카드
-              1장당 <b>회사 가치(=총 장수)</b>만큼 돈을 받습니다. 최종 돈이 가장
-              많은 사람이 승리합니다.
-            </p>
-
             {isHost ? (
               <div className="su-host-actions">
                 <button
@@ -192,9 +157,7 @@ export function StartupsWaitingRoom({
                   onClick={onStart}
                   disabled={filled < SU_MIN_PLAYERS}
                 >
-                  {filled < SU_MIN_PLAYERS
-                    ? `${SU_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < SU_BOT_FILL_TARGET && (
                   <button
@@ -202,14 +165,13 @@ export function StartupsWaitingRoom({
                     className="su-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({SU_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="su-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

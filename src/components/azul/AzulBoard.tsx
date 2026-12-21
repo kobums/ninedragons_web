@@ -9,7 +9,6 @@ import type {
 } from '../../types/azul';
 import {
   AZ_CENTER_SOURCE,
-  AZ_COLOR_GLYPH,
   AZ_COLOR_LABEL,
   AZ_FIRST_GLYPH,
   AZ_FIRST_LABEL,
@@ -57,13 +56,13 @@ function toastText(event: AZEvent, game: AZGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'round_start':
-      return `🔷 ${game.round}라운드 — 진열대를 채웠습니다`;
+      return `${game.round}라운드 진열대를 채웠습니다`;
     case 'tiling':
-      return '🧱 벽 타일 붙이기 정산 중입니다';
+      return '벽 타일 붙이기 정산 중입니다';
     case 'refill':
-      return '🔄 주머니가 비어 버린 타일을 섞습니다';
+      return '주머니가 비어서 버린 타일을 섞습니다';
     case 'afk':
-      return `⏳ ${name(event.seat)}님이 시간을 넘겨 자동으로 두었습니다`;
+      return `${name(event.seat)}님이 시간을 넘겨 자동으로 두었습니다`;
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -74,8 +73,9 @@ function toastText(event: AZEvent, game: AZGameState): string {
 }
 
 // ---------------------------------------------------------------------------
-// 타일 — CSS 도형(둥근 사각형) + 색. 색약 대비로 색마다 다른 무늬 기호를 겹친다.
-//   파랑 ◆ · 노랑 ● · 빨강 ▲ · 검정 ■ · 하늘색 ✦ · 선 플레이어 마커 1
+// 타일 — CSS 도형(둥근 사각형) + 색. 색약 대비로 색마다 다른 무늬 도형을 겹친다.
+//   파랑 마름모 · 노랑 원 · 빨강 세모 · 검정 네모 · 하늘색 별 · 선 플레이어 마커 1
+//   도형은 글자가 아니라 CSS 가 그린다 (AzulWaitingRoom.css 의 .az-glyph).
 // ---------------------------------------------------------------------------
 
 interface AzTileProps {
@@ -86,14 +86,15 @@ interface AzTileProps {
 }
 
 export function AzTile({ tile, size = 'md', ghost = false }: AzTileProps) {
-  const glyph = tile === 'first' ? AZ_FIRST_GLYPH : AZ_COLOR_GLYPH[tile];
   return (
     <span
       className={`az-tile az-t-${tile} az-s-${size} ${ghost ? 'ghost' : ''}`}
       title={azTileLabel(tile)}
       aria-hidden="true"
     >
-      <span className="az-glyph">{glyph}</span>
+      <span className="az-glyph">
+        {tile === 'first' ? AZ_FIRST_GLYPH : null}
+      </span>
     </span>
   );
 }
@@ -341,27 +342,29 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
   };
 
   const headline = (() => {
-    if (isTiling) return '🧱 벽 타일 붙이기 — 정산 중';
-    if (isSpectator) return `${nameOf(game.currentSeat)}님의 차례`;
-    if (!isMyTurn) return `${nameOf(game.currentSeat)}님의 차례`;
-    if (pick)
-      return `🔷 ${pick.fromLabel}의 ${AZ_COLOR_LABEL[pick.color]} ${pick.count}장 — 놓을 줄을 고르세요`;
-    return '🔷 내 차례 — 진열대나 중앙에서 같은 색을 전부 가져오세요';
+    if (isTiling) return '벽 타일 붙이기';
+    if (isMyTurn) return '내 차례입니다';
+    return `${nameOf(game.currentSeat)}님의 차례`;
   })();
 
+  // 지금 할 일 한 가지. 내 차례가 아니면 비운다.
   const subline = (() => {
-    if (isTiling) return '꽉 찬 패턴 라인이 벽으로 올라가고 바닥 라인을 비웁니다';
-    if (isSpectator) return '관전 중 — 모든 보드를 볼 수 있지만 둘 수는 없습니다';
-    if (!isMyTurn) return '진열대와 중앙이 모두 비면 이 라운드의 수주가 끝납니다';
+    if (isTiling) return '정산 중입니다';
+    if (isSpectator) return '관전 중입니다';
+    if (!isMyTurn) return '';
     if (pick)
       return pick.takesFirst
-        ? '선 플레이어 마커도 함께 가져옵니다 — 바닥 라인에 1칸을 씁니다'
-        : '넘치는 장수가 그대로 바닥 라인 감점입니다';
-    return '진열대에서 가져가면 그 진열대의 나머지 타일은 중앙으로 밀려납니다';
+        ? '놓을 줄을 고르세요. 선 플레이어 마커도 함께 가져옵니다.'
+        : '놓을 줄을 고르세요';
+    return '진열대나 중앙에서 같은 색을 전부 가져오세요';
   })();
 
   const roundResult = game.roundResult ?? null;
   const lastAction = game.lastAction ?? null;
+  // 서버 문구가 이름을 이미 담고 있으면 이름을 한 번 더 붙이지 않는다
+  const lastActionName = lastAction
+    ? lastAction.name || nameOf(lastAction.seat)
+    : '';
 
   return (
     <div className="az-scope az-board">
@@ -376,46 +379,46 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
         })}
       </div>
 
-      {/* 상단 — 라운드 / 차례 / 카운트다운 / 재고 */}
-      <div className={`az-status-bar ${game.phase}`}>
-        <div className="az-status-row">
-          <span className="az-status-chip">{game.round}라운드</span>
-          <span className="az-status-chip">주머니 {game.bagLeft}</span>
-          <span className="az-status-chip">버림 {game.discardLeft}</span>
+      {/* 상단 — 차례 / 할 일 / 라운드·재고·남은 시간 */}
+      <div className="az-status-bar">
+        <span className="az-status-title">{headline}</span>
+        {subline && <span className="az-status-sub">{subline}</span>}
+        <span className="az-status-meta">
+          <span>{game.round}라운드</span>
+          <span>주머니 {game.bagLeft}</span>
+          <span>버림 {game.discardLeft}</span>
           {game.endsAt > 0 && (
             <span className={`az-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
+              {clock(remaining)}
             </span>
           )}
-        </div>
-        <span className="az-status-title">{headline}</span>
-        <span className="az-status-sub">{subline}</span>
+        </span>
         {game.firstNextSeat >= 0 && (
           <span className="az-status-first">
-            🚩 다음 라운드 선: {nameOf(game.firstNextSeat)}님
+            다음 라운드 선: {nameOf(game.firstNextSeat)}님
           </span>
         )}
       </div>
 
       {/* 직전 수 — 자리를 늘 비워 둬 아래가 밀리지 않는다 */}
       <div className="az-last-slot">
-        {lastAction ? (
+        {lastAction && (
           <div className="az-last" role="status">
-            <strong>{lastAction.name || nameOf(lastAction.seat)}</strong>
+            {!lastAction.message.includes(lastActionName) && (
+              <strong>{lastActionName}</strong>
+            )}
             <span>{lastAction.message}</span>
           </div>
-        ) : (
-          <div className="az-last idle">아직 아무도 타일을 가져가지 않았습니다</div>
         )}
       </div>
 
       {/* 라운드 정산 — 획득·감점을 한 표로 */}
       {roundResult && (roundResult.rows ?? []).length > 0 && (
         <div className="az-round-result">
-          <span className="az-round-result-title">
-            🧱 {game.round}라운드 정산
-            {roundResult.message ? ` — ${roundResult.message}` : ''}
-          </span>
+          <span className="az-round-result-title">{game.round}라운드 정산</span>
+          {roundResult.message && (
+            <span className="az-round-result-note">{roundResult.message}</span>
+          )}
           <table className="az-round-table">
             <thead>
               <tr>
@@ -435,8 +438,8 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
                     {nameOf(row.seat)}
                     {row.seat === game.yourSeat && ' (나)'}
                   </td>
-                  <td className="gain">+{row.gained}</td>
-                  <td className="loss">
+                  <td>+{row.gained}</td>
+                  <td>
                     {row.penalty === 0 ? '0' : `−${Math.abs(row.penalty)}`}
                   </td>
                   <td className="total">{row.total}</td>
@@ -462,51 +465,44 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
                 aria-label={`진열대 ${index + 1}`}
               >
                 <span className="az-factory-no">{index + 1}</span>
-                <div className="az-factory-tiles">
-                  {empty ? (
-                    <span className="az-factory-empty">비었음</span>
-                  ) : (
-                    colors.map((color) => {
-                      const count = azCountColor(tiles, color);
-                      return (
-                        <AzTakeGroup
-                          key={color}
-                          color={color}
-                          count={count}
-                          label={`진열대 ${index + 1}의 ${AZ_COLOR_LABEL[color]} ${count}장 가져오기`}
-                          selected={pick?.from === from && pick.color === color}
+                {/* 타일 4장은 늘 2×2 로 놓는다. 어느 타일을 눌러도 같은 색을 전부 가져간다 */}
+                <div className="az-factory-grid">
+                  {colors.flatMap((color) => {
+                    const count = azCountColor(tiles, color);
+                    const selected = pick?.from === from && pick.color === color;
+                    const label = `진열대 ${index + 1}의 ${AZ_COLOR_LABEL[color]} ${count}장 가져오기`;
+                    return Array.from({ length: count }, (_, i) =>
+                      isSpectator ? (
+                        <span key={`${color}-${i}`} className="az-factory-tile" title={label}>
+                          <AzTile tile={color} size="sm" />
+                        </span>
+                      ) : (
+                        <button
+                          key={`${color}-${i}`}
+                          type="button"
+                          className={`az-factory-tile ${selected ? 'selected' : ''}`}
                           disabled={!canAct}
-                          spectator={isSpectator}
-                          onPick={() =>
-                            handlePickTile(
-                              from,
-                              `진열대 ${index + 1}`,
-                              color,
-                              count,
-                              false,
-                            )
+                          aria-pressed={selected}
+                          aria-label={label}
+                          onClick={() =>
+                            handlePickTile(from, `진열대 ${index + 1}`, color, count, false)
                           }
-                        />
-                      );
-                    })
-                  )}
+                        >
+                          <AzTile tile={color} size="sm" />
+                        </button>
+                      ),
+                    );
+                  })}
                 </div>
               </div>
             );
           })}
           {factories.length === 0 && (
-            <p className="az-empty-note">진열대를 채우는 중…</p>
+            <p className="az-empty-note">진열대를 채우는 중입니다</p>
           )}
         </div>
 
-        <h2 className="az-section-title">
-          중앙
-          {game.centerHasFirst && (
-            <span className="az-first-note">
-              🚩 선 플레이어 마커가 남아 있습니다 (가져가면 바닥 라인 −1)
-            </span>
-          )}
-        </h2>
+        <h2 className="az-section-title">중앙</h2>
         <div className="az-center">
           {game.centerHasFirst && (
             <span className="az-center-first">
@@ -540,7 +536,7 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
             );
           })}
           {center.length === 0 && !game.centerHasFirst && (
-            <span className="az-empty-note">중앙이 비었습니다</span>
+            <span className="az-empty-note">비어 있습니다</span>
           )}
         </div>
       </section>
@@ -551,7 +547,7 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
           <div className="az-self-head">
             <span className="az-self-name">
               {me && focus.seat === me.seat ? '내 보드' : `${focus.name}님의 보드`}
-              {focus.bot && ' 🤖'}
+              {focus.bot && <span className="ui-tag">봇</span>}
             </span>
             <span className="az-self-score">{focus.score}점</span>
           </div>
@@ -635,9 +631,7 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
                       )}
                     </span>
                     {interactive && placement && (
-                      <span
-                        className={`az-line-badge ${allowed ? 'ok' : 'blocked'}`}
-                      >
+                      <span className="az-line-badge">
                         {allowed ? (
                           <>
                             <strong>{placement.placed}장 놓기</strong>
@@ -681,7 +675,7 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
                         aria-label={
                           allowed && placement
                             ? `${row + 1}번 줄에 ${placement.placed}장 놓기, ${overflowText(placement)}`
-                            : `${row + 1}번 줄 — ${placement?.reason ?? '놓을 수 없습니다'}`
+                            : `${row + 1}번 줄, ${placement?.reason ?? '놓을 수 없습니다'}`
                         }
                       >
                         {body}
@@ -776,22 +770,11 @@ export function AzulBoard({ game, toasts, onTake }: AzulBoardProps) {
                   setPreviewLine((p) => (p === AZ_LINE_FLOOR ? null : p))
                 }
               >
-                🗑 전부 바닥 라인에 버리기 · {pick.count}장 (
+                전부 바닥 라인에 버리기 (
                 {placementOf(AZ_LINE_FLOOR)?.penaltyDelta ?? 0}점)
               </button>
             )}
           </div>
-
-          {isSpectator && (
-            <p className="az-hint spectator">
-              👀 관전 중 — 지금 차례인 분의 보드를 크게 보고 있습니다
-            </p>
-          )}
-          {!isSpectator && !isMyTurn && !isTiling && (
-            <p className="az-hint">
-              {nameOf(game.currentSeat)}님이 타일을 고르는 중입니다
-            </p>
-          )}
         </section>
       )}
 
@@ -834,12 +817,12 @@ function AzMiniBoard({
     <div className={`az-mini ${isCurrent ? 'current' : ''}`}>
       <div className="az-mini-head">
         <span className="az-mini-name">
-          {player.name}
-          {player.bot && ' 🤖'}
-          {isFirstNext && ' 🚩'}
-          {offline && <span className="az-mini-off">끊김</span>}
+          <span className="az-mini-name-text">{player.name}</span>
+          {player.bot && <span className="ui-tag">봇</span>}
+          {isFirstNext && <span className="ui-tag">다음 선</span>}
+          {offline && <span className="ui-tag">연결 끊김</span>}
         </span>
-        <span className="az-mini-score">{player.score}</span>
+        <span className="az-mini-score">{player.score}점</span>
       </div>
       <div className="az-mini-body">
         <div className="az-mini-lines">

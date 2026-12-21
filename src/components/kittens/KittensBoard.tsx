@@ -26,14 +26,6 @@ interface KittensBoardProps {
   onDefusePlace: (position: number) => void;
 }
 
-const PHASE_LABEL: Record<string, string> = {
-  turn: '차례',
-  nope_window: '안돼 창',
-  favor_wait: '호의 대기',
-  defuse_place: '폭탄 되꽂기',
-  game_over: '게임 종료',
-};
-
 // 이벤트 피드 문구 — 서버 message 우선, 없으면 kind 로 조립
 function toastText(event: EKEvent, game: EKGameState): string {
   if (event.message) return event.message;
@@ -52,7 +44,7 @@ function toastText(event: EKEvent, game: EKGameState): string {
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'exploded':
-      return `💥 ${name(event.seat)}님이 폭탄에 탈락했습니다`;
+      return `${name(event.seat)}님이 폭탄을 뽑아 탈락했습니다`;
     case 'game_over':
       return '게임이 종료되었습니다';
     default:
@@ -60,44 +52,36 @@ function toastText(event: EKEvent, game: EKGameState): string {
   }
 }
 
-// 카드 한 장 — 외부 에셋 없이 이모지 + 색 블록 + 한글 이름으로 그린다.
-// 색만으로는 구분되지 않으므로 이름은 항상 함께 보인다.
+// 카드 한 장 — 면 전체가 종류 색이고 이름은 왼쪽 위에 둔다.
+// 고양이는 왼쪽 아래에 "고양이"라고 적어 짝으로 내는 카드임을 알린다.
 function EKCardFace({
   kind,
   size = 'md',
   selected,
-  dimmed,
   onClick,
   disabled,
-  corner,
 }: {
   kind: string;
   size?: 'sm' | 'md' | 'lg';
   selected?: boolean;
-  dimmed?: boolean;
   onClick?: () => void;
   disabled?: boolean;
-  // 카드 좌상단 배지 (미리보기 순번 등)
-  corner?: string;
 }) {
   const meta = ekCardMeta(kind);
   const classes = [
+    'play-card',
     'ek-card',
     `size-${size}`,
-    `kind-${ekIsCard(kind) ? kind : 'unknown'}`,
+    ekIsCard(kind) ? `kind-${kind}` : 'paper',
     selected ? 'selected' : '',
-    dimmed ? 'dimmed' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   const body = (
     <>
-      {corner && <span className="ek-card-corner">{corner}</span>}
-      <span className="ek-card-emoji" aria-hidden="true">
-        {meta.emoji}
-      </span>
-      <span className="ek-card-name">{meta.short}</span>
+      <span className="play-card-name">{meta.short}</span>
+      {ekIsCat(kind) && <span className="play-card-note">고양이</span>}
     </>
   );
 
@@ -239,13 +223,9 @@ export function KittensBoard({
     selected.length === 0 || (!isPairSelection && soloReason !== null);
 
   const playLabel = (() => {
-    if (selected.length === 0) return '낼 카드를 고르세요';
-    if (isPairSelection) {
-      const meta = ekCardMeta(kindAt(selected[0]));
-      return `${meta.emoji} ${meta.short} 2장 — 카드 훔치기`;
-    }
-    const meta = ekCardMeta(soloKind);
-    return `${meta.emoji} ${meta.short} 내기`;
+    if (selected.length === 0) return '내기';
+    if (isPairSelection) return '훔치기';
+    return `${ekCardMeta(soloKind).short} 내기`;
   })();
 
   const handlePlayTap = () => {
@@ -300,24 +280,28 @@ export function KittensBoard({
       (pending.targetSeat >= 0 ? ` → ${nameOf(pending.targetSeat)}님` : '')
     : '';
 
-  const bannerSub = (() => {
+  // 제목은 지금 누구 차례인지(또는 무엇을 기다리는지) 한 줄
+  const bannerTitle = (() => {
     if (isTurn) {
-      if (myTurn) return '카드를 내거나, 덱에서 1장 뽑아 차례를 끝내세요';
-      return `${nameOf(game.currentSeat)}님의 차례입니다`;
+      return myTurn ? '내 차례입니다' : `${nameOf(game.currentSeat)}님의 차례입니다`;
     }
-    if (isNopeWindow) return pendingLine || '안돼 응답을 기다리는 중…';
+    if (isNopeWindow) return pendingLine || '안돼 응답을 기다리고 있습니다';
     if (isFavorWait) {
       return iAmGiver
-        ? '🙏 줄 카드 1장을 고르세요'
-        : `${nameOf(pending?.targetSeat)}님이 줄 카드를 고르는 중…`;
+        ? '줄 카드 1장을 고르세요'
+        : `${nameOf(pending?.targetSeat)}님이 줄 카드를 고르고 있습니다`;
     }
     if (isDefusePlace) {
       return iAmPlacer
-        ? '🛡 폭탄을 덱 어디에 되꽂을지 고르세요'
-        : `${nameOf(game.currentSeat)}님이 폭탄을 몰래 되꽂는 중…`;
+        ? '폭탄을 되꽂을 위치를 고르세요'
+        : `${nameOf(game.currentSeat)}님이 폭탄을 되꽂고 있습니다`;
     }
     return '';
   })();
+
+  const bannerSub = myTurn
+    ? '카드를 내거나 덱에서 1장을 뽑아 차례를 끝내세요'
+    : '';
 
   const showNopeBar = isNopeWindow;
   const maxPlace = Math.max(0, game.deckLeft);
@@ -326,7 +310,7 @@ export function KittensBoard({
     <div className={`ek-board ${showNopeBar ? 'with-bar' : ''}`}>
       {/* 이벤트 피드 (최근 3줄) */}
       <div className="ek-feed">
-        {toasts.map((toast) => {
+        {toasts.slice(-3).map((toast) => {
           const text = toastText(toast.event, game);
           return text ? (
             <div key={toast.id} className="ek-feed-line">
@@ -336,13 +320,16 @@ export function KittensBoard({
         })}
       </div>
 
-      {/* ---------- 상단 배너 ---------- */}
+      {/* ---------- 상단 배너: 누구 차례 · 남은 시간 ---------- */}
       <div className="ek-phase-banner">
         <span className="ek-phase-title">
-          💣 익스플로딩 키튼 · {PHASE_LABEL[game.phase] ?? game.phase}
+          {bannerTitle}
+          {game.turnsLeft > 1 && (
+            <span className="ui-tag">남은 차례 {game.turnsLeft}회</span>
+          )}
           {game.endsAt > 0 && (
             <span className={`ek-deadline ${urgent ? 'urgent' : ''}`}>
-              ⏱ {remainSec}초
+              {remainSec}초
             </span>
           )}
         </span>
@@ -350,28 +337,6 @@ export function KittensBoard({
         {game.lastAction?.message && (
           <span className="ek-last-action">{game.lastAction.message}</span>
         )}
-      </div>
-
-      {/* ---------- 상태 칩: 차례 · 남은 차례 수 · 덱 잔량 ---------- */}
-      <div className="ek-stat-row">
-        <span className="ek-stat">
-          <span className="ek-stat-key">차례</span>
-          <span className="ek-stat-value">
-            {game.currentSeat >= 0 ? nameOf(game.currentSeat) : '—'}
-            {game.currentSeat === game.yourSeat && ' (나)'}
-          </span>
-        </span>
-        <span className={`ek-stat ${game.turnsLeft > 1 ? 'hot' : ''}`}>
-          <span className="ek-stat-key">남은 차례</span>
-          <span className="ek-stat-value">
-            {Math.max(0, game.turnsLeft)}회
-            {game.turnsLeft > 1 && ' ⚔️'}
-          </span>
-        </span>
-        <span className="ek-stat">
-          <span className="ek-stat-key">덱</span>
-          <span className="ek-stat-value">{Math.max(0, game.deckLeft)}장</span>
-        </span>
       </div>
 
       {/* ---------- 좌석 스트립 ---------- */}
@@ -391,29 +356,27 @@ export function KittensBoard({
               className={[
                 'ek-seat',
                 isTurnSeat ? 'turn' : '',
-                isMe ? 'me' : '',
                 !p.alive ? 'dead' : '',
-                isTarget ? 'target' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <span className="ek-seat-name">
-                {isTurnSeat && <span className="ek-turn-mark">▶</span>}
-                {!p.alive && '💀 '}
-                {p.name}
-                {isMe && ' (나)'}
-              </span>
-              <span className="ek-seat-meta">
-                <span className="ek-seat-hand" title="손패 수">
-                  🃏 {p.handCount}
+                <span className="ek-seat-name-text">
+                  {p.name}
+                  {isMe && ' (나)'}
                 </span>
-                {p.bot && <span className="ek-seat-badge">🤖</span>}
-                {offline && <span className="ek-seat-badge off">끊김</span>}
-                {isActor && <span className="ek-seat-badge act">낸 사람</span>}
-                {isTarget && <span className="ek-seat-badge tgt">🎯 대상</span>}
+                {p.bot && <span className="ui-tag">봇</span>}
+                {offline && <span className="ui-tag">끊김</span>}
+                {isActor && <span className="ui-tag">낸 사람</span>}
+                {isTarget && <span className="ui-tag">대상</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-              {!p.alive && <span className="ek-seat-out">탈락</span>}
+              {p.alive && (
+                <span className="ek-seat-hand" title="손패 수">
+                  {p.handCount}장
+                </span>
+              )}
             </div>
           );
         })}
@@ -429,15 +392,8 @@ export function KittensBoard({
             onClick={handleDraw}
             disabled={!myTurn || submitted}
             aria-label="덱에서 카드 뽑기"
-          >
-            <span className="ek-deck-back" aria-hidden="true">
-              🐱
-            </span>
-            <span className="ek-deck-count">{Math.max(0, game.deckLeft)}장</span>
-          </button>
-          <span className="ek-pile-note">
-            {myTurn ? '탭하면 뽑기 (차례 종료)' : '남은 카드'}
-          </span>
+          />
+          <span className="ek-pile-note">{Math.max(0, game.deckLeft)}장</span>
         </div>
 
         <div className="ek-pile">
@@ -445,9 +401,8 @@ export function KittensBoard({
           {game.discardTop ? (
             <EKCardFace kind={game.discardTop} size="md" />
           ) : (
-            <div className="ek-discard-empty">비어 있음</div>
+            <div className="ek-discard-empty">없음</div>
           )}
-          <span className="ek-pile-note">맨 위 카드</span>
         </div>
       </div>
 
@@ -455,16 +410,17 @@ export function KittensBoard({
       {futureCards && futureCards.length > 0 && !isSpectator && (
         <div className="ek-future">
           <span className="ek-future-title">
-            🔮 미리보기 — 덱 맨 위 {futureCards.length}장 (나만 보입니다)
+            덱 맨 위 {futureCards.length}장
+            <span className="ui-tag">나만 보임</span>
           </span>
           <div className="ek-future-row">
             {futureCards.map((card, i) => (
-              <EKCardFace
-                key={`${card}-${i}`}
-                kind={card}
-                size="sm"
-                corner={i === 0 ? '맨 위' : `${i + 1}번째`}
-              />
+              <div key={`${card}-${i}`} className="ek-future-item">
+                <EKCardFace kind={card} size="sm" />
+                <span className="ek-future-pos">
+                  {i === 0 ? '맨 위' : `${i + 1}번째`}
+                </span>
+              </div>
             ))}
           </div>
         </div>
@@ -473,15 +429,7 @@ export function KittensBoard({
       {/* ---------- 내 손패 ---------- */}
       {canAct ? (
         <div className="ek-hand">
-          <span className="ek-hand-title">
-            내 손패 {hand.length}장
-            {myTurn && (
-              <span className="ek-hand-hint">
-                {' '}
-                · 탭해서 선택 · 같은 고양이 2장은 묶어서 훔치기
-              </span>
-            )}
-          </span>
+          <span className="ek-hand-title">내 손패 {hand.length}장</span>
           {hand.length > 0 ? (
             <div className="ek-hand-row">
               {hand.map((card, i) => (
@@ -489,14 +437,13 @@ export function KittensBoard({
                   key={`${card.kind}-${i}`}
                   kind={card.kind}
                   selected={selected.includes(i)}
-                  dimmed={!myTurn}
                   onClick={myTurn ? () => toggleCard(i) : undefined}
                   disabled={submitted}
                 />
               ))}
             </div>
           ) : (
-            <p className="ek-note">손패가 비었습니다</p>
+            <p className="ek-note">손패가 없습니다</p>
           )}
 
           {myTurn && (
@@ -515,7 +462,7 @@ export function KittensBoard({
                 onClick={handleDraw}
                 disabled={submitted}
               >
-                🎴 뽑고 차례 끝내기
+                카드 뽑기
               </button>
               {selected.length === 1 && soloReason && (
                 <p className="ek-note warn">{soloReason}</p>
@@ -534,14 +481,14 @@ export function KittensBoard({
       ) : (
         <p className="ek-note big">
           {isSpectator
-            ? '👁 관전 중 — 좌석이 없어 손패는 보이지 않습니다'
-            : '💀 탈락했습니다 — 남은 대결을 지켜보세요'}
+            ? '관전 중입니다. 손패는 보이지 않습니다.'
+            : '탈락했습니다'}
         </p>
       )}
 
-      {/* ---------- 안돼 창 (이 게임의 긴장) ---------- */}
+      {/* ---------- 안돼 창 (하단 고정) ---------- */}
       {showNopeBar && (
-        <div className={`ek-nope-bar ${canRespond ? '' : 'passive'}`}>
+        <div className="ek-nope-bar">
           <div className="ek-nope-head">
             <EKCardFace kind={pendingKind} size="lg" />
             <div className="ek-nope-text">
@@ -549,24 +496,19 @@ export function KittensBoard({
                 {pending ? `${nameOf(pending.bySeat)}님이 냈습니다` : '판정 대기'}
               </span>
               <span className="ek-nope-what">
-                {pendingMeta.emoji} {pendingMeta.name}
-                {pending && pending.targetSeat >= 0 && (
-                  <span className="ek-nope-target">
-                    {' '}
-                    → {nameOf(pending.targetSeat)}님
-                  </span>
-                )}
+                {pendingMeta.name}
+                {pending &&
+                  pending.targetSeat >= 0 &&
+                  ` → ${nameOf(pending.targetSeat)}님`}
               </span>
               <span className="ek-nope-stack">
-                <span className="ek-nope-count">🚫 안돼 {nopeCount}장 겹침</span>
-                <span
-                  className={`ek-nope-verdict ${effectAlive ? 'alive' : 'dead'}`}
-                >
-                  {effectAlive ? '지금은 효과 유효' : '지금은 효과 무효'}
+                <span className="ek-nope-count">안돼 {nopeCount}장</span>
+                <span className="ek-nope-verdict">
+                  {effectAlive ? '효과 유효' : '효과 무효'}
                 </span>
                 {game.endsAt > 0 && (
                   <span className={`ek-nope-timer ${urgent ? 'urgent' : ''}`}>
-                    ⏱ {remainSec}초
+                    {remainSec}초
                   </span>
                 )}
               </span>
@@ -581,7 +523,7 @@ export function KittensBoard({
                 onClick={() => respond(onNope)}
                 disabled={submitted || !hasNope}
               >
-                🚫 안돼
+                안돼
               </button>
               <button
                 type="button"
@@ -594,15 +536,11 @@ export function KittensBoard({
             </div>
           ) : (
             <p className="ek-nope-wait">
-              {isPendingOwner
-                ? '내가 낸 카드입니다 — 다른 사람의 응답을 기다리는 중…'
-                : '다른 플레이어의 응답을 기다리는 중…'}
+              다른 플레이어의 응답을 기다리고 있습니다
             </p>
           )}
           {canRespond && !hasNope && (
-            <p className="ek-nope-wait">
-              손패에 🚫 안돼 카드가 없습니다 — 통과만 할 수 있습니다
-            </p>
+            <p className="ek-nope-wait">안돼 카드가 없습니다</p>
           )}
         </div>
       )}
@@ -612,7 +550,7 @@ export function KittensBoard({
         <div className="ek-overlay" onClick={() => setTargetMode(null)}>
           <div className="ek-overlay-panel" onClick={(e) => e.stopPropagation()}>
             <h2 className="ek-overlay-title">
-              {targetMode === 'pair' ? '🐱 훔칠 상대 선택' : '🙏 호의할 상대 선택'}
+              {targetMode === 'pair' ? '훔칠 상대 선택' : '호의 상대 선택'}
             </h2>
             <p className="ek-overlay-sub">
               {targetMode === 'pair'
@@ -630,10 +568,10 @@ export function KittensBoard({
                     disabled={submitted}
                   >
                     <span className="ek-target-name">
-                      {p.name}
-                      {p.bot && ' 🤖'}
+                      <span className="ek-target-name-text">{p.name}</span>
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
-                    <span className="ek-target-info">🃏 {p.handCount}장</span>
+                    <span className="ek-target-info">{p.handCount}장</span>
                   </button>
                 ))
               ) : (
@@ -655,11 +593,15 @@ export function KittensBoard({
       {iAmGiver && hand.length > 0 && (
         <div className="ek-overlay">
           <div className="ek-overlay-panel">
-            <h2 className="ek-overlay-title">🙏 줄 카드 선택</h2>
+            <h2 className="ek-overlay-title">줄 카드 선택</h2>
             <p className="ek-overlay-sub">
               {nameOf(pending?.bySeat)}님에게 카드 1장을 줍니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초 (미선택 시 무작위)`}
             </p>
+            {game.endsAt > 0 && (
+              <p className="ek-overlay-time">
+                {remainSec}초 뒤 무작위로 정해집니다
+              </p>
+            )}
             <div className="ek-overlay-cards">
               {hand.map((card, i) => (
                 <EKCardFace
@@ -683,7 +625,7 @@ export function KittensBoard({
               disabled={submitted || giveIdx === null}
             >
               {giveIdx === null
-                ? '줄 카드를 고르세요'
+                ? '주기'
                 : `${ekCardMeta(kindAt(giveIdx)).short} 주기`}
             </button>
           </div>
@@ -694,17 +636,17 @@ export function KittensBoard({
       {iAmPlacer && (
         <div className="ek-overlay">
           <div className="ek-overlay-panel">
-            <h2 className="ek-overlay-title">🛡 폭탄 되꽂기</h2>
+            <h2 className="ek-overlay-title">폭탄 되꽂기</h2>
             <p className="ek-overlay-sub">
-              해체로 폭탄을 막았습니다. 덱 어디에 몰래 되꽂을지 고르세요 —
-              아무도 위치를 모릅니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초 (미선택 시 무작위)`}
+              폭탄을 덱 어디에 되꽂을지 고르세요
             </p>
+            {game.endsAt > 0 && (
+              <p className="ek-overlay-time">
+                {remainSec}초 뒤 무작위로 정해집니다
+              </p>
+            )}
 
             <div className="ek-place-readout">
-              <span className="ek-place-emoji" aria-hidden="true">
-                💣
-              </span>
               <span className="ek-place-label">
                 {ekPlaceLabel(placePos, maxPlace)}
               </span>
@@ -758,7 +700,7 @@ export function KittensBoard({
               }}
               disabled={submitted}
             >
-              {ekPlaceLabel(placePos, maxPlace)}에 되꽂기
+              되꽂기
             </button>
           </div>
         </div>

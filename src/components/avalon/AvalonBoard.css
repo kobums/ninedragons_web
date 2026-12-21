@@ -1,4 +1,5 @@
-/* 아발론 보드 — 카멜롯 딥 블루 + 골드 포인트.
+/* 아발론 보드.
+   틀은 중립색(패널 = surface-card, 항목 = canvas)이고 색은 진영 글자와 원정 토큰에만 쓴다.
    플레이어 타일 그리드는 반응형 2~3열 (280px 오버플로 금지). */
 
 .av-board {
@@ -6,16 +7,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(
-    170deg,
-    var(--av-night-elevated) 0%,
-    var(--av-night) 100%
-  );
-  color: var(--color-on-dark);
+  background: var(--av-night);
+  color: var(--color-ink);
   padding: var(--space-sm);
-  padding-bottom: 96px; /* 하단 확인 바 자리 */
+  padding-bottom: 112px; /* 하단 확인 바 자리 */
   box-sizing: border-box;
   gap: var(--space-sm);
+}
+
+/* 관전자는 화면 위 가운데에 관전 배지가 떠 있어 배너를 그 아래로 내린다 */
+.av-board.spectator {
+  padding-top: 52px;
 }
 
 /* ---------- 토스트 ---------- */
@@ -36,9 +38,9 @@
 }
 
 .av-toast {
-  background: rgba(8, 12, 24, 0.9);
-  border: 1px solid rgba(212, 175, 90, 0.3);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
@@ -58,7 +60,7 @@
   }
 }
 
-/* ---------- 단계 배너 ---------- */
+/* ---------- 단계 배너 (상자 없음) ---------- */
 
 .av-phase-banner {
   width: 100%;
@@ -67,43 +69,53 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
+  padding: 6px 14px;
   box-sizing: border-box;
   text-align: center;
-  background: var(--av-gold-tint);
-  border: 1px solid rgba(212, 175, 90, 0.35);
 }
 
 .av-phase-title {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--av-gold-strong);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .av-phase-sub {
-  font-size: var(--text-caption);
-  color: var(--av-mist);
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
 .av-deadline {
   margin-left: 10px;
   font-variant-numeric: tabular-nums;
-  color: var(--av-mist);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .av-deadline.urgent {
-  color: var(--av-evil);
-  animation: av-deadline-pulse 1s ease infinite;
+  color: var(--color-error);
 }
 
-@keyframes av-deadline-pulse {
-  50% {
-    opacity: 0.55;
-  }
+/* ---------- 진영 글자 (선 = 파랑, 악 = 빨강) ---------- */
+
+.av-faction {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.av-faction.good {
+  color: var(--color-team-blue-strong);
+}
+
+.av-faction.evil {
+  color: var(--color-team-red-strong);
 }
 
 /* ---------- 원정 트랙 · 부결 트래커 ---------- */
@@ -115,11 +127,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 10px;
+  gap: 10px;
+  padding: 14px 10px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
 }
 
 .av-quest-track {
@@ -129,12 +140,13 @@
 }
 
 .av-quest-slot {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 4px;
 }
 
+/* 원정 토큰 — 결과가 나면 진영색으로 채운다 (게임 말) */
 .av-quest-circle {
   width: 44px;
   height: 44px;
@@ -142,108 +154,83 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--text-title-sm);
-  background: rgba(255, 255, 255, 0.06);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  color: var(--av-mist);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  color: var(--color-muted);
   box-sizing: border-box;
-  transition:
-    border-color 0.3s ease,
-    background 0.3s ease;
 }
 
 .av-quest-circle.current {
-  border-color: var(--av-gold);
-  color: var(--av-gold-strong);
-  box-shadow: 0 0 0 3px var(--av-gold-tint);
+  color: var(--color-ink);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .av-quest-circle.good {
-  background: var(--av-good-tint);
+  background: var(--av-good);
   border-color: var(--av-good);
-  color: var(--av-good);
+  color: var(--color-on-primary);
 }
 
 .av-quest-circle.evil {
-  background: var(--av-evil-tint);
+  background: var(--av-evil);
   border-color: var(--av-evil);
-  color: var(--av-evil);
+  color: var(--color-on-primary);
 }
 
 .av-two-fail-mark {
-  position: absolute;
-  bottom: -12px;
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: var(--av-evil);
-  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-muted);
+  white-space: nowrap;
 }
 
 .av-reject-track {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
 }
 
 .av-reject-label {
   font-size: var(--text-caption-uppercase);
-  color: var(--av-mist);
+  color: var(--color-muted);
   margin-right: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .av-reject-cell {
   width: 18px;
-  height: 10px;
+  height: 8px;
   border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-sizing: border-box;
+  background: var(--color-surface-cream-strong);
 }
 
 .av-reject-cell.filled {
-  background: var(--av-evil);
-  border-color: var(--av-evil);
+  background: var(--color-ink);
 }
 
-.av-reject-cell.last {
-  border-color: rgba(217, 106, 106, 0.6);
-}
-
-.av-track-note {
+.av-last-quest {
   margin: 0;
-  font-size: var(--text-caption-uppercase);
-  color: var(--av-mist);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  animation: av-enter 0.3s ease;
 }
 
-/* ---------- 원정 결과 발표 배너 ---------- */
-
-.av-quest-announce {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  text-align: center;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-body-md);
-  font-weight: 700;
-  animation: av-announce-in 0.4s ease;
+.av-last-quest .av-faction {
+  font-size: inherit;
 }
 
-.av-quest-announce.good {
-  background: var(--av-good-tint);
-  border: 1px solid var(--av-good);
-  color: var(--av-good);
+.av-last-quest-count {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.av-quest-announce.evil {
-  background: var(--av-evil-tint);
-  border: 1px solid var(--av-evil);
-  color: var(--av-evil);
-}
-
-@keyframes av-announce-in {
+@keyframes av-enter {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -264,108 +251,59 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--color-surface-card);
   text-align: center;
-  /* 첫 배정 시 강조 등장 (key 교체로 재생) */
-  animation: av-role-reveal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* 첫 배정 때 한 번 (key 교체로 재생) */
+  animation: av-enter 0.3s ease;
 }
 
-@keyframes av-role-reveal {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  60% {
-    transform: scale(1.04);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.av-role-card.faction-good {
-  border-color: var(--av-good);
-  background: var(--av-good-tint);
-}
-
-.av-role-card.faction-evil {
-  border-color: var(--av-evil);
-  background: var(--av-evil-tint);
-}
-
-.av-role-card.role-merlin {
-  border-color: var(--av-gold);
-  background: var(--av-gold-tint);
+.av-role-label {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
 }
 
 .av-role-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.av-role-icon {
-  font-size: var(--text-title-lg);
-}
-
 .av-role-name {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.av-role-card.role-merlin .av-role-name {
-  color: var(--av-gold-strong);
-}
-
-.av-role-card.faction-good:not(.role-merlin) .av-role-name {
-  color: var(--av-good);
-}
-
-.av-role-card.faction-evil .av-role-name {
-  color: var(--av-evil);
-}
-
-.av-faction-chip {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 800;
-}
-
-.av-faction-chip.good {
-  background: var(--av-good-tint);
-  color: var(--av-good);
-  border: 1px solid var(--av-good);
-}
-
-.av-faction-chip.evil {
-  background: var(--av-evil-tint);
-  color: var(--av-evil);
-  border: 1px solid var(--av-evil);
+.av-role-head .av-faction {
+  font-size: var(--text-body-sm);
 }
 
 .av-role-desc {
   margin: 0;
   font-size: var(--text-caption);
-  color: var(--av-mist);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
 .av-role-mates {
-  margin: 0;
+  margin: 4px 0 0;
   font-size: var(--text-body-sm);
-  font-weight: 700;
-  color: var(--av-evil);
+  font-weight: 600;
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.av-role-card.role-merlin .av-role-mates {
-  color: var(--av-gold-strong);
+.av-role-mates-label {
+  margin-right: 8px;
+  font-weight: 400;
+  color: var(--color-muted);
 }
 
 /* ---------- 플레이어 타일 그리드 ---------- */
@@ -384,218 +322,54 @@
   align-items: flex-start;
   gap: 4px;
   min-width: 0;
-  padding: 10px;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--color-on-dark);
+  min-height: 60px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   text-align: left;
   cursor: default;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    transform 0.15s ease;
 }
 
-.av-tile.me {
-  border-color: rgba(255, 255, 255, 0.32);
-}
-
+/* 누를 수 있는 타일은 흰 바탕 + 헤어라인 */
 .av-tile.selectable {
   cursor: pointer;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
 
-.av-tile.selectable:hover {
-  border-color: var(--av-gold);
-}
-
+/* 원정대로 뽑힌 타일 */
 .av-tile.picked {
-  border-color: var(--av-gold);
-  background: var(--av-gold-tint);
-  box-shadow: 0 0 0 1px var(--av-gold);
-}
-
-.av-tile.selectable.picked {
-  transform: scale(1.02);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .av-tile:disabled {
   /* 버튼 기본 비활성 스타일 무력화 — 시각 상태는 클래스가 결정 */
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  opacity: 1;
 }
 
 .av-tile-name {
-  font-weight: 700;
+  font-weight: 600;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.av-tile-crown {
-  margin-right: 4px;
-}
-
 .av-tile-badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   min-height: 18px;
 }
 
-.av-badge {
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.1);
-  font-size: var(--text-caption-uppercase);
-  color: var(--av-mist);
-}
+/* ---------- 투표·제출 패널 ---------- */
 
-.av-badge.off {
-  background: rgba(212, 160, 23, 0.18);
-  color: var(--color-warning);
-}
-
-.av-badge.evil-mark {
-  background: var(--av-evil-tint);
-  color: var(--av-evil);
-  font-weight: 700;
-}
-
-.av-badge.team {
-  background: var(--av-gold-tint);
-  color: var(--av-gold-strong);
-  font-weight: 700;
-}
-
-.av-badge.voted {
-  background: rgba(93, 184, 114, 0.16);
-  color: var(--color-success);
-}
-
-/* ---------- 원정대 투표 패널 ---------- */
-
-.av-vote-panel {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.av-vote-team-line {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  font-weight: 700;
-  text-align: center;
-  color: var(--av-gold-strong);
-}
-
-.av-vote-buttons {
-  display: flex;
-  gap: var(--space-sm);
-  width: 100%;
-  max-width: 360px;
-}
-
-.av-vote-button {
-  flex: 1;
-  min-height: 56px;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-title-sm);
-  font-weight: 800;
-  cursor: pointer;
-  border: 2px solid;
-  background: transparent;
-  transition:
-    transform 0.1s ease,
-    background 0.15s ease;
-}
-
-.av-vote-button:active {
-  transform: scale(0.97);
-}
-
-.av-vote-button.approve {
-  border-color: var(--av-good);
-  background: var(--av-good-tint);
-  color: var(--av-good);
-}
-
-.av-vote-button.reject {
-  border-color: var(--av-evil);
-  background: var(--av-evil-tint);
-  color: var(--av-evil);
-}
-
-.av-vote-done {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  font-weight: 700;
-  color: var(--color-success);
-}
-
-.av-vote-progress {
-  margin: 0;
-  font-size: var(--text-caption);
-  color: var(--av-mist);
-}
-
-/* ---------- 투표 일괄 공개 목록 ---------- */
-
-.av-vote-list {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  animation: av-announce-in 0.3s ease;
-}
-
-.av-vote-list-title {
-  font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--av-mist);
-}
-
-.av-vote-rows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.av-vote-row {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-caption);
-  font-weight: 700;
-}
-
-.av-vote-row.approve {
-  background: var(--av-good-tint);
-  color: var(--av-good);
-}
-
-.av-vote-row.reject {
-  background: var(--av-evil-tint);
-  color: var(--av-evil);
-}
-
-/* ---------- 원정 카드 패널 ---------- */
-
+.av-vote-panel,
 .av-quest-panel {
   width: 100%;
   max-width: 560px;
@@ -606,110 +380,158 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--color-surface-card);
 }
 
+.av-vote-team-line {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.av-vote-team-label {
+  margin-right: 8px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.av-vote-buttons,
 .av-quest-cards {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   width: 100%;
   max-width: 360px;
 }
 
+/* 선택지 버튼 — 흰 바탕 + 헤어라인 */
+.av-vote-button,
 .av-quest-card {
   flex: 1;
-  min-height: 96px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-title-sm);
-  font-weight: 800;
+  min-height: 48px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
   cursor: pointer;
-  border: 2px solid;
-  background: transparent;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
 }
 
-.av-quest-card-icon {
-  font-size: var(--text-title-lg);
+/* 원정 카드 — 이름 글자가 얼굴, 종류는 글자색 */
+.av-quest-card {
+  min-height: 72px;
 }
 
 .av-quest-card.success {
-  border-color: var(--av-good);
-  background: var(--av-good-tint);
-  color: var(--av-good);
+  color: var(--color-team-blue-strong);
 }
 
 .av-quest-card.fail {
-  border-color: var(--av-evil);
-  background: var(--av-evil-tint);
-  color: var(--av-evil);
+  color: var(--color-team-red-strong);
 }
 
 .av-quest-card.selected {
-  transform: translateY(-4px) scale(1.03);
-}
-
-.av-quest-card.success.selected {
-  box-shadow: 0 0 0 2px var(--av-good);
-}
-
-.av-quest-card.fail.selected {
-  box-shadow: 0 0 0 2px var(--av-evil);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .av-quest-card:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
 }
 
+.av-vote-done {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.av-vote-progress,
 .av-quest-hint {
   margin: 0;
   font-size: var(--text-caption);
-  color: var(--av-mist);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.av-quest-waiting {
+/* ---------- 지난 투표 결과 ---------- */
+
+.av-vote-list {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  animation: av-enter 0.3s ease;
+}
+
+.av-vote-list-title {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
+}
+
+.av-vote-row {
   margin: 0;
   font-size: var(--text-body-sm);
-  color: var(--av-mist);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.av-vote-row-label {
+  display: inline-block;
+  min-width: 52px;
+  margin-right: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 하단 확인 바 ---------- */
 
 .av-confirm-bar {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 950;
-  width: calc(100% - 24px);
-  max-width: 480px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--av-night-elevated);
-  border: 1px solid rgba(212, 175, 90, 0.4);
-  box-shadow: var(--shadow-modal);
-  animation: av-announce-in 0.2s ease;
+  padding: 10px max(var(--space-sm), calc((100% - 560px) / 2))
+    calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-frosted);
+  backdrop-filter: var(--blur-frosted);
+  -webkit-backdrop-filter: var(--blur-frosted);
+  border-top: 1px solid var(--color-hairline);
+  animation: av-bar-up 0.25s ease;
+}
+
+@keyframes av-bar-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .av-confirm-text {
-  font-size: var(--text-body-sm);
-  font-weight: 700;
+  flex: 1;
   min-width: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .av-confirm-actions {
@@ -719,24 +541,19 @@
 }
 
 .av-confirm-button {
-  padding: 9px 18px;
+  padding: 9px 22px;
   min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-button);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.av-confirm-button:active {
-  background: var(--color-primary-active);
-}
-
 .av-confirm-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--av-mist);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -745,12 +562,12 @@
 }
 
 .av-cancel-button {
-  padding: 9px 14px;
+  padding: 9px 16px;
   min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--av-mist);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-button);
   cursor: pointer;
 }
@@ -778,34 +595,26 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-xl) var(--space-lg);
-  border-radius: var(--radius-xl);
-  background: var(--av-night-elevated);
-  border: 1px solid var(--av-evil);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
   box-shadow: var(--shadow-modal);
   text-align: center;
-  animation: av-role-reveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: av-enter 0.3s ease;
 }
 
 .av-assassin-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-display-sm);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--av-evil);
+  color: var(--color-ink);
 }
 
 .av-assassin-sub {
   margin: 0;
-  font-size: var(--text-caption);
-  color: var(--av-mist);
-}
-
-.av-assassin-merlin {
-  margin: 0;
   font-size: var(--text-body-sm);
-  font-weight: 700;
-  color: var(--av-gold-strong);
+  color: var(--color-muted);
 }
 
 .av-assassin-grid {
@@ -818,12 +627,12 @@
 .av-assassin-tile {
   min-height: 44px;
   padding: 8px;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   min-width: 0;
   overflow: hidden;
@@ -832,9 +641,8 @@
 }
 
 .av-assassin-tile.selected {
-  border-color: var(--av-evil);
-  background: var(--av-evil-tint);
-  box-shadow: 0 0 0 1px var(--av-evil);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 /* ---------- 모바일 (280px 오버플로 금지) ---------- */
@@ -846,15 +654,7 @@
 
   .av-board {
     padding: var(--space-xs);
-    padding-bottom: 96px;
-  }
-
-  .av-tile {
-    padding: 8px;
-  }
-
-  .av-tile-name {
-    font-size: var(--text-caption);
+    padding-bottom: 112px;
   }
 
   .av-quest-track {

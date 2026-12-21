@@ -16,7 +16,8 @@ interface ReformationGameOverProps {
   onFindNewGame: () => void;
 }
 
-// 승부 결과 오버레이 — 진영 승리(여러 명 동시)와 최후 1인 승리를 모두 그린다.
+// 승부 결과 오버레이 — 제목 한 줄, 내 결과 한 줄, 순위표, 버튼 둘.
+// 진영 승리(여러 명 동시)와 최후 1인 승리를 모두 그린다.
 export function ReformationGameOver({
   game,
   gameOver,
@@ -61,7 +62,6 @@ export function ReformationGameOver({
 
   const isSpectator = game.yourSeat < 0;
   const youWon = !isSpectator && winnerSeats.includes(game.yourSeat);
-  const soloWin = !winnerFaction && winnerSeats.length === 1;
 
   // 생존 → 남은 카드 → 칩 순으로 정렬한 최종 순위표
   const roster = [...players].sort(
@@ -72,48 +72,19 @@ export function ReformationGameOver({
   );
 
   const title = factionMeta
-    ? `${factionMeta.icon} ${factionMeta.name} 진영 승리`
+    ? `${factionMeta.name} 승리`
     : winnerNames.length > 0
       ? `${winnerNames.join(', ')} 승리`
       : '게임 종료';
 
-  const verdict = youWon
-    ? factionMeta
-      ? `${factionMeta.icon} ${factionMeta.name}가 궁정을 장악했습니다 — 진영 전원 승리`
-      : '👑 최후의 1인으로 살아남았습니다'
-    : (result?.message ?? '다음 개혁에서 설욕하세요');
-
   return (
     <div className="rf-game-over">
       <div className="rf-game-over-container">
-        <span className="rf-over-icon">
-          {factionMeta ? factionMeta.icon : youWon ? '👑' : '⚖️'}
-        </span>
         <h1 className="rf-over-title">{title}</h1>
-
-        {/* 승리 형태를 명시 — 진영 동시 승리 / 최후 1인 */}
-        <p
-          className={`rf-over-mode ${winnerFaction ? `f-${winnerFaction}` : 'solo'}`}
-        >
-          {factionMeta
-            ? `살아남은 전원이 ${factionMeta.name} — ${winnerNames.length}명 동시 승리`
-            : soloWin
-              ? '최후의 1인 승리'
-              : '게임 종료'}
-        </p>
-
-        {winnerNames.length > 0 && (
-          <p className="rf-over-winners">🏆 {winnerNames.join(' · ')}</p>
-        )}
-
         {!isSpectator && (
-          <p className={`rf-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {verdict}
+          <p className="rf-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
-        )}
-
-        {result?.message && youWon && (
-          <p className="rf-over-note">{result.message}</p>
         )}
 
         <ul className="rf-over-roster">
@@ -123,61 +94,59 @@ export function ReformationGameOver({
             return (
               <li
                 key={p.seat}
-                className={[
-                  'rf-over-row',
-                  `f-${p.faction}`,
-                  p.alive ? '' : 'dead',
-                  winnerSeats.includes(p.seat) ? 'winner' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`rf-over-row ${p.alive ? '' : 'dead'}`}
               >
                 <span className="rf-over-name">
                   <span className="rf-over-rank">{i + 1}위</span>
-                  {winnerSeats.includes(p.seat) ? '👑 ' : p.alive ? '' : '☠️ '}
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="rf-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {winnerSeats.includes(p.seat) ? (
+                    <span className="ui-tag">승리</span>
+                  ) : (
+                    !p.alive && <span className="ui-tag">탈락</span>
+                  )}
                 </span>
                 <span className="rf-over-info">
-                  {meta && (
-                    <span className={`rf-faction ${p.faction}`}>
-                      <span aria-hidden="true">{meta.icon}</span>
-                      {meta.short}
-                    </span>
-                  )}
                   {lostRoles.length > 0 && (
                     <span className="rf-over-lost">
-                      {lostRoles.map((r) => RF_ROLES[r]?.name ?? r).join('·')}
+                      {lostRoles.map((r) => RF_ROLES[r]?.name ?? r).join(', ')}
                     </span>
                   )}
-                  <span className="rf-over-coins">🪙 {p.coins}</span>
+                  {meta && (
+                    <span className={`rf-faction ${p.faction}`}>{meta.name}</span>
+                  )}
+                  <span className="rf-over-coins">은화 {p.coins}</span>
                 </span>
               </li>
             );
           })}
         </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (다인 게임 공통 흐름)
+        <div className="rf-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (다인 게임 공통 흐름)
+            <button
+              type="button"
+              className="rf-over-primary"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="rf-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'rf-over-secondary' : 'rf-over-primary'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="rf-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

@@ -6,9 +6,7 @@ import type {
   KGSuit,
 } from '../../types/skullking';
 import {
-  KG_SPECIAL_ICON,
   KG_SPECIAL_LABEL,
-  KG_SUIT_ICON,
   KG_SUIT_LABEL,
   kgBidHint,
   kgCardLabel,
@@ -27,35 +25,47 @@ interface SkullKingBoardProps {
   onPlay: (index: number) => void;
 }
 
-// 무늬 아이콘·이름 — 특수 카드('' 무늬)에도 안전하게 접근한다
-const suitIcon = (suit: KGSuit): string =>
-  suit ? KG_SUIT_ICON[suit] : '';
+// 무늬 이름 — 특수 카드('' 무늬)에도 안전하게 접근한다
 const suitLabel = (suit: KGSuit): string =>
   suit ? KG_SUIT_LABEL[suit] : '';
 
-// 카드 한 장 — 숫자는 색+숫자, 특수는 이모지
-function KGCardFace({
-  card,
-  size = 'md',
-}: {
-  card: KGCard;
-  size?: 'sm' | 'md';
-}) {
-  const cls =
-    card.kind === 'number' ? `suit-${card.suit}` : `kind-${card.kind}`;
+// 카드 면 클래스 — 숫자 카드는 무늬 색, 특수 카드는 종류 색. 탈출은 흰 종이다.
+const kgCardClass = (card: KGCard): string =>
+  [
+    'play-card',
+    'kg-card',
+    card.kind === 'number' ? `suit-${card.suit}` : `kind-${card.kind}`,
+    card.kind === 'escape' ? 'paper' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+// 카드 얼굴 — 숫자 카드는 왼쪽 위 숫자와 왼쪽 아래 무늬 이름, 특수 카드는 왼쪽 위 이름
+function KGCardBody({ card }: { card: KGCard }) {
+  return card.kind === 'number' ? (
+    <>
+      <span className="play-card-index">{card.rank}</span>
+      <span className="play-card-note">{suitLabel(card.suit)}</span>
+    </>
+  ) : (
+    <span className="play-card-name">{KG_SPECIAL_LABEL[card.kind]}</span>
+  );
+}
+
+// 트릭에 놓인 카드 한 장
+function KGCardFace({ card }: { card: KGCard }) {
   return (
-    <span className={`kg-card ${size} ${cls}`}>
-      {card.kind === 'number' ? (
-        <>
-          <span className="kg-card-suit">{suitIcon(card.suit)}</span>
-          <span className="kg-card-rank">{card.rank}</span>
-        </>
-      ) : (
-        <>
-          <span className="kg-card-icon">{KG_SPECIAL_ICON[card.kind]}</span>
-          <span className="kg-card-name">{KG_SPECIAL_LABEL[card.kind]}</span>
-        </>
-      )}
+    <span className={kgCardClass(card)}>
+      <KGCardBody card={card} />
+    </span>
+  );
+}
+
+// 직전 트릭의 작은 카드 — 숫자나 이름 한 줄
+function KGMiniCard({ card }: { card: KGCard }) {
+  return (
+    <span className={`${kgCardClass(card)} mini`}>
+      {card.kind === 'number' ? card.rank : KG_SPECIAL_LABEL[card.kind]}
     </span>
   );
 }
@@ -77,21 +87,21 @@ function toastText(event: KGEvent, game: KGGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'round_start':
-      return `🃏 라운드 ${game.round} — 카드를 나눕니다`;
+      return `라운드 ${game.round} 시작`;
     case 'bid':
       return `${name(event.seat)}님이 비드를 제출했습니다`;
     case 'bids_revealed':
-      return '📣 비드 공개!';
+      return '비드를 공개합니다';
     case 'play':
       return `${name(event.seat)}님이 카드를 냈습니다`;
     case 'trick_won':
       return `${name(event.seat)}님이 트릭을 가져갑니다`;
     case 'round_end':
-      return '🧾 라운드 정산';
+      return '라운드 정산';
     case 'auto_bid':
-      return '⏳ 시간 초과 — 비드가 0으로 자동 제출되었습니다';
+      return '시간 초과로 비드 0이 제출되었습니다';
     case 'timeout':
-      return '⏳ 시간이 초과되었습니다';
+      return '시간이 초과되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -199,29 +209,30 @@ export function SkullKingBoard({
   const roundResult = game.roundResult ?? null;
 
   const headline = (() => {
-    if (isRoundEnd) return '🧾 라운드 정산';
+    if (isRoundEnd) return '라운드 정산';
     if (isBidding) {
-      if (isSpectator) return '🤫 전원 비드 제출 중';
-      return bidSubmitted ? '⏳ 다른 참가자를 기다리는 중' : '🎯 비드를 정하세요';
+      if (isSpectator) return '비드를 제출하고 있습니다';
+      return bidSubmitted
+        ? '다른 참가자를 기다리고 있습니다'
+        : '비드를 정하세요';
     }
-    if (isMyTurn) return '🃏 내 차례 — 카드를 내세요';
-    return `${nameOf(game.currentSeat)}님이 카드를 내는 중`;
+    if (isMyTurn) return '내 차례입니다';
+    return `${nameOf(game.currentSeat)}님 차례입니다`;
   })();
 
+  // 지금 할 일 한 가지만 — 규칙 설명은 규칙 팝업에 있다
   const subline = (() => {
-    if (isRoundEnd) return '잠시 후 다음 라운드가 시작됩니다';
-    if (isBidding) {
-      if (isSpectator) return '관전 중 — 비드는 전원 제출 후 공개됩니다';
+    if (isSpectator) return '관전 중입니다. 손패는 보이지 않습니다.';
+    if (isRoundEnd) return '곧 다음 라운드가 시작됩니다';
+    if (isBidding)
       return bidSubmitted
-        ? `내 비드 ${myBid} — 전원이 내면 일괄 공개됩니다`
-        : `이번 라운드에 몇 트릭을 먹을지 0~${game.round} 중에 고르세요`;
-    }
-    if (isSpectator) return '관전 중 — 손패는 보이지 않습니다';
+        ? `내 비드 ${myBid}`
+        : `가져갈 트릭 수를 0~${game.round} 중에 고르세요`;
     if (isMyTurn)
       return game.leadSuit
-        ? `리드 무늬는 ${suitLabel(game.leadSuit)} — 같은 무늬 숫자 카드가 있으면 그 무늬나 특수 카드만 낼 수 있습니다`
-        : '리드입니다 — 어떤 카드든 낼 수 있습니다';
-    return '트릭 승자가 다음 리드를 잡습니다';
+        ? `리드 무늬는 ${suitLabel(game.leadSuit)}입니다`
+        : '어떤 카드든 낼 수 있습니다';
+    return '';
   })();
 
   return (
@@ -235,36 +246,30 @@ export function SkullKingBoard({
       </div>
 
       {/* 상단 — 라운드 / 단계 / 카운트다운 */}
-      <div className={`kg-status-bar ${game.phase}`}>
-        <div className="kg-status-row">
-          <span className="kg-status-chip">
+      <div className="kg-status-bar">
+        <span className="kg-status-title">{headline}</span>
+        <span className="kg-status-meta">
+          <span>
             라운드 {game.round}/{maxRound}
           </span>
-          <span className="kg-status-chip">
-            {isBidding
-              ? '비드'
-              : isRoundEnd
-                ? '정산'
-                : `트릭 ${trick.length}/${players.length}`}
-          </span>
+          {isPlaying && (
+            <span>
+              트릭 {trick.length}/{players.length}
+            </span>
+          )}
           {isPlaying && game.leadSuit && (
-            <span className={`kg-status-chip lead suit-${game.leadSuit}`}>
-              리드 {suitIcon(game.leadSuit)} {suitLabel(game.leadSuit)}
+            <span className={`kg-lead suit-${game.leadSuit}`}>
+              리드 {suitLabel(game.leadSuit)}
             </span>
           )}
           {game.endsAt > 0 && (
             <span className={`kg-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
+              {clock(remaining)}
             </span>
           )}
-        </div>
-        <span className="kg-status-title">{headline}</span>
-        <span className="kg-status-sub">{subline}</span>
+        </span>
+        {subline && <span className="kg-status-sub">{subline}</span>}
       </div>
-
-      {isSpectator && (
-        <div className="kg-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
 
       {/* 비드 단계 — 0~r 숫자 버튼 (제출 후 잠금) */}
       {isBidding && (
@@ -275,7 +280,7 @@ export function SkullKingBoard({
               {bidCount}/{players.length}명 제출
             </span>
           </div>
-          {!isSpectator ? (
+          {!isSpectator && (
             <>
               <div className="kg-bid-grid">
                 {Array.from({ length: game.round + 1 }).map((_, n) => (
@@ -291,16 +296,10 @@ export function SkullKingBoard({
                   </button>
                 ))}
               </div>
-              <p className="kg-bid-hint">
-                {bidSubmitted
-                  ? `제출 완료 — 비드 ${myBid} (${kgBidHint(myBid, game.round)})`
-                  : '정확히 맞히면 크게 얻고, 어긋나면 잃습니다'}
-              </p>
+              {bidSubmitted && myBid >= 0 && (
+                <p className="kg-bid-hint">{kgBidHint(myBid, game.round)}</p>
+              )}
             </>
-          ) : (
-            <p className="kg-bid-hint">
-              전원이 제출하면 비드가 일괄 공개됩니다
-            </p>
           )}
         </div>
       )}
@@ -310,15 +309,13 @@ export function SkullKingBoard({
         <div className="kg-trick-area">
           <div className="kg-section-head">
             <span className="kg-section-title">이번 트릭</span>
-            <span className="kg-section-note">
-              {trick.length === 0
-                ? '아직 낸 카드가 없습니다'
-                : `${trick.length}장`}
-            </span>
+            {trick.length > 0 && (
+              <span className="kg-section-note">{trick.length}장</span>
+            )}
           </div>
           <div className="kg-trick-fan">
             {trick.length === 0 && (
-              <span className="kg-trick-empty">— 리드를 기다리는 중 —</span>
+              <span className="kg-trick-empty">낸 카드가 없습니다</span>
             )}
             {trick.map((t, i) => {
               const spread = (i - (trick.length - 1) / 2) * 5;
@@ -341,16 +338,16 @@ export function SkullKingBoard({
       {(isPlaying || isRoundEnd) && lastTrick && (
         <div key={lastTrickKey} className="kg-last-trick">
           <span className="kg-last-trick-title">
-            🏆 {nameOf(lastTrick.winnerSeat)}님이 트릭 획득
+            {nameOf(lastTrick.winnerSeat)}님이 직전 트릭을 가져갔습니다
           </span>
           <div className="kg-last-trick-cards">
             {lastTrick.cards.map((t, i) => (
               <span
                 key={`${t.seat}-${i}`}
                 className={`kg-last-trick-card ${t.seat === lastTrick.winnerSeat ? 'won' : ''}`}
-                title={`${nameOf(t.seat)} — ${kgCardLabel(t.card)}`}
+                title={`${nameOf(t.seat)} · ${kgCardLabel(t.card)}`}
               >
-                <KGCardFace card={t.card} size="sm" />
+                <KGMiniCard card={t.card} />
               </span>
             ))}
           </div>
@@ -362,11 +359,11 @@ export function SkullKingBoard({
         <div className="kg-round-table">
           <div className="kg-section-head">
             <span className="kg-section-title">라운드 {game.round} 정산</span>
+            {/* 서버 message 는 아래 표와 같은 내용이라 다시 적지 않는다 */}
             <span className="kg-section-note">
-              {roundResult.message ??
-                (game.round < maxRound
-                  ? `다음 라운드는 ${game.round + 1}장`
-                  : '마지막 라운드였습니다')}
+              {game.round < maxRound
+                ? `다음 라운드는 ${game.round + 1}장`
+                : '마지막 라운드입니다'}
             </span>
           </div>
           <div className="kg-table">
@@ -408,12 +405,12 @@ export function SkullKingBoard({
           const offline = !p.connected && !p.bot;
           const bidText =
             p.bid >= 0
-              ? `${p.tricks}/${p.bid}`
+              ? `트릭 ${p.tricks}/${p.bid}`
               : isBidding
                 ? p.bidSubmitted
                   ? '제출 완료'
-                  : '비드 중…'
-                : `${p.tricks}/?`;
+                  : '비드 중'
+                : `트릭 ${p.tricks}/?`;
           return (
             <div
               key={p.seat}
@@ -421,34 +418,30 @@ export function SkullKingBoard({
                 'kg-seat',
                 isMe ? 'me' : '',
                 isPlaying && p.seat === game.currentSeat ? 'active' : '',
-                lastTrick && lastTrick.winnerSeat === p.seat ? 'won' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <div className="kg-seat-head">
                 <span className="kg-seat-name">
-                  {isPlaying && p.seat === game.currentSeat && '▶ '}
                   {p.name}
                   {isMe && ' (나)'}
                 </span>
-                <span className="kg-seat-badges">
-                  {p.bot && <span className="kg-badge">🤖</span>}
-                  {offline && <span className="kg-badge off">끊김</span>}
-                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </div>
               <div className="kg-seat-stats">
+                <span className="kg-stat score" title="총점">
+                  {p.score}점
+                </span>
                 <span
                   className={`kg-stat ${p.bid >= 0 && p.tricks === p.bid ? 'hit' : ''}`}
                   title="획득 트릭 / 비드"
                 >
                   {bidText}
                 </span>
-                <span className="kg-stat score" title="총점">
-                  {p.score}점
-                </span>
                 <span className="kg-stat" title="남은 손패">
-                  🂠 {p.handCount}
+                  손패 {p.handCount}장
                 </span>
               </div>
             </div>
@@ -461,13 +454,9 @@ export function SkullKingBoard({
         <div className="kg-my-hand">
           <div className="kg-section-head">
             <span className="kg-section-title">내 손패</span>
-            <span className="kg-section-note">
-              {yourHand.length > 0
-                ? isMyTurn
-                  ? '카드를 눌러 선택하세요'
-                  : '나만 볼 수 있습니다'
-                : '남은 카드가 없습니다'}
-            </span>
+            {isMyTurn && yourHand.length > 0 && (
+              <span className="kg-section-note">낼 카드를 고르세요</span>
+            )}
           </div>
           <div className="kg-hand-row">
             {yourHand.map((card, i) => {
@@ -478,10 +467,11 @@ export function SkullKingBoard({
                   key={`${card.kind}-${card.suit}-${card.rank}-${i}`}
                   type="button"
                   className={[
+                    kgCardClass(card),
                     'kg-hand-card',
                     canPlay && ok ? 'selectable' : '',
                     selected === i ? 'selected' : '',
-                    blocked ? 'blocked' : '',
+                    blocked ? 'dimmed' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -493,13 +483,14 @@ export function SkullKingBoard({
                       : kgCardLabel(card)
                   }
                   aria-label={kgCardLabel(card)}
+                  aria-pressed={selected === i}
                 >
-                  <KGCardFace card={card} />
+                  <KGCardBody card={card} />
                 </button>
               );
             })}
             {yourHand.length === 0 && (
-              <span className="kg-hand-empty">— 전부 냈습니다 —</span>
+              <span className="kg-hand-empty">남은 카드가 없습니다</span>
             )}
           </div>
         </div>
@@ -509,7 +500,7 @@ export function SkullKingBoard({
       {selected !== null && canPlay && yourHand[selected] && (
         <div className="kg-confirm-bar">
           <span className="kg-confirm-text">
-            {kgCardLabel(yourHand[selected])} — 낼까요?
+            {kgCardLabel(yourHand[selected])} 카드를 낼까요?
           </span>
           <div className="kg-confirm-actions">
             <button

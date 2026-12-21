@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './KittensWaitingRoom.css';
 
 interface KittensWaitingRoomProps {
@@ -59,6 +60,7 @@ export function KittensWaitingRoom({
     : 0;
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
+  const needMore = Math.max(0, EK_MIN_PLAYERS - filled);
 
   return (
     <div className="ek-waiting">
@@ -78,12 +80,9 @@ export function KittensWaitingRoom({
       )}
 
       <div className="ek-waiting-container">
-        <span className="ek-waiting-mark" aria-hidden="true">
-          💣
-        </span>
         <h1 className="ek-title">익스플로딩 키튼</h1>
         <p className="ek-subtitle">
-          폭탄을 피해 끝까지 살아남기 · {EK_MIN_PLAYERS}~{EK_MAX_PLAYERS}인
+          {GAMES.kittens.tag} · {GAMES.kittens.players}
         </p>
 
         {!hasJoined ? (
@@ -117,39 +116,22 @@ export function KittensWaitingRoom({
         ) : (
           <div className="ek-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
-
-            {/* 규칙 요약 — 폭탄과 해체, 그리고 안돼만 먼저 못 박는다 */}
-            <div className="ek-rule-card">
-              <p className="ek-rule-line">
-                차례마다 카드를 원하는 만큼 내고 <strong>덱에서 1장을 뽑으면
-                차례가 끝납니다</strong>
-              </p>
-              <p className="ek-rule-line">
-                💣 폭탄을 뽑았는데 🛡 해체가 없으면 <strong>탈락</strong>
-                입니다. 해체를 쓰면 폭탄을 덱 아무 곳에 몰래 되꽂습니다.
-              </p>
-              <p className="ek-rule-line muted">
-                🚫 안돼는 남이 낸 기능 카드를 무효로 만듭니다. 안돼 위에 안돼를
-                겹칠 수 있고, 겹친 수가 짝수면 원래 효과가 살아납니다.
-              </p>
-            </div>
-
             <ul className="ek-seat-list">
               {Array.from({ length: EK_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="ek-seat-item">
                     <span className="ek-seat-item-name">
-                      {seat === hostSeat && <span className="ek-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`ek-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="ek-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -157,14 +139,10 @@ export function KittensWaitingRoom({
 
             <p className="ek-waiting-hint">
               {filled}/{EK_MAX_PLAYERS}명
-              {filled < EK_MIN_PLAYERS
-                ? ` · ${EK_MIN_PLAYERS}명부터 시작할 수 있습니다`
-                : ` · 폭탄은 인원보다 1장 적게 들어갑니다 (지금 ${Math.max(
-                    0,
-                    filled - 1,
-                  )}장)`}
+              {needMore > 0
+                ? ` · 시작까지 ${needMore}명 더 필요합니다`
+                : ' · 호스트가 시작할 수 있습니다'}
             </p>
-
             {isHost ? (
               <div className="ek-host-actions">
                 <button
@@ -181,14 +159,13 @@ export function KittensWaitingRoom({
                     className="ek-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="ek-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

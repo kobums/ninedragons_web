@@ -30,7 +30,7 @@ function deriveWinnerSeat(game: LVGameState, result: LVGameOverPayload | null): 
   return best;
 }
 
-// 단판 승부 결과 화면 — 사설 방이면 같은 방 재대결, 아니면 "새 게임 찾기"만.
+// 단판 승부 결과 화면 — 사설 방이면 같은 방 재대결, 아니면 "게임 선택으로"만.
 export function LoveLetterGameOver({
   game,
   result,
@@ -51,32 +51,25 @@ export function LoveLetterGameOver({
   return (
     <div className="lv-game-over">
       <div className="lv-game-over-container">
-        <span className="lv-over-mark">💌</span>
-        <h1 className="lv-over-title">
-          {winnerName}님이 마음을 얻었습니다
-        </h1>
-        <p className="lv-over-sub">
-          목표 ❤️ {game.targetTokens}개 달성 · 게임 종료
-        </p>
+        <h1 className="lv-over-title">{winnerName}님 승리</h1>
         {game.yourSeat >= 0 && (
           <p className={`lv-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         <ul className="lv-over-roster">
           {standings.map((p) => (
-            <li
-              key={p.seat}
-              className={`lv-over-row ${p.seat === winnerSeat ? 'winner' : ''}`}
-            >
+            <li key={p.seat} className="lv-over-row">
               <span className="lv-over-name">
-                {p.seat === winnerSeat && '👑 '}
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="lv-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {p.seat === winnerSeat && <span className="ui-tag">승리</span>}
               </span>
-              <span className="lv-over-tokens">❤️ {p.tokens}</span>
+              <span className="lv-over-tokens">토큰 {p.tokens}</span>
             </li>
           ))}
         </ul>
@@ -91,12 +84,12 @@ export function LoveLetterGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="lv-primary-button"
+          className="lv-ghost-button"
           onClick={onFindNewGame}
         >
           새 게임 찾기

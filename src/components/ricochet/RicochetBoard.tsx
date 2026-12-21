@@ -13,7 +13,6 @@ import {
   RR_COLORS,
   RR_COLOR_GLYPH,
   RR_COLOR_LABEL,
-  RR_COLOR_MARK,
   RR_DIRS,
   RR_DIR_ARROW,
   RR_DIR_LABEL,
@@ -59,7 +58,7 @@ function toastText(event: RREvent, game: RRGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'goal_start':
-      return `🎯 ${game.goalIndex + 1}번째 목표가 열렸습니다`;
+      return `${game.goalIndex + 1}번째 목표가 열렸습니다`;
     case 'bid':
       return `${name(event.seat)}님이 외쳤습니다`;
     case 'demo_start':
@@ -67,7 +66,7 @@ function toastText(event: RREvent, game: RRGameState): string {
     case 'pass':
       return `${name(event.seat)}님이 증명을 포기했습니다`;
     case 'timeout':
-      return '⏳ 시간이 지나 다음 목표로 넘어갑니다';
+      return '시간이 지나 다음 목표로 넘어갑니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -82,6 +81,11 @@ const clock = (ms: number) => {
   if (s < 60) return `${s}초`;
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+// 칸 이름(A1~P16) 뒤에 붙는 조사 — 행 번호를 읽었을 때 받침이 있으면 '으로'
+// (삼·육·십·십삼·십육). ㄹ 받침(일·칠·팔)은 '로' 다.
+const toParticle = (row: number) =>
+  [3, 6, 10, 13, 16].includes(row) ? '으로' : '로';
 
 // 칸의 벽 비트 → 굵은 선. 네 방향이 겹칠 수 있어 box-shadow 를 합쳐 쓴다.
 const wallShadow = (bits: number, px: number): string => {
@@ -179,7 +183,7 @@ export function RicochetBoard({
   }, []);
   const wallPx = Math.max(2, Math.round(cell * 0.14));
   // 칸이 아주 작아지면(280px 화면) 한글 글자가 뭉개진다 — 그때는 색마다 다른
-  // 무늬로 바꿔 단다. 어느 쪽이든 색만으로 구분되지는 않는다.
+  // 도형(CSS)으로 바꿔 단다. 어느 쪽이든 색만으로 구분되지는 않는다.
   const tinyCells = cell < 18;
 
   const isDemoPhase = game.phase === 'demo';
@@ -302,33 +306,30 @@ export function RicochetBoard({
   const headline = (() => {
     switch (game.phase) {
       case 'thinking':
-        return '🎯 푸는 중 — 몇 수에 되는지 찾아 외치세요';
+        return '몇 수에 되는지 찾아 외치세요';
       case 'bidding':
-        return `⏱ 외침 접수 중 — 최저 ${lowestBid ?? 0}수`;
+        return `외침 접수 중 · 최저 ${lowestBid ?? 0}수`;
       case 'demo':
         return isMyDemo
-          ? `🤖 내 증명 — 외친 ${declared ?? 0}수 안에 목표까지`
-          : `🤖 ${nameOf(game.demoSeat)}님이 증명 중입니다`;
+          ? '내 증명 차례입니다'
+          : `${nameOf(game.demoSeat)}님이 증명 중입니다`;
       case 'goal_end':
-        return '🎯 목표 정리 중 — 곧 다음 판이 열립니다';
+        return '다음 목표를 준비 중입니다';
       default:
         return '리코셰 로봇';
     }
   })();
 
+  // 지금 할 일 한 문장. 할 일이 없으면 비운다.
   const subline = (() => {
-    if (isSpectator) return '관전 중 — 판과 외침을 볼 수 있지만 참여할 수는 없습니다';
+    if (isSpectator) return '관전 중입니다';
     switch (game.phase) {
-      case 'thinking':
-        return '로봇을 눌러 갈 수 있는 곳을 미리 보고, 수를 세어 외치세요';
       case 'bidding':
-        return '카운트다운이 끝나면 가장 낮게 외친 사람이 증명합니다';
+        return '시간이 끝나면 가장 낮게 외친 사람이 증명합니다';
       case 'demo':
-        return isMyDemo
-          ? '되돌리기로 얼마든지 고쳐도 됩니다 — 제출할 때만 판정합니다'
-          : '실패하면 그다음으로 낮게 외친 사람이 증명합니다';
+        return isMyDemo ? `${declared ?? 0}수 안에 목표에 닿으세요` : '';
       default:
-        return '로봇은 벽이나 다른 로봇에 막힐 때까지 미끄러집니다';
+        return '';
     }
   })();
 
@@ -349,47 +350,60 @@ export function RicochetBoard({
         })}
       </div>
 
-      {/* 상단 — 진행 / 단계 / 카운트다운 */}
-      <div className={`rr-status-bar ${game.phase}`}>
-        <div className="rr-status-row">
-          <span className="rr-status-chip">
-            목표 {Math.min(game.goalIndex + 1, game.goalTotal)}/{game.goalTotal}
+      {/* 상단 — 지금 단계 · 남은 시간 · 몇 번째 목표 · 목표 로봇과 칸 */}
+      <div className="rr-status">
+        <span className="rr-status-title">
+          {headline}
+          {game.endsAt > 0 && (
+            <span
+              className={`rr-deadline ${remaining <= 10_000 ? 'urgent' : ''}`}
+            >
+              {clock(remaining)}
+            </span>
+          )}
+        </span>
+        {subline && <span className="rr-status-sub">{subline}</span>}
+        <span className="rr-status-meta">
+          <span>
+            목표{' '}
+            <b>
+              {Math.min(game.goalIndex + 1, game.goalTotal)}/{game.goalTotal}
+            </b>
           </span>
           {goal && (
-            <span className={`rr-status-goal rr-c-${goal.color}`}>
-              🎯 {RR_COLOR_LABEL[goal.color]} → {rrCellLabel(goal)}
+            <span className="rr-status-goal">
+              <span className={`rr-robot sm rr-c-${goal.color}`}>
+                {RR_COLOR_GLYPH[goal.color]}
+              </span>
+              <b>
+                {RR_COLOR_LABEL[goal.color]} 로봇을 {rrCellLabel(goal)}
+                {toParticle(goal.r + 1)}
+              </b>
             </span>
           )}
-          {game.endsAt > 0 && (
-            <span className={`rr-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
-            </span>
-          )}
-        </div>
-        <span className="rr-status-title">{headline}</span>
-        <span className="rr-status-sub">{subline}</span>
+        </span>
       </div>
 
-      {/* 외침 현황 — 낮은 순. 전원 공개다. */}
+      {/* 외침 현황 — 낮은 순. 전원 공개다. 지금 증명하는 사람은 테두리로 표시한다. */}
       <div className="rr-bids">
         <span className="rr-bids-label">외침</span>
         {bids.length === 0 ? (
-          <span className="rr-bids-empty">아직 아무도 외치지 않았습니다</span>
+          <span className="rr-bids-empty">아직 없습니다</span>
         ) : (
           <ul className="rr-bid-list">
             {bids.map((bid, i) => (
               <li
                 key={bid.seat}
-                className={`rr-bid ${i === 0 ? 'lowest' : ''} ${
+                className={`rr-bid ${
                   bid.seat === game.demoSeat ? 'demoing' : ''
                 } ${bid.seat === game.yourSeat ? 'mine' : ''}`}
               >
                 <span className="rr-bid-name">
-                  {i === 0 && '🥇 '}
                   {nameOf(bid.seat)}
                   {bid.seat === game.yourSeat && ' (나)'}
                 </span>
-                <strong className="rr-bid-moves">{bid.moves}수</strong>
+                <span className="rr-bid-moves">{bid.moves}수</span>
+                {i === 0 && <span className="ui-tag">최저</span>}
               </li>
             ))}
           </ul>
@@ -398,22 +412,15 @@ export function RicochetBoard({
 
       {/* 직전 증명 결과 — 자리를 늘 비워 둬 아래가 밀리지 않는다 */}
       <div className="rr-last-slot">
-        {game.lastResult ? (
-          <div
-            className={`rr-last ${game.lastResult.ok ? 'ok' : 'fail'}`}
-            role="status"
-          >
-            <strong>{game.lastResult.name || nameOf(game.lastResult.seat)}</strong>
+        {game.lastResult && (
+          <div className="rr-last" role="status">
+            <b>{game.lastResult.name || nameOf(game.lastResult.seat)}</b>
             <span>
               {game.lastResult.message ??
                 `${game.lastResult.moves}수 증명 ${
-                  game.lastResult.ok ? '성공 — 목표 획득' : '실패'
+                  game.lastResult.ok ? '성공' : '실패'
                 }`}
             </span>
-          </div>
-        ) : (
-          <div className="rr-last idle">
-            로봇은 벽이나 다른 로봇에 막힐 때까지 미끄러집니다
           </div>
         )}
       </div>
@@ -445,9 +452,7 @@ export function RicochetBoard({
                       aria-hidden="true"
                     >
                       {!robot && (
-                        <span className="rr-goal-mark">
-                          {RR_COLOR_MARK[goal.color]}
-                        </span>
+                        <span className={`rr-mark rr-m-${goal.color}`} />
                       )}
                     </span>
                   )}
@@ -457,9 +462,11 @@ export function RicochetBoard({
                         selected === robot ? 'sel' : ''
                       }`}
                     >
-                      {tinyCells
-                        ? RR_COLOR_MARK[robot]
-                        : RR_COLOR_GLYPH[robot]}
+                      {tinyCells ? (
+                        <span className={`rr-mark rr-m-${robot}`} />
+                      ) : (
+                        RR_COLOR_GLYPH[robot]
+                      )}
                     </span>
                   )}
                   {!robot && ghostDir && selected && (
@@ -529,7 +536,7 @@ export function RicochetBoard({
               >
                 <span className="rr-robot sm">{RR_COLOR_GLYPH[color]}</span>
                 <span className="rr-pick-where">
-                  {at ? rrCellLabel(at) : '—'}
+                  {at ? rrCellLabel(at) : '없음'}
                 </span>
               </button>
             );
@@ -558,12 +565,7 @@ export function RicochetBoard({
           })}
         </div>
 
-        {!selected && (
-          <p className="rr-hint">
-            로봇을 누르면 네 방향으로 어디까지 미끄러지는지 고스트로 미리
-            보여줍니다
-          </p>
-        )}
+        {!selected && <p className="rr-hint">움직일 로봇을 고르세요</p>}
 
         {/* 이동 기록 + 실행 취소 */}
         {!isSpectator && (
@@ -571,7 +573,7 @@ export function RicochetBoard({
             <span className="rr-move-count">
               {isMyDemo ? '증명' : '연습'} {moves.length}수
               {declared !== null && isMyDemo ? ` / 외침 ${declared}수` : ''}
-              {reached && <span className="rr-reached"> · 목표 도달 ✓</span>}
+              {reached && ' · 목표 도달'}
             </span>
             <div className="rr-move-actions">
               <button
@@ -580,7 +582,7 @@ export function RicochetBoard({
                 onClick={handleUndo}
                 disabled={moves.length === 0}
               >
-                ↶ 되돌리기
+                되돌리기
               </button>
               <button
                 type="button"
@@ -596,20 +598,17 @@ export function RicochetBoard({
 
         {!isSpectator && moves.length > 0 && !isMyDemo && (
           <p className="rr-hint">
-            연습 이동입니다 — 실제 판은 그대로이고 아무에게도 보이지 않습니다
+            연습 이동은 다른 사람에게 보이지 않습니다
           </p>
         )}
       </div>
 
       {/* 하단 — 증명 제출 또는 외침 입력 (관전자에게는 아무것도 없다) */}
       {!isSpectator && isMyDemo && (
-        <div className="rr-action-bar demo">
-          <p className="rr-action-title">
-            외친 {declared ?? 0}수 이하로 목표에 닿으면 성공입니다
-          </p>
+        <div className="rr-action-bar">
           {declared !== null && moves.length > declared && (
             <p className="rr-action-warn">
-              외침보다 {moves.length - declared}수 많습니다 — 되돌리기로 줄이세요
+              외침보다 {moves.length - declared}수 많습니다
             </p>
           )}
           <div className="rr-action-buttons">
@@ -634,11 +633,9 @@ export function RicochetBoard({
       )}
 
       {!isSpectator && !isMyDemo && (game.phase === 'thinking' || game.phase === 'bidding') && (
-        <div className="rr-action-bar bid">
+        <div className="rr-action-bar">
           <p className="rr-action-title">
-            {myBid
-              ? `내 외침 ${myBid.moves}수 — 더 낮게 다시 외칠 수 있습니다`
-              : '몇 수에 풀 수 있습니까?'}
+            {myBid ? `내 외침 ${myBid.moves}수` : '몇 수에 풀 수 있습니까?'}
           </p>
           {canBidAtAll ? (
             <>
@@ -681,13 +678,13 @@ export function RicochetBoard({
                     className="rr-ghost-button"
                     onClick={() => onBid(moves.length)}
                   >
-                    연습한 {moves.length}수로 외치기
+                    연습한 {moves.length}수 외치기
                   </button>
                 )}
               </div>
               {lowestBid !== null && (
                 <p className="rr-action-note">
-                  지금 최저는 {lowestBid}수 — {maxBid}수 이하로만 외칠 수 있습니다
+                  {maxBid}수 이하로만 외칠 수 있습니다
                 </p>
               )}
             </>
@@ -701,6 +698,7 @@ export function RicochetBoard({
 
       {/* 점수 — 획득한 목표 카드 수 */}
       <div className="rr-scores">
+        <span className="rr-bids-label">점수</span>
         {players.map((p) => (
           <span
             key={p.seat}
@@ -708,10 +706,13 @@ export function RicochetBoard({
               p.connected ? '' : 'off'
             }`}
           >
-            {p.name}
-            {p.bot && ' 🤖'}
-            {p.seat === game.yourSeat && ' (나)'}
-            <strong>{p.score}</strong>
+            <span className="rr-score-name">
+              {p.name}
+              {p.seat === game.yourSeat && ' (나)'}
+            </span>
+            {p.bot && <span className="ui-tag">봇</span>}
+            {!p.connected && !p.bot && <span className="ui-tag">끊김</span>}
+            <span className="rr-score-value">{p.score}</span>
           </span>
         ))}
       </div>

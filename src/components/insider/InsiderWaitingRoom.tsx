@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './InsiderWaitingRoom.css';
 
 interface InsiderWaitingRoomProps {
@@ -60,9 +61,15 @@ export function InsiderWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, ID_MIN_PLAYERS - filled);
+  // 최대 8인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 4줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    ID_MAX_PLAYERS,
+    Math.max(filled + 1, ID_MIN_PLAYERS),
+  );
 
   return (
-    <div className="id-scope id-waiting">
+    <div className="id-waiting">
       {toasts.length > 0 && (
         <div className="id-waiting-toasts">
           {toasts.map((t) => (
@@ -79,7 +86,9 @@ export function InsiderWaitingRoom({
       )}
       <div className="id-waiting-container">
         <h1 className="id-title">인사이더</h1>
-        <p className="id-subtitle">🕵 정체 은닉 스무고개 · 4~8인</p>
+        <p className="id-subtitle">
+          {GAMES.insider.tag} · {GAMES.insider.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="id-join-form">
@@ -95,7 +104,7 @@ export function InsiderWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="id" />
+            <RoomJoinControls join={roomJoin} idPrefix="id" />
             <button
               type="submit"
               className="id-primary-button"
@@ -111,23 +120,23 @@ export function InsiderWaitingRoom({
           <p className="id-waiting-hint">입장 중...</p>
         ) : (
           <div className="id-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="id-seat-list">
-              {Array.from({ length: ID_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="id-seat-item">
                     <span className="id-seat-item-name">
-                      {seat === hostSeat && <span className="id-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`id-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="id-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,9 +157,7 @@ export function InsiderWaitingRoom({
                   onClick={onStart}
                   disabled={filled < ID_MIN_PLAYERS}
                 >
-                  {filled < ID_MIN_PLAYERS
-                    ? `${ID_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < ID_BOT_FILL_TARGET && (
                   <button
@@ -158,14 +165,13 @@ export function InsiderWaitingRoom({
                     className="id-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({ID_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="id-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

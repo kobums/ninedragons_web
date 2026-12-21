@@ -1,4 +1,4 @@
-/* 바퀴벌레 포커 대기실 — 크림 종이 결 (nt-waiting 결, tokens.css 토큰만 사용) */
+/* 바퀴벌레 포커 대기실 — 파치먼트 패널 하나에 흰 좌석 줄 (tokens.css 토큰만 사용) */
 
 .cr-waiting {
   min-height: 100vh;
@@ -13,10 +13,10 @@
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .cr-title {
@@ -26,12 +26,14 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .cr-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .cr-join-form,
@@ -47,7 +49,7 @@
 
 .cr-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -64,19 +66,15 @@
 }
 
 .cr-primary-button {
-  min-height: 44px;
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.cr-primary-button:not(:disabled):active {
-  background: var(--color-primary-active);
 }
 
 .cr-primary-button:disabled {
@@ -86,12 +84,12 @@
 }
 
 .cr-ghost-button {
-  min-height: 44px;
   padding: 11px;
+  min-height: 44px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -108,28 +106,28 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .cr-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .cr-seat-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
@@ -141,10 +139,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cr-crown {
-  font-size: var(--text-body-sm);
 }
 
 .cr-dot {
@@ -166,6 +160,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -193,12 +188,11 @@
 }
 
 .cr-waiting-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
+  border: none;
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }

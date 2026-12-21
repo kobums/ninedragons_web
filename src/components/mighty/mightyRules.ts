@@ -18,14 +18,6 @@ export const BID_SUIT_LABEL: Record<MTBidSuit, string> = {
   N: '노기루',
 };
 
-export const SUIT_NAME_KO: Record<MTBidSuit, string> = {
-  S: '스페이드',
-  D: '다이아',
-  C: '클로버',
-  H: '하트',
-  N: '노기루',
-};
-
 export const isRedSuit = (suit: MTSuit): boolean => suit === 'D' || suit === 'H';
 
 export const isJoker = (card: MTCard): boolean => card === 'JK';

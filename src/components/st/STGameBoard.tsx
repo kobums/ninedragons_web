@@ -200,42 +200,40 @@ export function STGameBoard({
 
   const statusText = (() => {
     if (!isMyTurn) {
-      if (game.phase === 'claim') return `${opponentName}님이 돌을 가져가는 중...`;
+      if (game.phase === 'claim') return `${opponentName}님이 돌을 가져가고 있습니다`;
       if (game.phase === 'recruiter_draw' || game.phase === 'recruiter_return') {
-        return `${opponentName}님이 모병관을 쓰는 중...`;
+        return `${opponentName}님이 모병관을 쓰고 있습니다`;
       }
-      if (game.phase === 'draw') return `${opponentName}님이 카드를 뽑는 중...`;
-      return `${opponentName}님의 차례입니다`;
+      if (game.phase === 'draw') return `${opponentName}님이 카드를 뽑고 있습니다`;
+      return `${opponentName}님 차례입니다`;
     }
     switch (game.phase) {
       case 'claim':
-        return '가져올 수 있는 돌이 있습니다! 돌을 누르거나 턴을 마치세요';
+        return '가져올 돌을 누르거나 턴을 마치세요';
       case 'draw':
-        return '뽑을 덱을 선택하세요';
+        return '뽑을 덱을 고르세요';
       case 'recruiter_draw':
-        return `모병관: 뽑을 덱을 선택하세요 (${game.recruiterDraws}장 남음)`;
+        return `뽑을 덱을 고르세요 · ${game.recruiterDraws}장 남음`;
       case 'recruiter_return':
-        return `모병관: 덱 밑으로 돌려보낼 카드를 손패에서 고르세요 (${game.recruiterReturns}장)`;
+        return `덱 밑으로 돌려보낼 카드를 고르세요 · ${game.recruiterReturns}장 남음`;
       default:
         break;
     }
     if (targeting) {
       switch (targeting.kind) {
         case 'banshee':
-          return '밴시: 버릴 상대 카드를 선택하세요';
+          return '버릴 상대 카드를 고르세요';
         case 'strategist-src':
-          return '전략가: 옮길 내 카드를 선택하세요';
+          return '옮길 내 카드를 고르세요';
         case 'strategist-dst':
-          return '전략가: 옮길 돌을 누르거나 버리세요';
+          return '옮길 돌을 누르거나 버리세요';
         case 'traitor-src':
-          return '배신자: 데려올 상대 클랜 카드를 선택하세요';
+          return '데려올 상대 클랜 카드를 고르세요';
         case 'traitor-dst':
-          return '배신자: 내 쪽 어느 돌에 놓을지 누르세요';
+          return '카드를 놓을 돌을 고르세요';
       }
     }
-    return selectedHandIndex === null
-      ? '손패에서 카드를 선택하세요'
-      : '카드를 놓을 돌을 선택하세요';
+    return selectedHandIndex === null ? '낼 카드를 고르세요' : '카드를 놓을 돌을 고르세요';
   })();
 
   const showDeckButtons =
@@ -254,14 +252,15 @@ export function STGameBoard({
 
   return (
     <div className="st-board">
+      <p className={`st-status-text${isMyTurn ? ' my-turn' : ''}`}>{statusText}</p>
+
       {/* 상대 정보 */}
-      <div className="st-player-bar st-opponent-bar">
+      <div className={`st-player-bar st-opponent-bar${!isMyTurn ? ' active' : ''}`}>
         <div className="st-player-info">
-          <span className={`st-turn-dot${!isMyTurn ? ' active' : ''}`} />
           <span className="st-player-name">{opponentName}</span>
           <span className="st-player-meta">손패 {game.opponentHandCount}장</span>
           {game.tacticMode && (
-            <span className="st-player-meta">전술 {game.oppPlayedTactics}</span>
+            <span className="st-player-meta">전술 {game.oppPlayedTactics}장</span>
           )}
         </div>
         <div className="st-player-stones">돌 {game.oppStoneCount}개</div>
@@ -321,7 +320,7 @@ export function STGameBoard({
                 disabled={!playable && !claimNow && !destNow}
                 onClick={() => handleStoneClick(stone.index)}
               >
-                {claimNow ? '획득!' : stone.index + 1}
+                {claimNow ? '획득' : stone.index + 1}
                 {(stone.blind || stone.mud) && (
                   <span className="st-stone-badge">
                     {stone.blind ? '합' : ''}
@@ -356,7 +355,7 @@ export function STGameBoard({
             className="st-discard-toggle"
             onClick={() => setShowDiscard(!showDiscard)}
           >
-            버린 카드 {discard.length}장 {showDiscard ? '▾' : '▸'}
+            버린 카드 {discard.length}장 {showDiscard ? '접기' : '보기'}
           </button>
           {showDiscard && (
             <div className="st-discard-cards">
@@ -368,11 +367,10 @@ export function STGameBoard({
         </div>
       )}
 
-      {/* 상태 안내 + 행동 버튼 */}
+      {/* 행동 버튼 */}
       <div className="st-status-row">
-        <span className="st-status-text">{statusText}</span>
         {game.phase === 'claim' && isMyTurn && (
-          <button type="button" className="st-action-button" onClick={onEndTurn}>
+          <button type="button" className="st-action-button primary" onClick={onEndTurn}>
             턴 마치기
           </button>
         )}
@@ -388,7 +386,7 @@ export function STGameBoard({
         {targeting && (
           <button
             type="button"
-            className="st-action-button ghost"
+            className="st-action-button"
             onClick={() => {
               setTargeting(null);
               setSelectedHandIndex(null);
@@ -398,7 +396,7 @@ export function STGameBoard({
           </button>
         )}
         {game.canPass && isMyTurn && game.phase === 'play' && (
-          <button type="button" className="st-action-button ghost" onClick={onPass}>
+          <button type="button" className="st-action-button" onClick={onPass}>
             패스
           </button>
         )}
@@ -413,30 +411,32 @@ export function STGameBoard({
             disabled={game.deckCount === 0}
             onClick={() => handleDeckPick('clan')}
           >
-            클랜 덱 ({game.deckCount})
+            클랜 덱 {game.deckCount}장
           </button>
           <button
             type="button"
-            className="st-deck-button tactic"
+            className="st-deck-button"
             disabled={game.tacticDeckCount === 0}
             onClick={() => handleDeckPick('tactic')}
           >
-            전술 덱 ({game.tacticDeckCount})
+            전술 덱 {game.tacticDeckCount}장
           </button>
         </div>
       )}
 
+      {!showDeckButtons && (
+        <p className="st-deck-info">
+          클랜 덱 {game.deckCount}장
+          {game.tacticMode && ` · 전술 덱 ${game.tacticDeckCount}장`}
+        </p>
+      )}
+
       {/* 내 정보 + 손패 */}
-      <div className="st-player-bar st-your-bar">
+      <div className={`st-player-bar st-your-bar${isMyTurn ? ' active' : ''}`}>
         <div className="st-player-info">
-          <span className={`st-turn-dot${isMyTurn ? ' active' : ''}`} />
           <span className="st-player-name">{yourName} (나)</span>
-          <span className="st-player-meta">덱 {game.deckCount}장</span>
           {game.tacticMode && (
-            <>
-              <span className="st-player-meta">전술덱 {game.tacticDeckCount}장</span>
-              <span className="st-player-meta">전술 {game.yourPlayedTactics}</span>
-            </>
+            <span className="st-player-meta">전술 {game.yourPlayedTactics}장</span>
           )}
         </div>
         <div className="st-player-stones">돌 {game.yourStoneCount}개</div>

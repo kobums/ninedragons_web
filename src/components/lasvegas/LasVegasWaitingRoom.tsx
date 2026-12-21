@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './LasVegasWaitingRoom.css';
 
 interface LasVegasWaitingRoomProps {
@@ -79,7 +80,9 @@ export function LasVegasWaitingRoom({
       )}
       <div className="vg-waiting-container">
         <h1 className="vg-title">라스베가스</h1>
-        <p className="vg-subtitle">🎰 주사위로 지폐를 쓸어 담는 배치 경쟁 · 2~5인</p>
+        <p className="vg-subtitle">
+          {GAMES.lasvegas.tag} · {GAMES.lasvegas.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="vg-join-form">
@@ -95,7 +98,7 @@ export function LasVegasWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="vg" />
+            <RoomJoinControls join={roomJoin} idPrefix="vg" />
             <button
               type="submit"
               className="vg-primary-button"
@@ -111,23 +114,23 @@ export function LasVegasWaitingRoom({
           <p className="vg-waiting-hint">입장 중...</p>
         ) : (
           <div className="vg-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="vg-seat-list">
               {Array.from({ length: VG_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="vg-seat-item">
                     <span className="vg-seat-item-name">
-                      {seat === hostSeat && <span className="vg-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`vg-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="vg-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,9 +151,7 @@ export function LasVegasWaitingRoom({
                   onClick={onStart}
                   disabled={filled < VG_MIN_PLAYERS}
                 >
-                  {filled < VG_MIN_PLAYERS
-                    ? '2명 이상 모여야 합니다'
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < VG_BOT_FILL_TARGET && (
                   <button
@@ -158,14 +159,13 @@ export function LasVegasWaitingRoom({
                     className="vg-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 바로 시작 ({VG_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="vg-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

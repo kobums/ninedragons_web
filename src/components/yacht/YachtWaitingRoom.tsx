@@ -8,6 +8,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './YachtWaitingRoom.css';
 
 interface YachtWaitingRoomProps {
@@ -75,7 +76,9 @@ export function YachtWaitingRoom({
       )}
       <div className="yt-waiting-container">
         <h1 className="yt-title">요트 다이스</h1>
-        <p className="yt-subtitle">🎲 주사위 족보 대결 · 2~4인</p>
+        <p className="yt-subtitle">
+          {GAMES.yacht.tag} · {GAMES.yacht.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="yt-join-form">
@@ -114,16 +117,16 @@ export function YachtWaitingRoom({
                 return p ? (
                   <li key={seat} className="yt-seat-item">
                     <span className="yt-seat-item-name">
-                      {seat === hostSeat && <span className="yt-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`yt-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="yt-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -144,9 +147,7 @@ export function YachtWaitingRoom({
                   onClick={onStart}
                   disabled={filled < YT_MIN_PLAYERS}
                 >
-                  {filled < YT_MIN_PLAYERS
-                    ? '2명 이상 모여야 합니다'
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < YT_MAX_PLAYERS && (
                   <button
@@ -154,14 +155,13 @@ export function YachtWaitingRoom({
                     className="yt-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="yt-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

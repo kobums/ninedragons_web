@@ -1,4 +1,4 @@
-/* 차오차오 대기실 — 크림 종이 결 (nt-waiting 결, tokens.css 토큰만 사용) */
+/* 차오차오 대기실 (tokens.css 토큰만 사용) */
 
 .cc-waiting {
   min-height: 100vh;
@@ -13,10 +13,10 @@
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .cc-title {
@@ -26,12 +26,14 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .cc-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .cc-join-form,
@@ -47,7 +49,7 @@
 
 .cc-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -67,7 +69,7 @@
   min-height: 44px;
   padding: 13px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
@@ -91,7 +93,7 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -108,28 +110,28 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .cc-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .cc-seat-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
@@ -141,10 +143,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cc-crown {
-  font-size: var(--text-body-sm);
 }
 
 .cc-dot {
@@ -166,6 +164,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -193,14 +192,12 @@
 }
 
 .cc-waiting-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }
 
 /* ---------- 좌석 색 말 토큰 (보드·대기실·종료 공용) ----------
@@ -222,14 +219,14 @@
   --cc-seat: var(--st-clan-3); /* gold */
 }
 
-/* 말 토큰 — 색 원판 (미플 머리 느낌의 살짝 눌린 원) */
+/* 말 토큰 — 색 원판 */
 .cc-pawn {
   display: inline-block;
   width: 14px;
   height: 14px;
   border-radius: var(--radius-full);
   background: var(--cc-seat, var(--color-muted-soft));
-  border: 1px solid rgba(20, 20, 19, 0.3);
-  box-shadow: inset 0 -2px 0 rgba(20, 20, 19, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
 }
