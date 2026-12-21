@@ -17,6 +17,7 @@ import { SpyfallApp } from './components/spyfall/SpyfallApp';
 import { AvalonApp } from './components/avalon/AvalonApp';
 import { LoveLetterApp } from './components/loveletter/LoveLetterApp';
 import { OmokApp } from './components/omok/OmokApp';
+import { SamokApp } from './components/samok/SamokApp';
 import { ReversiApp } from './components/reversi/ReversiApp';
 import { SkullApp } from './components/skull/SkullApp';
 import { CodenamesApp } from './components/codenames/CodenamesApp';
@@ -316,6 +317,10 @@ function App() {
 
   if (selectedGame === 'avalon') {
     return <AvalonApp onBack={handleBackToSelection} />;
+  }
+
+  if (selectedGame === 'samok') {
+    return <SamokApp onBack={handleBackToSelection} />;
   }
 
   if (selectedGame === 'reversi') {
