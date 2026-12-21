@@ -54,7 +54,8 @@ export type GameId =
   | 'avalon'
   | 'reversi'
   | 'samok'
-  | 'numberbaseball';
+  | 'numberbaseball'
+  | 'checkers';
 
 // 게임 카테고리 — 선택 화면 필터 칩. 한 게임이 여러 개를 가질 수 있다.
 // 목록 순서가 곧 칩 표시 순서다.
@@ -806,6 +807,38 @@ export const GAMES: Record<GameId, GameMeta> = {
         items: [
           '3스트라이크를 먼저 만들면 이깁니다. 다만 선공이 맞혀도 후공이 같은 라운드의 추리를 마친 뒤에 판정합니다.',
           '같은 라운드에 둘 다 맞히거나 12라운드까지 아무도 못 맞히면 무승부입니다.',
+        ],
+      },
+    ],
+  },
+  checkers: {
+    mood: 'cream',
+    title: '체커',
+    tag: '클래식 · 2인',
+    description: '대각선으로 움직이며 상대 말을 뛰어넘어 잡는 게임',
+    players: '2인',
+    minPlayers: 2,
+    maxPlayers: 2,
+    categories: ['전략'],
+    duration: '10-20분',
+    wsPath: '/ws/checkers',
+    logPrefix: '[Checkers] WebSocket',
+    sessionKey: 'ck_session_id',
+    rules: [
+      {
+        heading: '진행',
+        items: [
+          '8×8 판의 어두운 칸에 말 12개씩을 놓고 시작합니다 (먼저 입장한 사람이 흑, 흑 선공).',
+          '말은 앞쪽 대각선으로 한 칸 움직입니다. 바로 앞 대각선에 상대 말이 있고 그 너머가 비어 있으면 뛰어넘어 잡습니다.',
+          '잡을 수 있으면 반드시 잡아야 하고, 잡은 말로 또 잡을 수 있으면 끝까지 이어서 잡습니다.',
+          '맞은편 끝 줄에 닿은 말은 킹이 되어 앞뒤 대각선으로 움직입니다. 킹이 되면 그 수는 거기서 끝납니다.',
+        ],
+      },
+      {
+        heading: '승리',
+        items: [
+          '상대 말을 모두 잡거나, 상대가 둘 수 있는 수가 없게 만들면 이깁니다.',
+          '잡기도 말의 전진도 없이 80수가 지나면 무승부입니다.',
         ],
       },
     ],
