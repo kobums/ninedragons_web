@@ -675,6 +675,12 @@ The structural breakpoints that matter for agents: 1440px (content lock), 1068px
 - 아무것도 고르지 않은 화면에는 파란색이 없다.
 - 좁은 화면에서 탭과 인원 줄은 줄을 바꾸지 않고 화면 끝까지 나가며 가로로 민다.
 
+### 파비콘과 앱 아이콘
+
+- 그림은 타일 두 장이다. 공유 이미지(`tools/og-image/og.html`)의 타일과 같은 모양으로, 먹색(`#1d1d1f`) 타일이 앞, 회색 타일이 뒤에 놓인다. 그림자·그라데이션·삽화는 쓰지 않는다.
+- 탭 파비콘은 `public/favicon.svg` 다. 숫자 없이 타일만 그리고, 어두운 탭에서는 앞 타일이 밝은색(`#f5f5f7`)으로 바뀐다.
+- 홈 화면·설치 아이콘은 흰 바탕에 숫자 1 과 9 가 적힌 타일이다. 원본은 `tools/favicon/icon.html`, `tools/favicon/gen.sh` 가 `public/icon.png`·`icon-192.png`·`apple-touch-icon.png`·`favicon.png` 를 만든다.
+
 ### 바꾸지 않는 문구
 
 첫 화면 머리말 "모두를 위한 보드게임" 과 탭 제목 "모두의 보드게임" 은 디자인과 상관없이 고정이다.

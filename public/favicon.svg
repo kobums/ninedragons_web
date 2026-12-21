@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 타일 두 장. 어두운 탭에서는 앞 타일을 밝게 뒤집는다 -->
+  <style>
+    .front { fill: #1d1d1f; }
+    .back { fill: #86868b; }
+    @media (prefers-color-scheme: dark) { .front { fill: #f5f5f7; } }
+  </style>
+  <rect x="31" y="14" width="27" height="38" rx="5.5" transform="rotate(8 44.5 33)" class="back"/>
+  <rect x="6" y="11" width="27" height="38" rx="5.5" transform="rotate(-7 19.5 30)" class="front"/>
+</svg>
