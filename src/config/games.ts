@@ -51,7 +51,8 @@ export type GameId =
   | 'ricochet'
   | 'rummikub'
   | 'bohnanza'
-  | 'avalon';
+  | 'avalon'
+  | 'reversi';
 
 // 게임 카테고리 — 선택 화면 필터 칩. 한 게임이 여러 개를 가질 수 있다.
 // 목록 순서가 곧 칩 표시 순서다.
@@ -715,6 +716,34 @@ export const GAMES: Record<GameId, GameMeta> = {
           '가로·세로·대각선으로 5개 이상 이으면 즉시 승리합니다 (금수 없음).',
           '판이 가득 차면 무승부입니다.',
         ],
+      },
+    ],
+  },
+  reversi: {
+    mood: 'cream',
+    title: '리버시',
+    tag: '클래식 · 2인',
+    description: '상대 돌을 끼워 뒤집는 8×8 판 게임',
+    players: '2인',
+    minPlayers: 2,
+    maxPlayers: 2,
+    categories: ['전략'],
+    duration: '5-10분',
+    wsPath: '/ws/reversi',
+    logPrefix: '[Reversi] WebSocket',
+    sessionKey: 'rv_session_id',
+    rules: [
+      {
+        heading: '진행',
+        items: [
+          '8×8 판 가운데에 흑과 백 돌이 두 개씩 놓인 채로 시작합니다 (먼저 입장한 사람이 흑, 흑 선공).',
+          '내 돌 사이에 상대 돌을 끼울 수 있는 칸에만 둘 수 있고, 끼인 돌은 모두 내 색으로 뒤집힙니다. 가로·세로·대각선 여덟 방향을 모두 봅니다.',
+          '둘 곳이 없으면 차례가 자동으로 넘어갑니다.',
+        ],
+      },
+      {
+        heading: '승리',
+        items: ['두 사람 모두 둘 곳이 없으면 끝납니다. 돌이 많은 쪽이 이기고, 같으면 무승부입니다.'],
       },
     ],
   },
