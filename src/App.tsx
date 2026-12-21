@@ -18,6 +18,7 @@ import { AvalonApp } from './components/avalon/AvalonApp';
 import { LoveLetterApp } from './components/loveletter/LoveLetterApp';
 import { OmokApp } from './components/omok/OmokApp';
 import { SamokApp } from './components/samok/SamokApp';
+import { NumberBaseballApp } from './components/numberbaseball/NumberBaseballApp';
 import { ReversiApp } from './components/reversi/ReversiApp';
 import { SkullApp } from './components/skull/SkullApp';
 import { CodenamesApp } from './components/codenames/CodenamesApp';
@@ -321,6 +322,10 @@ function App() {
 
   if (selectedGame === 'samok') {
     return <SamokApp onBack={handleBackToSelection} />;
+  }
+
+  if (selectedGame === 'numberbaseball') {
+    return <NumberBaseballApp onBack={handleBackToSelection} />;
   }
 
   if (selectedGame === 'reversi') {

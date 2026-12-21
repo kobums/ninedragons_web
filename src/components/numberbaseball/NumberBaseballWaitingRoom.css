@@ -1,0 +1,156 @@
+/* 숫자 야구 입장 화면. 2인 게임들이 같은 틀을 쓴다 (본보기: 오목) */
+
+.nb-waiting-room {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-canvas);
+  padding: var(--space-lg);
+}
+
+.nb-waiting-room .nb-waiting-container {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) var(--space-lg);
+  text-align: center;
+}
+
+.nb-waiting-room .nb-title {
+  margin: 0 0 var(--space-xxs);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.nb-waiting-room .nb-subtitle {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
+}
+
+.nb-waiting-room .nb-join-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.nb-waiting-room .nb-form-group {
+  text-align: left;
+}
+
+.nb-waiting-room .nb-form-group label {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  margin-bottom: var(--space-xxs);
+}
+
+.nb-waiting-room .nb-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+}
+
+.nb-waiting-room .nb-form-group input::placeholder {
+  color: var(--color-muted-soft);
+}
+
+/* 주 버튼. 화면에 하나뿐인 파란 알약 */
+.nb-waiting-room .nb-join-button {
+  padding: var(--space-sm);
+  min-height: var(--control-height);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nb-waiting-room .nb-join-button:disabled {
+  background: var(--color-primary-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* 보조 버튼. 혼자 연습 */
+.nb-waiting-room .nb-bot-button {
+  padding: var(--space-sm);
+  min-height: var(--control-height);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nb-waiting-room .nb-bot-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nb-waiting-room .nb-back-button {
+  padding: var(--space-sm);
+  min-height: var(--control-height);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.nb-waiting-room .nb-waiting-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.nb-waiting-room .nb-waiting-message p {
+  margin: 0;
+}
+
+.nb-waiting-room .nb-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-hairline);
+  border-top-color: var(--color-primary-ink);
+  border-radius: var(--radius-full);
+  animation: nb-spin 0.9s linear infinite;
+}
+
+@keyframes nb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 360px) {
+  .nb-waiting-room {
+    padding: var(--space-sm);
+  }
+
+  .nb-waiting-room .nb-waiting-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
