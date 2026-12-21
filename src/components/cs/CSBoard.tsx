@@ -2,7 +2,29 @@ import type { CSEvent, CSGameState } from '../../types/cantstop';
 import { CS_COLS, csColLen } from '../../types/cantstop';
 import './CSBoard.css';
 
-const DIE_FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+// 주사위 눈 → 3×3 그리드에서 도트가 켜지는 칸 인덱스 (0~8)
+const PIP_LAYOUT: Record<number, number[]> = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
+
+// 주사위 한 개 — 눈은 CSS 도트로 그린다
+function CSDie({ value }: { value: number }) {
+  const pips = PIP_LAYOUT[value] ?? [];
+  return (
+    <span className="cs-die" role="img" aria-label={`주사위 ${value}`}>
+      <span className="cs-die-face" aria-hidden="true">
+        {Array.from({ length: 9 }).map((_, i) => (
+          <span key={i} className={`cs-pip-cell${pips.includes(i) ? ' on' : ''}`} />
+        ))}
+      </span>
+    </span>
+  );
+}
 
 interface CSBoardProps {
   game: CSGameState;
@@ -27,23 +49,31 @@ export function CSBoard({ game, lastEvent, onRoll, onChoose, onStop }: CSBoardPr
 
   const statusText = (() => {
     if (lastEvent?.kind === 'bust')
-      return lastEvent.side === me ? '💥 버스트! 이번 턴 전진을 잃었습니다' : '💥 상대가 버스트!';
+      return lastEvent.side === me
+        ? '버스트했습니다. 이번 턴의 전진을 잃었습니다'
+        : '상대가 버스트했습니다';
     if (lastEvent?.kind === 'claim')
       return lastEvent.side === me
-        ? `⛰️ ${lastEvent.col} 컬럼 완등!`
-        : `⛰️ 상대가 ${lastEvent.col} 컬럼 완등`;
-    if (!myTurn) return `${opponentName}님의 차례...`;
+        ? `${lastEvent.col} 컬럼을 완등했습니다`
+        : `상대가 ${lastEvent.col} 컬럼을 완등했습니다`;
+    if (!myTurn) return `${opponentName}님 차례`;
     if (choosing) return '오를 컬럼 조합을 고르세요';
-    if (game.canStop) return '더 굴릴까요, 여기서 멈출까요?';
-    return '내 차례 — 주사위를 굴리세요';
+    if (game.canStop) return '굴리거나 멈추세요';
+    return '내 차례입니다';
   })();
 
   return (
     <div className="cs-board-page">
       <div className="cs-score-bar">
-        <span className="cs-score-side mine">나 ⛰️ {myClaims}/3</span>
         <span className="cs-score-side">
-          {opponentName} ⛰️ {oppClaims}/3
+          <span className="cs-score-dot mine" aria-hidden="true" />
+          <span className="cs-score-name">나</span>
+          <span className="cs-score-count">완등 {myClaims}/3</span>
+        </span>
+        <span className="cs-score-side">
+          <span className="cs-score-dot opp" aria-hidden="true" />
+          <span className="cs-score-name">{opponentName}</span>
+          <span className="cs-score-count">완등 {oppClaims}/3</span>
         </span>
       </div>
 
@@ -89,9 +119,7 @@ export function CSBoard({ game, lastEvent, onRoll, onChoose, onStop }: CSBoardPr
       {game.dice && (
         <div className="cs-dice">
           {game.dice.map((d, i) => (
-            <span key={i} className="cs-die">
-              {DIE_FACE[d]}
-            </span>
+            <CSDie key={i} value={d} />
           ))}
         </div>
       )}
@@ -114,17 +142,17 @@ export function CSBoard({ game, lastEvent, onRoll, onChoose, onStop }: CSBoardPr
       {myTurn && !choosing && (
         <div className="cs-actions">
           <button type="button" className="cs-action-button" onClick={onRoll}>
-            🎲 굴리기
+            굴리기
           </button>
           {game.canStop && (
             <button type="button" className="cs-action-button stop" onClick={onStop}>
-              ✋ 멈추기
+              멈추기
             </button>
           )}
         </div>
       )}
 
-      <div className={`cs-status${lastEvent?.kind === 'bust' ? ' bust' : ''}`}>{statusText}</div>
+      <div className="cs-status">{statusText}</div>
     </div>
   );
 }

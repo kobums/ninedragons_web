@@ -3,6 +3,7 @@ import type { TichuGameState, TichuPlayer } from '../../types/tichu';
 import type { TichuToast } from '../../hooks/useTichuGameState';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './TichuWaitingRoom.css';
 
 const SEATS = [0, 1, 2, 3];
@@ -64,7 +65,9 @@ export function TichuWaitingRoom({
       )}
       <div className="tc-waiting-container">
         <h1 className="tc-waiting-title">티츄</h1>
-        <p className="tc-waiting-subtitle">팀 트릭테이킹 · 4인 (0·2 팀 vs 1·3 팀)</p>
+        <p className="tc-waiting-subtitle">
+          {GAMES.tichu.tag} · {GAMES.tichu.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="tc-join-form">
@@ -99,32 +102,33 @@ export function TichuWaitingRoom({
               {SEATS.map((seat) => {
                 const p = seatPlayer(seat);
                 const team = seat % 2 === 0 ? 'team02' : 'team13';
-                return (
-                  <li
-                    key={seat}
-                    className={`tc-seat-item ${team} ${p ? '' : 'empty'}`}
-                  >
-                    <span className="tc-seat-team">
-                      {seat % 2 === 0 ? '0·2 팀' : '1·3 팀'}
+                const teamLabel = seat % 2 === 0 ? '0·2 팀' : '1·3 팀';
+                return p ? (
+                  <li key={seat} className={`tc-seat-item ${team}`}>
+                    <span className="tc-seat-name">
+                      {p.name}
+                      {seat === game?.yourSeat && ' (나)'}
+                      {seat === 0 && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
-                    {p ? (
-                      <span className="tc-seat-name">
-                        {seat === 0 && <span className="tc-crown">👑</span>}
-                        {p.bot && <span className="tc-bot-mark">🤖</span>}
-                        {p.name}
-                        {seat === game?.yourSeat && ' (나)'}
-                        <span className={`tc-dot ${p.connected ? 'on' : 'off'}`} />
-                      </span>
-                    ) : (
-                      <span className="tc-seat-empty-label">대기 중...</span>
-                    )}
+                    <span className="tc-seat-side">
+                      <span className="tc-seat-team">{teamLabel}</span>
+                      <span className={`tc-dot ${p.connected ? 'on' : 'off'}`} />
+                    </span>
+                  </li>
+                ) : (
+                  <li key={seat} className={`tc-seat-item ${team} empty`}>
+                    <span className="tc-seat-name">빈 자리</span>
+                    <span className="tc-seat-side">
+                      <span className="tc-seat-team">{teamLabel}</span>
+                    </span>
                   </li>
                 );
               })}
             </ul>
 
             <p className="tc-waiting-hint">
-              {filled}/4명 · 4명이 모이면 자동 시작됩니다
+              {filled}/4명 · 4명이 모이면 시작합니다
             </p>
 
             <div className="tc-target-row">
@@ -145,13 +149,15 @@ export function TichuWaitingRoom({
             </div>
 
             {isHost ? (
-              <button type="button" className="tc-bot-button" onClick={onFillBots}>
-                🤖 봇으로 채우고 시작
+              <button
+                type="button"
+                className="tc-primary-button"
+                onClick={onFillBots}
+              >
+                봇으로 채우고 시작
               </button>
             ) : (
-              <p className="tc-waiting-hint">
-                👑 호스트가 목표 점수를 정하고 봇 시작을 할 수 있습니다
-              </p>
+              <p className="tc-waiting-hint">목표 점수는 호스트가 정합니다</p>
             )}
           </div>
         )}

@@ -60,17 +60,15 @@ export function NoThanksGameOver({
   return (
     <div className="nt-game-over">
       <div className="nt-game-over-container">
-        <span className="nt-over-mark">🪙</span>
         <h1 className="nt-over-title">
-          {winnerNames.length > 0 ? winnerNames.join(' · ') : '?'}
-          {winnerNames.length > 1 ? ' 공동 승리' : '님의 승리'}
+          {winnerNames.length > 0
+            ? winnerNames.map((n) => `${n}님`).join(' · ')
+            : '?'}
+          {winnerNames.length > 1 ? ' 공동 승리' : ' 승리'}
         </h1>
-        <p className="nt-over-sub">
-          {result?.message ?? '덱 소진 · 최저점 승리 — 칩 공개(쇼다운)'}
-        </p>
         {game.yourSeat >= 0 && (
-          <p className={`nt-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="nt-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -90,16 +88,15 @@ export function NoThanksGameOver({
                 const cardSum = ntCardSum(p.cards ?? []);
                 const isWinner = winnerSeats.includes(p.seat);
                 return (
-                  <tr
-                    key={p.seat}
-                    className={isWinner ? 'winner' : undefined}
-                  >
+                  <tr key={p.seat}>
                     <td className="left">
                       <span className="nt-over-name">
-                        {isWinner && '👑 '}
-                        {p.name}
-                        {p.seat === game.yourSeat && ' (나)'}
-                        {p.bot && ' 🤖'}
+                        <span className="nt-over-name-text">
+                          {p.name}
+                          {p.seat === game.yourSeat && ' (나)'}
+                        </span>
+                        {p.bot && <span className="ui-tag">봇</span>}
+                        {isWinner && <span className="ui-tag">승리</span>}
                       </span>
                     </td>
                     <td>{cardSum}</td>
@@ -136,12 +133,12 @@ export function NoThanksGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="nt-primary-button"
+          className="nt-ghost-button"
           onClick={onFindNewGame}
         >
           새 게임 찾기

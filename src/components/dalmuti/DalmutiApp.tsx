@@ -16,7 +16,6 @@ import { ReactionOverlay } from '../ReactionOverlay';
 import { SpectatorBadge, SpectatorCount } from '../SpectatorBadge';
 import { useReactions } from '../../hooks/useReactions';
 import { useSpectate } from '../../hooks/useSpectate';
-import './DalmutiApp.css';
 
 interface DalmutiAppProps {
   onBack: () => void;
@@ -72,7 +71,7 @@ export function DalmutiApp({ onBack }: DalmutiAppProps) {
   }
 
   return (
-    <div className="app mood-cream dm-scope">
+    <div className="app mood-cream">
       <ConnectionBanner
         isConnected={isConnected}
         opponentDisconnected={someoneDisconnected}
@@ -82,7 +81,7 @@ export function DalmutiApp({ onBack }: DalmutiAppProps) {
             .filter((p) => !p.connected && !p.bot)
             .map((p) => p.name)
             .join(', ') || '참가자'
-        }님의 연결이 끊겼습니다 — 90초 내 미복귀 시 봇이 이어받습니다`}
+        }님의 연결이 끊겼습니다. 90초 안에 돌아오지 않으면 봇이 이어받습니다`}
       />
       <ErrorToast error={error} onClear={clearError} />
       <GameInfoButton game="dalmuti" />

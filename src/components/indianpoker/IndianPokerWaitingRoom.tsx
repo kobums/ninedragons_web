@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './IndianPokerWaitingRoom.css';
 
 interface IndianPokerWaitingRoomProps {
@@ -80,7 +81,7 @@ export function IndianPokerWaitingRoom({
       <div className="ip-waiting-container">
         <h1 className="ip-title">인디언 포커</h1>
         <p className="ip-subtitle">
-          🃏 내 카드만 안 보이는 배팅 심리전 · 2~6인
+          {GAMES.indianpoker.tag} · {GAMES.indianpoker.players}
         </p>
 
         {!hasJoined ? (
@@ -97,7 +98,7 @@ export function IndianPokerWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="ip" />
+            <RoomJoinControls join={roomJoin} idPrefix="ip" />
             <button
               type="submit"
               className="ip-primary-button"
@@ -113,23 +114,23 @@ export function IndianPokerWaitingRoom({
           <p className="ip-waiting-hint">입장 중...</p>
         ) : (
           <div className="ip-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="ip-seat-list">
               {Array.from({ length: IP_MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="ip-seat-item">
                     <span className="ip-seat-item-name">
-                      {seat === hostSeat && <span className="ip-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`ip-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="ip-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -158,13 +159,13 @@ export function IndianPokerWaitingRoom({
                     className="ip-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 바로 시작 ({IP_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="ip-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

@@ -12,10 +12,7 @@ import type {
 } from '../../types/bang';
 import {
   BG_COLOR_LABEL,
-  BG_DISCARD_SECONDS,
   BG_PANIC_RANGE,
-  BG_RESPOND_SECONDS,
-  BG_STORE_SECONDS,
   bgBangCheck,
   bgCardFace,
   bgCardInfo,
@@ -27,11 +24,8 @@ import {
   bgPendingDemand,
   bgPendingTitle,
   bgPlayCheck,
-  bgRankLabel,
-  bgRoleIcon,
   bgRoleName,
   bgSuitIsRed,
-  bgSuitSymbol,
   bgTargetCheck,
   bgUnlimitedBang,
   bgWeaponName,
@@ -52,17 +46,17 @@ interface BangBoardProps {
 }
 
 // ---------- 카드 한 장 ----------
-// 외부 에셋 없이 이모지 + 색 + 한글 이름으로 그린다. 무늬(♠♥♦♣)와 숫자는
-// 술통·감옥·다이너마이트의 "뒤집기" 판정에 쓰이므로 어느 화면에서도 지우지
-// 않는다 (안 보이면 게임이 안 된다).
+// 면 전체가 종류 색이다 (갈색 = 즉시 사용, 남색 = 장비). 이름은 왼쪽 위에 둔다.
+// 무늬(♠♥♦♣)와 숫자는 술통·감옥·다이너마이트의 "뒤집기" 판정에 쓰이므로
+// 어느 화면에서도 지우지 않는다 (안 보이면 게임이 안 된다).
+// 낼 수 있는지 알리는 문구(reason)는 카드 아래에 적는다. 낼 수 없는 카드는
+// 통째로 흐려지므로 사유를 카드 안에 두면 같이 안 보인다.
 function BangCardTile({
   card,
   reason,
   ok,
   selected = false,
   actionable = false,
-  compact = false,
-  badge,
   onTap,
 }: {
   card: BGCard;
@@ -70,72 +64,57 @@ function BangCardTile({
   ok?: boolean;
   selected?: boolean;
   actionable?: boolean;
-  compact?: boolean;
-  badge?: string;
   onTap?: () => void;
 }) {
   const info = bgCardInfo(card.kind);
-  const suit = bgSuitSymbol(card.suit);
-  const rank = bgRankLabel(card.rank);
-  const red = bgSuitIsRed(card.suit);
 
   const className = [
+    'play-card',
     'bg-card',
     `c-${info.color}`,
-    compact ? 'compact' : '',
-    ok === undefined ? '' : ok ? 'ok' : 'blocked',
+    ok === false ? 'dimmed' : '',
     selected ? 'selected' : '',
-    actionable ? 'actionable' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
-  const body = (
+  const face = (
     <>
-      {/* 무늬 + 숫자 — 뒤집기 판정의 근거라 가장 먼저 읽히게 둔다 */}
-      <span className={`bg-card-face ${red ? 'red' : 'black'}`}>
-        <span className="bg-card-suit">{suit}</span>
-        <span className="bg-card-rank">{rank}</span>
+      <span className="play-card-name">{info.name}</span>
+      <span className="bg-card-foot">
+        {info.color === 'blue' && (
+          <span className="play-card-note">
+            <span>{BG_COLOR_LABEL.blue}</span>
+            {info.range !== undefined && <span>사거리 {info.range}</span>}
+          </span>
+        )}
+        <span className="bg-card-face">{bgCardFace(card)}</span>
       </span>
-      <span className="bg-card-icon" aria-hidden="true">
-        {info.icon}
-      </span>
-      <span className="bg-card-name">{info.name}</span>
-      {!compact && (
-        <span className="bg-card-tag">
-          {BG_COLOR_LABEL[info.color]}
-          {info.range !== undefined ? ` · 사거리 ${info.range}` : ''}
-        </span>
-      )}
-      {!compact && reason && (
-        <span className={`bg-card-reason ${ok === false ? 'lack' : 'ok'}`}>
-          {reason}
-        </span>
-      )}
-      {badge && <span className="bg-card-badge">{badge}</span>}
     </>
   );
 
   const label = `${bgCardLabel(card)}${reason ? ` · ${reason}` : ''}`;
 
-  if (!actionable || !onTap) {
-    return (
-      <div className={className} title={label}>
-        {body}
-      </div>
-    );
-  }
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={onTap}
-      disabled={ok === false}
-      aria-label={label}
-      title={label}
-    >
-      {body}
-    </button>
+    <div className="bg-card-cell">
+      {actionable && onTap ? (
+        <button
+          type="button"
+          className={className}
+          onClick={onTap}
+          disabled={ok === false}
+          aria-label={label}
+          title={label}
+        >
+          {face}
+        </button>
+      ) : (
+        <div className={className} title={label}>
+          {face}
+        </div>
+      )}
+      {reason && <span className="bg-card-reason">{reason}</span>}
+    </div>
   );
 }
 
@@ -152,20 +131,29 @@ function BangCardBack({
   return (
     <button
       type="button"
-      className={`bg-card back ${selected ? 'selected' : ''}`}
+      className={`play-card back bg-card ${selected ? 'selected' : ''}`}
       onClick={onTap}
       aria-label={`손패 ${index + 1}번째 카드 (뒷면)`}
     >
-      <span className="bg-card-back-mark" aria-hidden="true">
-        🂠
-      </span>
-      <span className="bg-card-name">손패 {index + 1}</span>
-      <span className="bg-card-tag">뒷면 — 무엇인지 모릅니다</span>
+      <span className="play-card-name">손패 {index + 1}</span>
     </button>
   );
 }
 
-// 체력 하트 — 남은 만큼 붉게, 잃은 만큼 흐리게
+// 앞에 깔린 장비 — 작은 카드. 이름 + 무늬·숫자 한 줄.
+function BangMiniCard({ card }: { card: BGCard }) {
+  return (
+    <span
+      className={`play-card mini bg-mini-card c-${bgCardInfo(card.kind).color}`}
+      title={bgCardLabel(card)}
+    >
+      {bgCardName(card.kind)}
+      <span className="bg-mini-face">{bgCardFace(card)}</span>
+    </span>
+  );
+}
+
+// 체력 — 남은 만큼 채운 점, 잃은 만큼 빈 점 + 숫자
 function BangHearts({ hp, maxHp }: { hp: number; maxHp: number }) {
   const total = Math.max(0, Math.min(maxHp, 8));
   return (
@@ -176,9 +164,7 @@ function BangHearts({ hp, maxHp }: { hp: number; maxHp: number }) {
       title={`체력 ${hp} / ${maxHp}`}
     >
       {Array.from({ length: total }).map((_, i) => (
-        <span key={i} className={`bg-heart ${i < hp ? 'on' : 'off'}`}>
-          {i < hp ? '❤' : '🖤'}
-        </span>
+        <span key={i} className={`bg-heart ${i < hp ? 'on' : 'off'}`} />
       ))}
       <span className="bg-hearts-num">
         {hp}/{maxHp}
@@ -203,43 +189,43 @@ function toastText(event: BGEvent, game: BGGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'turn':
-      return `🤠 ${name(event.seat)}님의 차례`;
+      return `${name(event.seat)}님 차례입니다`;
     case 'draw':
-      return `🃏 ${name(event.seat)}님이 카드를 뽑았습니다`;
+      return `${name(event.seat)}님이 카드를 뽑았습니다`;
     case 'flip':
-      return '🎴 덱을 뒤집었습니다';
+      return '덱을 뒤집었습니다';
     case 'dynamite':
-      return '🧨 다이너마이트가 터졌습니다';
+      return '다이너마이트가 터졌습니다';
     case 'jail':
-      return '⛓️ 감옥 판정';
+      return '감옥 판정을 했습니다';
     case 'bang':
-      return `💥 ${name(event.seat)}님이 뱅!을 쐈습니다`;
+      return `${name(event.seat)}님이 뱅!을 쐈습니다`;
     case 'miss':
-      return '💨 빗나감!으로 막았습니다';
+      return '빗나감!으로 막았습니다';
     case 'barrel':
-      return '🛢️ 술통으로 피했습니다';
+      return '술통으로 피했습니다';
     case 'hit':
-      return `💔 ${name(event.seat)}님이 체력을 잃었습니다`;
+      return `${name(event.seat)}님이 체력을 잃었습니다`;
     case 'heal':
-      return `🍺 ${name(event.seat)}님이 체력을 회복했습니다`;
+      return `${name(event.seat)}님이 체력을 회복했습니다`;
     case 'duel':
-      return '⚔️ 결투가 벌어졌습니다';
+      return '결투가 벌어졌습니다';
     case 'gatling':
-      return '🔥 기관총 — 전원 대응';
+      return '기관총을 썼습니다';
     case 'indians':
-      return '🏹 인디언! — 전원 대응';
+      return '인디언!을 썼습니다';
     case 'store':
-      return '🏪 잡화점이 열렸습니다';
+      return '잡화점이 열렸습니다';
     case 'eliminated':
-      return `💀 ${name(event.seat)}님이 탈락했습니다`;
+      return `${name(event.seat)}님이 탈락했습니다`;
     case 'reward':
-      return '🎁 무법자를 잡아 카드 3장을 뽑습니다';
+      return '무법자를 잡아 카드 3장을 뽑습니다';
     case 'penalty':
-      return '⭐ 보안관이 부관을 쏴 손패·장비를 전부 버립니다';
+      return '보안관이 부관을 쏴 손패와 장비를 모두 버립니다';
     case 'discard':
-      return `🗑️ ${name(event.seat)}님이 손패를 줄였습니다`;
+      return `${name(event.seat)}님이 손패를 줄였습니다`;
     case 'auto_action':
-      return '⏳ 시간 초과 — 자동으로 행동했습니다';
+      return '시간이 지나 자동으로 행동했습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -473,38 +459,58 @@ export function BangBoard({
   const discardNeed = bgDiscardNeed(myHand.length, myHp);
   const myPick = game.phase === 'store_pick' && game.currentSeat === game.yourSeat;
   const myDiscard = game.phase === 'discard' && isMyTurn;
+  const myPlay = !isSpectator && !isDead && isMyTurn && game.phase === 'turn';
 
-  const headline = (() => {
-    if (isSpectator) return '👀 관전 중입니다';
-    if (isDead) return '💀 탈락했습니다 — 관전만 할 수 있습니다';
-    if (mustRespond && pending) {
-      return `🛡️ ${bgCardName(pending.need)}(으)로 대응하세요`;
-    }
-    if (myPick) return '🏪 잡화점 — 가져갈 카드를 고르세요';
+  // 아직 대응하지 않은 좌석 (대기 안내용)
+  const waitingSeats = pending
+    ? players
+        .filter((p) => {
+          if (!p.alive) return false;
+          if ((pending.passed ?? []).includes(p.seat)) return false;
+          if (pending.targetSeat >= 0) return p.seat === pending.targetSeat;
+          return p.seat !== pending.bySeat;
+        })
+        .map((p) => p.name)
+    : [];
+
+  const pendingTitle = pending
+    ? bgPendingTitle(
+        pending,
+        nameOf(pending.bySeat),
+        pending.targetSeat >= 0 ? nameOf(pending.targetSeat) : '전원',
+      )
+    : '';
+  const bangState = unlimited ? '무제한' : bangUsed ? '사용함' : '가능';
+
+  // 제목 — 지금 할 일 한 가지, 내 일이 아니면 누구 차례인지
+  const statusTitle = (() => {
+    if (mustRespond && pending) return '대응하세요';
+    if (myPick) return '가져갈 카드를 고르세요';
     if (myDiscard) {
       return discardNeed > 0
-        ? `🗑️ 손패를 ${myHp}장까지 줄이세요 (${discardNeed}장 버립니다)`
-        : '🗑️ 버릴 카드가 없습니다 — 그대로 넘어갑니다';
+        ? `손패를 ${myHp}장까지 줄이세요`
+        : '버릴 카드가 없습니다';
     }
-    if (isMyTurn && game.phase === 'draw') return '🃏 카드를 뽑는 중입니다';
-    if (isMyTurn) return '🤠 카드를 쓰거나 차례를 끝내세요';
-    if (game.phase === 'respond' && pending) {
-      return `⏳ ${nameOf(pending.bySeat)}님의 ${bgCardName(pending.kind)} — 대응을 기다리는 중`;
+    if (isMyTurn && game.phase === 'draw') return '카드를 뽑는 중입니다';
+    if (isMyTurn) return '내 차례입니다';
+    if (game.phase === 'respond' && pending) return pendingTitle;
+    if (game.phase === 'store_pick') {
+      return `${nameOf(game.currentSeat)}님이 고르는 중입니다`;
     }
-    return `${nameOf(game.currentSeat)}님의 차례입니다`;
+    return `${nameOf(game.currentSeat)}님 차례입니다`;
   })();
 
-  const subline = (() => {
-    if (isSpectator) return '관전 중 — 행동할 수 없습니다';
-    if (isDead) return '탈락자는 카드를 낼 수 없습니다';
-    if (mustRespond && pending) return bgPendingDemand(pending);
-    if (myPick) return '공개된 카드 중 1장을 가져갑니다';
-    if (myDiscard) {
-      return `손패 ${myHand.length}장 · 체력 ${myHp} — 체력 수를 넘는 만큼 버립니다`;
+  const statusSub = (() => {
+    if (mustRespond && pending) return pendingTitle;
+    if (myPick) return '';
+    if (myDiscard) return `손패 ${myHand.length}장 · 체력 ${myHp}`;
+    if (myPlay) return `사거리 ${myRange} · 뱅! ${bangState}`;
+    if (game.phase === 'respond' && pending) {
+      return waitingSeats.length > 0
+        ? `${waitingSeats.join(', ')}님의 대응을 기다리는 중입니다`
+        : '처리 중입니다';
     }
-    return `내 무기 ${bgWeaponName(myEquip)} · 사거리 ${myRange} · 이번 차례 뱅! ${
-      unlimited ? '무제한(볼캐닉)' : bangUsed ? '사용함' : '가능'
-    }`;
+    return '';
   })();
 
   // ---------- 원탁 배치 ----------
@@ -527,22 +533,10 @@ export function BangBoard({
     return { '--x': `${x}%`, '--y': `${y}%` } as React.CSSProperties;
   };
 
-  // 아직 대응하지 않은 좌석 (대기 안내용)
-  const waitingSeats = pending
-    ? players
-        .filter((p) => {
-          if (!p.alive) return false;
-          if ((pending.passed ?? []).includes(p.seat)) return false;
-          if (pending.targetSeat >= 0) return p.seat === pending.targetSeat;
-          return p.seat !== pending.bySeat;
-        })
-        .map((p) => p.name)
-    : [];
-
   const discardTop = game.discardTop ?? null;
 
   return (
-    <div className="bg-board">
+    <div className={`bg-board ${myPlay ? 'with-bar' : ''}`}>
       <div className="bg-toasts">
         {toasts.map((toast) => (
           <div key={toast.id} className="bg-toast">
@@ -551,14 +545,32 @@ export function BangBoard({
         ))}
       </div>
 
-      {/* 상단 — 덱 · 버린 카드 · 생존자 · ⏱ */}
-      <div className={`bg-status-bar ${game.phase}`}>
-        <div className="bg-status-row">
-          <span className="bg-status-chip">🂠 남은 카드 {game.deckLeft}</span>
-          <span className="bg-status-chip">🤠 생존 {aliveCount}명</span>
+      {/* 상단 상태 — 지금 할 일 · 남은 시간 · 덱 · 생존자 · 버린 카드 */}
+      <div className="bg-status">
+        <span className="bg-status-title">
+          {statusTitle}
+          {game.endsAt > 0 && (
+            <span className={`bg-deadline ${seconds <= 10 ? 'urgent' : ''}`}>
+              {clock(remaining)}
+            </span>
+          )}
+        </span>
+        {statusSub && <span className="bg-status-sub">{statusSub}</span>}
+        {isSpectator && <span className="bg-status-sub">관전 중입니다</span>}
+        {isDead && <span className="bg-status-sub">탈락했습니다</span>}
+        {game.phase !== 'respond' && game.lastAction?.message && (
+          <span className="bg-status-sub">{game.lastAction.message}</span>
+        )}
+        <span className="bg-status-meta">
+          <span>
+            덱 <b>{game.deckLeft}장</b>
+          </span>
+          <span>
+            생존 <b>{aliveCount}명</b>
+          </span>
           {discardTop && (
-            <span className="bg-status-chip discard">
-              🗑️ 버린 카드 {bgCardName(discardTop.kind)}
+            <span>
+              버린 카드 <b>{bgCardName(discardTop.kind)}</b>{' '}
               <span
                 className={`bg-inline-face ${
                   bgSuitIsRed(discardTop.suit) ? 'red' : 'black'
@@ -568,129 +580,58 @@ export function BangBoard({
               </span>
             </span>
           )}
-          {game.endsAt > 0 && (
-            <span className={`bg-timer ${seconds <= 10 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
-            </span>
-          )}
-        </div>
+        </span>
       </div>
 
-      {/* 지금 할 일 — 이 게임에서 가장 중요한 한 문장 */}
-      <div
-        className={`bg-headline ${mustRespond ? 'respond' : isMyTurn ? 'mine' : 'idle'}`}
-      >
-        <span className="bg-headline-title">{headline}</span>
-        <span className="bg-headline-sub">{subline}</span>
-      </div>
-
-      {isSpectator && (
-        <div className="bg-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
-      {isDead && (
-        <div className="bg-note danger">
-          💀 탈락했습니다 — 남은 판을 지켜볼 수 있습니다
-        </div>
-      )}
-
-      {game.lastAction && (
-        <div className="bg-last-action">
-          직전 — {game.lastAction.name}: {game.lastAction.message}
-        </div>
-      )}
-
-      {/* ---------- 대응 창 ---------- */}
-      {pending && game.phase === 'respond' && (
-        <section
-          className={`bg-section ${mustRespond ? 'bg-focus bg-respond' : ''}`}
-        >
+      {/* ---------- 대응 (내가 대응해야 할 때만) ---------- */}
+      {pending && mustRespond && (
+        <section className="bg-section">
           <div className="bg-section-head">
             <span className="bg-section-title">대응</span>
-            <span className="bg-section-note">
-              {mustRespond
-                ? `제한 ${BG_RESPOND_SECONDS}초`
-                : waitingSeats.length > 0
-                  ? `${waitingSeats.join(' · ')} 대응 중`
-                  : '처리 중'}
-            </span>
+            <span className="bg-section-note">{bgPendingDemand(pending)}</span>
           </div>
-
-          <p className="bg-respond-title">
-            {bgPendingTitle(
-              pending,
-              nameOf(pending.bySeat),
-              pending.targetSeat >= 0 ? nameOf(pending.targetSeat) : '전원',
+          <div className="bg-card-grid">
+            {myHand.map((card, index) =>
+              card.kind === pending.need ? (
+                <BangCardTile
+                  key={card.id}
+                  card={card}
+                  ok={canAct}
+                  actionable
+                  onTap={() => handleRespond(index)}
+                />
+              ) : null,
             )}
-          </p>
-          <p className="bg-respond-demand">{bgPendingDemand(pending)}</p>
-
-          {mustRespond && game.endsAt > 0 && (
-            <div className={`bg-big-timer ${seconds <= 5 ? 'urgent' : ''}`}>
-              {seconds}
-              <span className="bg-big-timer-unit">초 남음</span>
-            </div>
-          )}
-
-          {mustRespond ? (
-            <>
-              <div className="bg-card-grid">
-                {myHand.map((card, index) =>
-                  card.kind === pending.need ? (
-                    <BangCardTile
-                      key={card.id}
-                      card={card}
-                      ok={canAct}
-                      actionable
-                      reason={`${bgCardName(card.kind)}(으)로 막습니다`}
-                      onTap={() => handleRespond(index)}
-                    />
-                  ) : null,
-                )}
-              </div>
-              {myHand.every((c) => c.kind !== pending.need) && (
-                <p className="bg-section-foot lack">
-                  낼 수 있는 {bgCardName(pending.need)}이(가) 손에 없습니다 —
-                  포기하면 체력 −1
-                </p>
-              )}
-              <button
-                type="button"
-                className="bg-ghost-button"
-                onClick={() => handleRespond(undefined)}
-                disabled={!canAct}
-              >
-                포기 (체력 −1)
-              </button>
-            </>
-          ) : (
+          </div>
+          {myHand.every((c) => c.kind !== pending.need) && (
             <p className="bg-section-foot">
-              {waitingSeats.length > 0
-                ? `${waitingSeats.join(' · ')}님의 대응을 기다리는 중입니다`
-                : '처리 중입니다...'}
+              손에 {bgCardName(pending.need)} 카드가 없습니다
             </p>
           )}
+          <button
+            type="button"
+            className="bg-choice-button danger"
+            onClick={() => handleRespond(undefined)}
+            disabled={!canAct}
+          >
+            포기
+          </button>
         </section>
       )}
 
       {/* ---------- 잡화점 ---------- */}
       {game.phase === 'store_pick' && (
-        <section className={`bg-section ${myPick ? 'bg-focus' : ''}`}>
+        <section className="bg-section">
           <div className="bg-section-head">
-            <span className="bg-section-title">🏪 잡화점</span>
-            <span className="bg-section-note">
-              {myPick
-                ? `내 차례 — 1장 고르기 (제한 ${BG_STORE_SECONDS}초)`
-                : `${nameOf(game.currentSeat)}님이 고르는 중`}
-            </span>
+            <span className="bg-section-title">잡화점</span>
           </div>
           <div className="bg-card-grid">
             {storeCards.map((card, index) => (
               <BangCardTile
                 key={`${card.id}-${index}`}
                 card={card}
-                ok={myPick && canAct}
+                ok={myPick ? canAct : undefined}
                 actionable={myPick}
-                reason={myPick ? '이 카드를 가져갑니다' : '공개된 카드'}
                 onTap={() => handlePick(index)}
               />
             ))}
@@ -703,18 +644,15 @@ export function BangBoard({
 
       {/* ---------- 손패 줄이기 ---------- */}
       {myDiscard && (
-        <section className="bg-section bg-focus">
+        <section className="bg-section">
           <div className="bg-section-head">
-            <span className="bg-section-title">🗑️ 손패 줄이기</span>
-            <span className="bg-section-note">
-              체력 {myHp}장까지 · 제한 {BG_DISCARD_SECONDS}초
-            </span>
+            <span className="bg-section-title">손패 줄이기</span>
+            {discardNeed > 0 && (
+              <span className="bg-section-note">
+                {discardSel.length}/{discardNeed}장
+              </span>
+            )}
           </div>
-          <p className="bg-section-foot">
-            {discardNeed > 0
-              ? `${discardNeed}장을 버려야 합니다 — ${discardSel.length}/${discardNeed}장 골랐습니다`
-              : '버릴 카드가 없습니다'}
-          </p>
           <div className="bg-card-grid">
             {myHand.map((card, index) => (
               <BangCardTile
@@ -723,24 +661,17 @@ export function BangBoard({
                 ok
                 actionable
                 selected={discardSel.includes(index)}
-                reason={
-                  discardSel.includes(index)
-                    ? '버릴 카드로 골랐습니다'
-                    : '누르면 버릴 카드로 고릅니다'
-                }
                 onTap={() => toggleDiscard(index)}
               />
             ))}
           </div>
           <button
             type="button"
-            className="bg-primary-button"
+            className="bg-main-button"
             onClick={handleDiscard}
             disabled={!canAct || discardSel.length !== discardNeed}
           >
-            {discardSel.length === discardNeed
-              ? `${discardSel.length}장 버리고 차례 끝내기`
-              : `${Math.max(0, discardNeed - discardSel.length)}장 더 골라야 합니다`}
+            {discardNeed > 0 ? '버리기' : '차례 끝내기'}
           </button>
         </section>
       )}
@@ -750,21 +681,20 @@ export function BangBoard({
         <section className="bg-section">
           <div className="bg-section-head">
             <span className="bg-section-title">내 정체</span>
-            <span className="bg-section-note">나만 볼 수 있습니다</span>
+            <span className={`bg-role r-${game.yourRole ?? ''}`}>
+              {bgRoleName(game.yourRole)}
+            </span>
           </div>
           <div className="bg-me-row">
-            <span className={`bg-role-chip r-${game.yourRole ?? ''}`}>
-              {bgRoleIcon(game.yourRole)} {bgRoleName(game.yourRole)}
-            </span>
             <BangHearts hp={myHp} maxHp={myMaxHp} />
             <span className="bg-me-stat">
-              🔫 {bgWeaponName(myEquip)} · 사거리 {myRange}
+              {bgWeaponName(myEquip)} · 사거리 {myRange}
             </span>
           </div>
           {myEquip.length > 0 && (
-            <div className="bg-card-grid compact">
+            <div className="bg-mini-row">
               {myEquip.map((card) => (
-                <BangCardTile key={card.id} card={card} compact />
+                <BangMiniCard key={card.id} card={card} />
               ))}
             </div>
           )}
@@ -775,86 +705,56 @@ export function BangBoard({
       <section className="bg-section">
         <div className="bg-section-head">
           <span className="bg-section-title">원탁</span>
-          <span className="bg-section-note">
-            내 기준 거리 · 탈락자는 거리 계산에서 빠집니다
-          </span>
+          {!isSpectator && (
+            <span className="bg-section-note">내 사거리 {myRange}</span>
+          )}
         </div>
         <div className="bg-table">
-          <div className="bg-table-center">
-            <span className="bg-table-center-line">🂠 {game.deckLeft}장</span>
-            <span className="bg-table-center-line">
-              사거리 {myRange}
-            </span>
-          </div>
           {ordered.map((p, index) => {
             const shoot = bgBangCheck(p, shootCtx);
             const dist = bgDistanceLabel(p, game.yourSeat);
-            const inRange =
-              p.seat !== game.yourSeat &&
-              p.alive &&
-              (p.distanceFromYou ?? 99) <= myRange;
+            const isMeSeat = p.seat === game.yourSeat;
+            const hasDist = !isMeSeat && p.alive && (p.distanceFromYou ?? -1) >= 0;
+            const inRange = hasDist && (p.distanceFromYou ?? 99) <= myRange;
+            const equipCount = (p.equipment ?? []).length;
             return (
               <div
                 key={p.seat}
                 className={[
                   'bg-seat',
                   p.seat === game.currentSeat ? 'active' : '',
-                  p.seat === game.yourSeat ? 'me' : '',
                   !p.alive ? 'dead' : '',
-                  inRange ? 'in-range' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
                 style={seatStyle(index, ordered.length)}
-                title={`${p.name} · ${dist}${
-                  p.seat === game.yourSeat ? '' : ` · ${shoot.reason}`
-                }`}
+                title={[p.name, dist, isMeSeat ? '' : shoot.reason]
+                  .filter(Boolean)
+                  .join(' · ')}
               >
                 <span className="bg-seat-name">
-                  {p.seat === game.currentSeat && '▶ '}
-                  {p.name}
-                  {p.bot && ' 🤖'}
-                  {p.seat === game.yourSeat && ' (나)'}
+                  <span className="bg-seat-name-text">
+                    {p.name}
+                    {isMeSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </span>
                 {/* 거리는 이 게임의 핵심이라 좌석에서 가장 크게 읽힌다 */}
-                <span
-                  className={`bg-seat-dist ${
-                    p.seat === game.yourSeat
-                      ? 'self'
-                      : !p.alive
-                        ? 'dead'
-                        : inRange
-                          ? 'in'
-                          : 'out'
-                  }`}
-                >
-                  {p.seat === game.yourSeat || !p.alive
-                    ? dist
-                    : (p.distanceFromYou ?? -1) >= 0
-                      ? p.distanceFromYou
-                      : '—'}
-                </span>
-                {p.seat !== game.yourSeat && p.alive && (
-                  <span className="bg-seat-dist-label">
-                    {(p.distanceFromYou ?? -1) >= 0 ? '거리' : ''}
+                {hasDist && (
+                  <span className={`bg-seat-dist ${inRange ? 'in' : 'out'}`}>
+                    <span className="bg-seat-dist-label">거리</span>
+                    {p.distanceFromYou}
                   </span>
                 )}
+                {!p.alive && <span className="ui-tag">탈락</span>}
                 <BangHearts hp={p.hp} maxHp={p.maxHp} />
-                <span className="bg-seat-equip">
-                  {(p.equipment ?? []).map((c) => (
-                    <span
-                      key={c.id}
-                      className="bg-seat-equip-icon"
-                      title={bgCardLabel(c)}
-                    >
-                      {bgCardInfo(c.kind).icon}
-                    </span>
-                  ))}
-                  <span className="bg-seat-hand">🃏 {p.handCount}</span>
+                <span className="bg-seat-hand">
+                  손패 {p.handCount}
+                  {equipCount > 0 && ` · 장비 ${equipCount}`}
                 </span>
                 {p.role && (
-                  <span className={`bg-seat-role r-${p.role}`}>
-                    {bgRoleIcon(p.role)} {bgRoleName(p.role)}
+                  <span className={`bg-role r-${p.role}`}>
+                    {bgRoleName(p.role)}
                   </span>
                 )}
               </div>
@@ -863,25 +763,22 @@ export function BangBoard({
         </div>
       </section>
 
-      {/* ---------- 좌석 상세 ---------- */}
+      {/* ---------- 참가자 상세 ---------- */}
       <section className="bg-section">
         <div className="bg-section-head">
           <span className="bg-section-title">참가자</span>
-          <span className="bg-section-note">
-            역할은 보안관만 공개 · 나머지는 탈락 시 공개
-          </span>
         </div>
         <div className="bg-players">
           {ordered.map((p) => {
-            const shoot = bgBangCheck(p, shootCtx);
             const isMeRow = p.seat === game.yourSeat;
+            const equipment = p.equipment ?? [];
+            const hasDist = !isMeRow && p.alive && (p.distanceFromYou ?? -1) >= 0;
             return (
               <div
                 key={p.seat}
                 className={[
                   'bg-player',
                   p.seat === game.currentSeat ? 'active' : '',
-                  isMeRow ? 'me' : '',
                   !p.alive ? 'dead' : '',
                 ]
                   .filter(Boolean)
@@ -889,63 +786,34 @@ export function BangBoard({
               >
                 <div className="bg-player-head">
                   <span className="bg-player-name">
-                    {p.seat === game.currentSeat && '▶ '}
-                    {p.name}
-                    {isMeRow && ' (나)'}
-                    {p.bot && ' 🤖'}
-                  </span>
-                  <span className="bg-player-badges">
+                    <span className="bg-player-name-text">
+                      {p.name}
+                      {isMeRow && ' (나)'}
+                    </span>
+                    {p.bot && <span className="ui-tag">봇</span>}
                     {!p.connected && !p.bot && p.alive && (
-                      <span className="bg-badge off">끊김</span>
+                      <span className="ui-tag">끊김</span>
                     )}
-                    {!p.alive && <span className="bg-badge dead">탈락</span>}
-                    {p.role && (
-                      <span className={`bg-badge role r-${p.role}`}>
-                        {bgRoleIcon(p.role)} {bgRoleName(p.role)}
-                      </span>
-                    )}
+                    {!p.alive && <span className="ui-tag">탈락</span>}
                   </span>
+                  {p.role && (
+                    <span className={`bg-role r-${p.role}`}>
+                      {bgRoleName(p.role)}
+                    </span>
+                  )}
                 </div>
                 <div className="bg-player-stats">
                   <BangHearts hp={p.hp} maxHp={p.maxHp} />
-                  <span>🃏 손패 {p.handCount}장</span>
-                  <span className="bg-player-dist">
-                    📏 {bgDistanceLabel(p, game.yourSeat)}
-                  </span>
+                  <span>손패 {p.handCount}장</span>
+                  {hasDist && <span>거리 {p.distanceFromYou}</span>}
                 </div>
-                {/* 쏠 수 없는 대상은 사유를 그대로 보여준다 */}
-                {!isMeRow && !isSpectator && iAmAlive && (
-                  <p
-                    className={`bg-player-reason ${shoot.ok ? 'ok' : 'lack'}`}
-                  >
-                    {shoot.ok ? '💥 ' : '🚫 '}
-                    {shoot.reason}
-                  </p>
+                {equipment.length > 0 && (
+                  <div className="bg-mini-row">
+                    {equipment.map((card) => (
+                      <BangMiniCard key={card.id} card={card} />
+                    ))}
+                  </div>
                 )}
-                <div className="bg-player-equip">
-                  {(p.equipment ?? []).map((card) => (
-                    <span
-                      key={card.id}
-                      className={`bg-mini-card c-${bgCardInfo(card.kind).color}`}
-                      title={bgCardLabel(card)}
-                    >
-                      <span
-                        className={`bg-inline-face ${
-                          bgSuitIsRed(card.suit) ? 'red' : 'black'
-                        }`}
-                      >
-                        {bgCardFace(card)}
-                      </span>
-                      <span className="bg-mini-name">
-                        {bgCardInfo(card.kind).icon}{' '}
-                        {bgCardName(card.kind)}
-                      </span>
-                    </span>
-                  ))}
-                  {(p.equipment ?? []).length === 0 && (
-                    <span className="bg-mini-empty">앞에 깔린 카드 없음</span>
-                  )}
-                </div>
               </div>
             );
           })}
@@ -954,16 +822,10 @@ export function BangBoard({
 
       {/* ---------- 내 손패 ---------- */}
       {!isSpectator && !isDead && !myDiscard && (
-        <section
-          className={`bg-section ${isMyTurn && game.phase === 'turn' ? 'bg-focus' : ''}`}
-        >
+        <section className="bg-section">
           <div className="bg-section-head">
-            <span className="bg-section-title">내 손패 {myHand.length}장</span>
-            <span className="bg-section-note">
-              {isMyTurn && game.phase === 'turn'
-                ? '누르면 아래에서 대상을 고릅니다'
-                : '나만 볼 수 있습니다'}
-            </span>
+            <span className="bg-section-title">내 손패</span>
+            <span className="bg-section-note">{myHand.length}장</span>
           </div>
           <div className="bg-card-grid">
             {myHand.map((card, index) => {
@@ -972,10 +834,10 @@ export function BangBoard({
                 <BangCardTile
                   key={card.id}
                   card={card}
-                  ok={check.ok && canAct}
-                  actionable={isMyTurn && game.phase === 'turn'}
+                  ok={myPlay ? check.ok && canAct : undefined}
+                  actionable={myPlay}
                   selected={selectedHand === index}
-                  reason={check.reason}
+                  reason={myPlay ? check.reason : undefined}
                   onTap={() => {
                     setSelectedHand(index);
                     setTargetSeat(null);
@@ -992,166 +854,136 @@ export function BangBoard({
       )}
 
       {/* ---------- 카드 사용 · 대상 고르기 ---------- */}
-      {!isSpectator &&
-        !isDead &&
-        isMyTurn &&
-        game.phase === 'turn' &&
-        selectedCard &&
-        selectedInfo &&
-        selectedCheck && (
-          <section className="bg-section bg-focus">
-            <div className="bg-section-head">
-              <span className="bg-section-title">
-                {selectedInfo.icon} {selectedInfo.name} 사용
-              </span>
-              <span className="bg-section-note">
-                {bgCardFace(selectedCard)} · {BG_COLOR_LABEL[selectedInfo.color]}
-              </span>
-            </div>
-            <p className="bg-effect-desc">{selectedInfo.desc}</p>
-            <p
-              className={`bg-section-foot ${selectedCheck.ok ? 'ok' : 'lack'}`}
+      {myPlay && selectedCard && selectedInfo && selectedCheck && (
+        <section className="bg-section">
+          <div className="bg-section-head">
+            <span className="bg-section-title">{selectedInfo.name} 사용</span>
+            <span
+              className={`bg-inline-face ${
+                bgSuitIsRed(selectedCard.suit) ? 'red' : 'black'
+              }`}
             >
-              {selectedCheck.ok ? '✅ ' : '🚫 '}
+              {bgCardFace(selectedCard)}
+            </span>
+          </div>
+          <p className="bg-effect-desc">{selectedInfo.desc}</p>
+          {selectedCheck.reason !== selectedInfo.desc && (
+            <p className={`bg-section-foot ${selectedCheck.ok ? '' : 'lack'}`}>
               {selectedCheck.reason}
             </p>
+          )}
 
-            {needsTarget && (
-              <>
-                <p className="bg-step">1) 대상을 고르세요</p>
-                <div className="bg-target-grid">
-                  {players.map((p) => {
-                    const check = seatCheckFor(selectedCard, p);
-                    const selected = targetSeat === p.seat;
-                    return (
-                      <button
-                        key={p.seat}
-                        type="button"
-                        className={`bg-target ${check.ok ? 'ok' : 'blocked'} ${
-                          selected ? 'selected' : ''
-                        }`}
-                        onClick={() => {
-                          if (!check.ok) return;
-                          setTargetSeat(p.seat);
-                          setTargetCardIndex(null);
-                        }}
-                        disabled={!check.ok || !canAct}
-                        aria-label={`${p.name} — ${check.reason}`}
-                      >
-                        <span className="bg-target-title">
-                          {p.name}
-                          {p.bot && ' 🤖'} ·{' '}
-                          {bgDistanceLabel(p, game.yourSeat)}
-                        </span>
-                        <span
-                          className={`bg-target-reason ${check.ok ? 'ok' : 'lack'}`}
-                        >
-                          {check.reason}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+          {needsTarget && (
+            <>
+              <p className="bg-step">대상</p>
+              <div className="bg-target-grid">
+                {players.map((p) => {
+                  const check = seatCheckFor(selectedCard, p);
+                  const selected = targetSeat === p.seat;
+                  const dist = bgDistanceLabel(p, game.yourSeat);
+                  return (
+                    <button
+                      key={p.seat}
+                      type="button"
+                      className={`bg-target ${selected ? 'selected' : ''}`}
+                      onClick={() => {
+                        if (!check.ok) return;
+                        setTargetSeat(p.seat);
+                        setTargetCardIndex(null);
+                      }}
+                      disabled={!check.ok || !canAct}
+                      aria-label={`${p.name}, ${check.reason}`}
+                    >
+                      <span className="bg-target-title">
+                        <span className="bg-target-name">{p.name}</span>
+                        {p.bot && <span className="ui-tag">봇</span>}
+                        {dist && <span className="bg-target-dist">{dist}</span>}
+                      </span>
+                      <span className="bg-target-reason">{check.reason}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
-            {/* 캣 벌로우·강탈! — 대상의 카드 1장까지 고른다 */}
-            {selectedInfo.needsCard && targetPlayer && (
-              <>
-                <p className="bg-step">
-                  2) {targetPlayer.name}님의 어떤 카드를 노릴까요? (손패는
-                  뒷면이라 무엇인지 모릅니다)
-                </p>
-                <div className="bg-card-grid">
-                  {Array.from({ length: targetPlayer.handCount }).map(
-                    (_, i) => (
-                      <BangCardBack
-                        key={`hand-${i}`}
-                        index={i}
-                        selected={targetCardIndex === i}
-                        onTap={() => setTargetCardIndex(i)}
-                      />
-                    ),
+          {/* 캣 벌로우·강탈! — 대상의 카드 1장까지 고른다 */}
+          {selectedInfo.needsCard && targetPlayer && (
+            <>
+              <p className="bg-step">{targetPlayer.name}님의 카드</p>
+              <div className="bg-card-grid">
+                {Array.from({ length: targetPlayer.handCount }).map((_, i) => (
+                  <BangCardBack
+                    key={`hand-${i}`}
+                    index={i}
+                    selected={targetCardIndex === i}
+                    onTap={() => setTargetCardIndex(i)}
+                  />
+                ))}
+                {(targetPlayer.equipment ?? []).map((card, i) => (
+                  <BangCardTile
+                    key={card.id}
+                    card={card}
+                    ok
+                    actionable
+                    selected={targetCardIndex === targetPlayer.handCount + i}
+                    onTap={() => setTargetCardIndex(targetPlayer.handCount + i)}
+                  />
+                ))}
+                {targetPlayer.handCount === 0 &&
+                  (targetPlayer.equipment ?? []).length === 0 && (
+                    <span className="bg-row-empty">가진 카드가 없습니다</span>
                   )}
-                  {(targetPlayer.equipment ?? []).map((card, i) => (
-                    <BangCardTile
-                      key={card.id}
-                      card={card}
-                      ok
-                      actionable
-                      badge="장비"
-                      selected={
-                        targetCardIndex === targetPlayer.handCount + i
-                      }
-                      reason="앞에 깔린 카드입니다"
-                      onTap={() =>
-                        setTargetCardIndex(targetPlayer.handCount + i)
-                      }
-                    />
-                  ))}
-                  {targetPlayer.handCount === 0 &&
-                    (targetPlayer.equipment ?? []).length === 0 && (
-                      <span className="bg-row-empty">가진 카드가 없습니다</span>
-                    )}
-                </div>
-              </>
-            )}
+              </div>
+            </>
+          )}
 
-            <div className="bg-confirm-row">
-              <button
-                type="button"
-                className="bg-primary-button"
-                onClick={handlePlay}
-                disabled={
-                  !canAct ||
-                  !selectedCheck.ok ||
-                  (needsTarget && targetSeat === null) ||
-                  (selectedInfo.needsCard && targetCardIndex === null)
-                }
-              >
-                {!selectedCheck.ok
-                  ? '지금은 낼 수 없습니다'
-                  : needsTarget && targetSeat === null
-                    ? '대상을 고르세요'
-                    : selectedInfo.needsCard && targetCardIndex === null
-                      ? '노릴 카드를 고르세요'
-                      : `${selectedInfo.icon} ${selectedInfo.name} 사용하기`}
-              </button>
-              <button
-                type="button"
-                className="bg-ghost-button"
-                onClick={() => {
-                  setSelectedHand(null);
-                  setTargetSeat(null);
-                  setTargetCardIndex(null);
-                }}
-              >
-                선택 취소
-              </button>
-            </div>
-          </section>
-        )}
-
-      {/* ---------- 하단 행동 바 ---------- */}
-      {!isSpectator && !isDead && isMyTurn && game.phase === 'turn' && (
-        <div className="bg-action-bar">
-          <span className="bg-action-text">
-            {selectedCard
-              ? `${bgCardName(selectedCard.kind)} 선택 중`
-              : `손패 ${myHand.length}장 · 사거리 ${myRange} · 뱅! ${
-                  unlimited ? '무제한' : bangUsed ? '사용함' : '가능'
-                }`}
-          </span>
-          <div className="bg-action-buttons">
+          <div className="bg-confirm-row">
             <button
               type="button"
-              className="bg-primary-button"
-              onClick={handleEndTurn}
-              disabled={!canAct}
+              className="bg-main-button"
+              onClick={handlePlay}
+              disabled={
+                !canAct ||
+                !selectedCheck.ok ||
+                (needsTarget && targetSeat === null) ||
+                (selectedInfo.needsCard && targetCardIndex === null)
+              }
             >
-              차례 끝내기
+              사용
+            </button>
+            <button
+              type="button"
+              className="bg-choice-button"
+              onClick={() => {
+                setSelectedHand(null);
+                setTargetSeat(null);
+                setTargetCardIndex(null);
+              }}
+            >
+              취소
             </button>
           </div>
+        </section>
+      )}
+
+      {/* ---------- 하단 행동 바 ---------- */}
+      {myPlay && (
+        <div className="bg-action-bar">
+          {selectedCard && (
+            <span className="bg-action-text">
+              {bgCardName(selectedCard.kind)} 선택 중
+            </span>
+          )}
+          {/* 카드를 고른 동안에는 "사용" 이 주 버튼이라 한 단 낮춘다 */}
+          <button
+            type="button"
+            className={selectedCard ? 'bg-choice-button' : 'bg-main-button'}
+            onClick={handleEndTurn}
+            disabled={!canAct}
+          >
+            차례 끝내기
+          </button>
         </div>
       )}
     </div>

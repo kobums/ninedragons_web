@@ -28,7 +28,7 @@ function deriveWinnerSeats(
   return players.filter((p) => p.cash === best).map((p) => p.seat);
 }
 
-// 최종 총액 순위 화면 — 사설 방이면 같은 방 재대결, 아니면 "새 게임 찾기"만.
+// 최종 총액 순위 화면 — 사설 방이면 같은 방 재대결 버튼이 함께 나온다.
 export function LasVegasGameOver({
   game,
   result,
@@ -38,7 +38,7 @@ export function LasVegasGameOver({
   const players = game.players ?? [];
   const winnerSeats = deriveWinnerSeats(game, result);
   const winners = players.filter((p) => winnerSeats.includes(p.seat));
-  const winnerNames = winners.map((p) => p.name).join(', ') || '?';
+  const winnerNames = winners.map((p) => p.name).join(', ');
   const youWon = game.yourSeat >= 0 && winnerSeats.includes(game.yourSeat);
 
   // 총액 많은 순 정렬 (같으면 좌석 순), 동액은 같은 순위
@@ -51,15 +51,12 @@ export function LasVegasGameOver({
   return (
     <div className="vg-game-over">
       <div className="vg-game-over-container">
-        <span className="vg-over-mark">🎰</span>
         <h1 className="vg-over-title">
-          {winnerNames}
-          {winners.length > 1 ? ' 공동 우승!' : '님의 우승!'}
+          {winnerNames ? `${winnerNames} 승리` : '게임 종료'}
         </h1>
-        <p className="vg-over-sub">4라운드 종료 · 최종 총액</p>
         {game.yourSeat >= 0 && (
-          <p className={`vg-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="vg-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -67,16 +64,15 @@ export function LasVegasGameOver({
           {standings.map((p) => {
             const isWinner = winnerSeats.includes(p.seat);
             return (
-              <li
-                key={p.seat}
-                className={`vg-over-row ${isWinner ? 'winner' : ''}`}
-              >
+              <li key={p.seat} className="vg-over-row">
                 <span className="vg-over-rank">{rankOf(p.cash)}위</span>
                 <span className="vg-over-name">
-                  {isWinner && '👑 '}
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="vg-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {isWinner && <span className="ui-tag">승리</span>}
                 </span>
                 <span className="vg-over-cash">{vgMoney(p.cash)}</span>
               </li>
@@ -94,12 +90,12 @@ export function LasVegasGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="vg-primary-button"
+          className={roomCode ? 'vg-ghost-button' : 'vg-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

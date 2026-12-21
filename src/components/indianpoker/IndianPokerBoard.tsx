@@ -13,7 +13,6 @@ interface IndianPokerBoardProps {
 }
 
 const PHASE_LABEL: Record<string, string> = {
-  betting: '베팅',
   showdown: '쇼다운',
   round_end: '라운드 결과',
   game_over: '게임 종료',
@@ -44,8 +43,8 @@ function toastText(event: IPEvent, game: IPGameState): string {
   }
 }
 
-// 실물 카드 한 장 — 이마에 붙인 컨셉.
-// value 0 = 뒷면 (본인 은닉 or 폴드). mine 뒷면에는 물음표를 띄운다.
+// 카드 한 장. value 0 = 뒷면 (본인 은닉 or 폴드).
+// 뒷면은 무늬 없는 단색이고, 내 카드에만 물음표를 띄운다.
 function IPCardView({
   value,
   mine,
@@ -71,23 +70,16 @@ function IPCardView({
     return (
       <div
         className={classes}
-        aria-label={folded ? '엎어진 카드' : mine ? '내 카드 (나만 몰라요)' : '뒷면 카드'}
+        aria-label={folded ? '엎어진 카드' : mine ? '내 카드' : '뒷면 카드'}
       >
-        {mine && !folded ? (
-          <span className="ip-card-question">?</span>
-        ) : (
-          <span className="ip-card-back-pip">✦</span>
-        )}
+        {mine && !folded && <span className="ip-card-question">?</span>}
       </div>
     );
   }
 
   return (
     <div className={classes} aria-label={`카드 ${value}`}>
-      <span className="ip-card-index tl">{value}</span>
       <span className="ip-card-rank">{value}</span>
-      <span className="ip-card-pip">♦</span>
-      <span className="ip-card-index br">{value}</span>
     </div>
   );
 }
@@ -179,34 +171,18 @@ export function IndianPokerBoard({
     onFold();
   };
 
-  // 상단 배너 보조 문구
-  const bannerSub = (() => {
-    if (isBetting) {
-      if (myTurn) {
-        if (toCall <= 0) return '체크(콜 0칩)하거나 레이즈로 압박하세요';
-        if (isAllInCall)
-          return `콜에 ${toCall}칩이 필요하지만 ${myChips}칩뿐 — 올인 콜만 가능합니다`;
-        return `콜 ${toCall}칩 · 레이즈 · 폴드 중 선택하세요`;
-      }
-      if (game.currentSeat >= 0)
-        return `${nameOf(game.currentSeat)}님이 베팅을 고르는 중…`;
-      return '베팅이 진행 중입니다…';
-    }
-    if (isShowdown) return '쇼다운! 이제 내 카드도 공개됩니다';
-    if (isRoundEnd)
-      return (
-        game.roundResult?.message ??
-        '라운드가 끝났습니다 — 곧 다음 라운드가 시작됩니다'
-      );
-    return '';
-  })();
+  // 상단 배너 — 누구 차례인지(또는 단계) 한 줄
+  const bannerTitle = isBetting
+    ? myTurn
+      ? '내 차례입니다'
+      : game.currentSeat >= 0
+        ? `${nameOf(game.currentSeat)}님 차례`
+        : '베팅'
+    : (PHASE_LABEL[game.phase] ?? game.phase);
 
   // 라운드 결과 승자 문구
   const winnerSeats = game.roundResult?.winnerSeats ?? [];
   const winnerNames = winnerSeats.map(nameOf).join(', ');
-
-  // 팟 칩 더미 — 팟 크기에 비례하되 8개 상한
-  const potChips = Math.max(1, Math.min(8, game.pot));
 
   return (
     <div className="ip-board">
@@ -224,30 +200,18 @@ export function IndianPokerBoard({
       {/* 상단 단계 배너 */}
       <div className="ip-phase-banner">
         <span className="ip-phase-title">
-          🃏 인디언 포커 · {game.round}/{IP_ROUNDS}R ·{' '}
-          {PHASE_LABEL[game.phase] ?? game.phase}
+          {bannerTitle}
           {game.endsAt > 0 && (
-            <span
-              className={`ip-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {mmss(remaining)}
-            </span>
+            <span className="ip-deadline">{mmss(remaining)}</span>
           )}
         </span>
-        {bannerSub && <span className="ip-phase-sub">{bannerSub}</span>}
+        <span className="ip-phase-sub">
+          {game.round}/{IP_ROUNDS} 라운드
+        </span>
       </div>
 
-      {/* 중앙 팟 — 칩 더미 + 숫자 */}
+      {/* 중앙 팟 */}
       <div className="ip-pot">
-        <div className="ip-pot-chips" aria-hidden="true">
-          {Array.from({ length: potChips }).map((_, i) => (
-            <span
-              key={i}
-              className="ip-chip-disc"
-              style={{ '--i': i } as React.CSSProperties}
-            />
-          ))}
-        </div>
         <span className="ip-pot-amount">
           팟 <strong>{game.pot}</strong>
         </span>
@@ -256,7 +220,7 @@ export function IndianPokerBoard({
         </span>
       </div>
 
-      {/* 좌석 타일 그리드 — 상대 카드는 큼직한 실물 카드, 내 자리는 뒷면+? */}
+      {/* 좌석 타일 그리드 — 상대 카드는 앞면, 내 자리는 뒷면+? */}
       <div className="ip-grid">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -284,13 +248,13 @@ export function IndianPokerBoard({
             >
               <span className="ip-tile-head">
                 <span className="ip-tile-name">
-                  {isTurnSeat && <span className="ip-turn-mark">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="ip-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </span>
-                <span className="ip-tile-chips" title="보유 칩">
-                  🪙 {p.chips}
-                </span>
+                <span className="ip-tile-chips">칩 {p.chips}</span>
               </span>
 
               <span className="ip-tile-card">
@@ -302,23 +266,18 @@ export function IndianPokerBoard({
                   folded={folded}
                   reveal={reveal}
                 />
-                {isMe && card === 0 && !folded && (
-                  <span className="ip-tile-hint">이마에 붙인 내 카드</span>
-                )}
               </span>
 
               <span className="ip-tile-badges">
                 {p.betThisRound > 0 && (
-                  <span className="ip-badge bet">베팅 {p.betThisRound}</span>
+                  <span className="ip-tile-bet">베팅 {p.betThisRound}</span>
                 )}
-                {folded && <span className="ip-badge folded">폴드</span>}
-                {allIn && <span className="ip-badge allin">올인</span>}
-                {p.bot && <span className="ip-badge">🤖</span>}
-                {offline && <span className="ip-badge off">끊김</span>}
-                {isWinner && <span className="ip-badge win">🏆 승리</span>}
+                {folded && <span className="ui-tag">폴드</span>}
+                {allIn && <span className="ui-tag">올인</span>}
+                {offline && <span className="ui-tag">끊김</span>}
+                {isWinner && <span className="ui-tag">승리</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-
-              {!p.alive && <span className="ip-tile-out">💸 탈락</span>}
             </div>
           );
         })}
@@ -330,7 +289,6 @@ export function IndianPokerBoard({
           key={`rr-${game.round}-${winnerSeats.join('-')}`}
           className="ip-round-result"
         >
-          <span className="ip-rr-icon">🏆</span>
           <span className="ip-rr-body">
             <span className="ip-rr-title">
               {winnerNames
@@ -348,7 +306,7 @@ export function IndianPokerBoard({
       {myTurn && (
         <div className="ip-controls">
           <span className="ip-controls-title">
-            내 차례 — 내 칩 {myChips} · 이번 베팅 {myBet}
+            내 칩 {myChips} · 이번 베팅 {myBet}
           </span>
           <div className="ip-controls-row">
             <button
@@ -360,8 +318,8 @@ export function IndianPokerBoard({
               {toCall <= 0
                 ? '체크'
                 : isAllInCall
-                  ? `올인 콜 · ${myChips}칩`
-                  : `콜 · ${toCall}칩`}
+                  ? `올인 콜 ${myChips}칩`
+                  : `콜 ${toCall}칩`}
             </button>
             <button
               type="button"
@@ -388,28 +346,26 @@ export function IndianPokerBoard({
               );
             })}
           </div>
-          <span className="ip-controls-hint">
-            {raisesLeft > 0
-              ? `레이즈 시 콜 비용(${toCall}칩)에 얹어 냅니다 · 남은 레이즈 ${raisesLeft}회`
-              : '이번 라운드 레이즈 상한(3회)에 도달했습니다'}
-          </span>
+          {(isAllInCall || raisesLeft <= 0) && (
+            <span className="ip-controls-hint">
+              {isAllInCall
+                ? '칩이 모자라 올인 콜만 할 수 있습니다'
+                : '이번 라운드에는 더 레이즈할 수 없습니다'}
+            </span>
+          )}
         </div>
       )}
 
       {/* 폴드·탈락·관전 안내 */}
       {!isSpectator && me && me.alive && me.folded && isBetting && (
-        <p className="ip-observer-note">
-          🙅 폴드했습니다 — 이번 라운드를 지켜보세요 (낸 칩은 팟에 남습니다)
-        </p>
+        <p className="ip-observer-note">폴드했습니다</p>
       )}
       {!isSpectator && me && !me.alive && (
-        <p className="ip-observer-note">
-          💸 칩이 떨어져 탈락했습니다 — 남은 승부를 지켜보세요
-        </p>
+        <p className="ip-observer-note">칩이 떨어져 탈락했습니다</p>
       )}
       {isSpectator && (
         <p className="ip-observer-note">
-          👁 관전 중 — 좌석이 없어 모든 카드가 보입니다
+          관전 중입니다. 모든 카드가 보입니다.
         </p>
       )}
     </div>

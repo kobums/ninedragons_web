@@ -1,6 +1,4 @@
-/* =============================================================
-   Jekyll vs Hyde game over — scoped to .jh-game-over.
-   ============================================================= */
+/* 지킬 대 하이드 종료 화면 — 2인 게임 여덟 종이 같은 틀을 쓴다 */
 
 .jh-game-over {
   min-height: 100vh;
@@ -8,120 +6,209 @@
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: var(--space-xl) var(--space-lg);
+  padding: var(--space-lg);
 }
 
-.jh-game-over .jh-game-over-container {
+.jh-game-over .jh-over-container {
   width: 100%;
   max-width: 420px;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
 }
 
-.jh-game-over .jh-game-over-eyebrow {
-  display: block;
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: var(--space-sm);
-}
-
-.jh-game-over .jh-game-over-title {
+.jh-game-over .jh-over-title {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-size: var(--text-display-lg);
-  letter-spacing: var(--tracking-display-lg);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.jh-game-over .jh-game-over-title.win {
-  color: var(--color-primary);
-}
-
-.jh-game-over .jh-game-over-reason {
-  margin-top: var(--space-sm);
-  font-size: var(--text-body-md);
-  color: var(--color-body);
-}
-
-.jh-game-over .jh-round-table {
-  width: 100%;
-  margin: var(--space-xl) 0;
-  border-collapse: collapse;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-}
-
-.jh-game-over .jh-round-table th,
-.jh-game-over .jh-round-table td {
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--text-body-sm);
-  border-bottom: 1px solid var(--color-hairline-soft);
-}
-
-.jh-game-over .jh-round-table th {
-  font-weight: 600;
+.jh-game-over .jh-over-result {
+  margin: var(--space-xxs) 0 0;
   color: var(--color-muted);
-  background: var(--color-surface-soft);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
-.jh-game-over .jh-round-table td {
+/* ---------- 점수 ---------- */
+
+.jh-game-over .jh-over-scores {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.jh-game-over .jh-over-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
   color: var(--color-ink);
+  font-size: var(--text-body-sm);
 }
 
-.jh-game-over .jh-round-table tr:last-child td {
-  border-bottom: none;
+.jh-game-over .jh-over-score-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
 }
 
-.jh-game-over .jh-rematch-offer {
-  margin-bottom: var(--space-sm);
-  color: var(--color-primary-active);
-  font-size: var(--text-caption);
-  font-weight: 700;
+.jh-game-over .jh-over-score-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.jh-game-over .jh-over-score-value {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 버튼 ---------- */
+
+.jh-game-over .jh-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
 .jh-game-over .jh-action-button {
-  display: block;
-  margin: 0 auto;
-  height: var(--control-height);
-  padding: 0 var(--space-xl);
-  border-radius: var(--radius-pill);
+  padding: 13px;
+  min-height: var(--control-height);
   border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: var(--text-button);
-  font-weight: 600;
+  font-size: var(--text-body-md);
+  font-weight: 700;
   cursor: pointer;
-}
-
-.jh-game-over .jh-action-button:hover {
-  background: var(--color-primary-active);
 }
 
 .jh-game-over .jh-action-button:disabled {
   background: var(--color-primary-disabled);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
-/* 재대결 가능 시간 카운트다운 문구 */
+/* 상대의 재대결 신청 알림 */
+.jh-game-over .jh-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
 .jh-game-over .jh-rematch-countdown {
-  margin-top: var(--space-xs);
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.jh-game-over .jh-secondary-button {
+  padding: 11px;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .jh-game-over {
+    padding: var(--space-sm);
+  }
+
+  .jh-game-over .jh-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+.jh-game-over .jh-over-reason {
+  margin: var(--space-xxs) 0 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
 }
 
-.jh-game-over .jh-secondary-button {
-  display: block;
-  margin: var(--space-sm) auto 0;
-  height: var(--control-height);
-  padding: 0 var(--space-xl);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-hairline);
-  background: transparent;
-  color: var(--color-body);
+/* 역할은 글자색으로만 구분한다 */
+.jh-game-over .jh-over-role-jekyll {
+  color: var(--jh-jekyll);
+}
+
+.jh-game-over .jh-over-role-hyde {
+  color: var(--jh-hyde);
+}
+
+/* ---------- 라운드 결과 ---------- */
+
+.jh-game-over .jh-over-rounds {
+  margin-top: var(--space-lg);
+  text-align: left;
+}
+
+.jh-game-over .jh-over-rounds h3 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-sans);
   font-size: var(--text-caption);
-  cursor: pointer;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.jh-game-over .jh-over-round-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.jh-game-over .jh-over-round-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.jh-game-over .jh-over-round-no {
+  flex-shrink: 0;
+  min-width: 16px;
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
+}
+
+.jh-game-over .jh-over-round-tricks {
+  flex: 1;
+  min-width: 0;
+}
+
+.jh-game-over .jh-over-round-moved {
+  flex-shrink: 0;
+  color: var(--color-muted);
 }

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import type { CNEvent, CNGameState } from '../../types/codenames';
 import {
   CN_CLUE_COUNTS,
+  CN_ROLE_LABEL,
   CN_TEAM_LABEL,
-  CN_TEAM_MARK,
   cnTeamLabel,
 } from '../../types/codenames';
 import type { CNToast } from '../../hooks/useCodenamesGameState';
@@ -16,7 +16,7 @@ interface CodenamesBoardProps {
   onClue: (word: string, count: number) => void;
   // 요원 — 카드 지목 (0~24)
   onPick: (index: number) => void;
-  // 요원 — "그만" (턴 종료)
+  // 요원 — 턴 종료
   onEndTurn: () => void;
 }
 
@@ -138,22 +138,21 @@ export function CodenamesBoard({
     onEndTurn();
   };
 
-  // 상단 배너 보조 문구
-  const turnLabel = `${CN_TEAM_MARK[game.currentTeam]} ${CN_TEAM_LABEL[game.currentTeam]}`;
+  // 상단 배너 보조 문구 — 누구 팀 차례인지는 제목이 말한다
   const bannerSub = isCluePhase
     ? canClue
-      ? '힌트를 음성으로 말하고 아래에 기록하세요'
-      : `${turnLabel} 팀장이 힌트를 고민하는 중…`
+      ? '힌트 단어와 숫자를 기록하세요'
+      : '팀장이 힌트를 정하고 있습니다'
     : isGuessPhase
       ? canPick
-        ? '힌트에 맞는 단어 카드를 탭해 지목하세요'
-        : `${turnLabel} 팀원들이 추리하는 중…`
+        ? '힌트에 맞는 단어를 지목하세요'
+        : '팀원들이 단어를 고르고 있습니다'
       : '';
 
   const selectedWord = selected !== null ? board[selected]?.word : '';
 
   return (
-    <div className="cn-board">
+    <div className={`cn-board ${isSpectator ? 'spectator' : ''}`}>
       <div className="cn-toasts">
         {toasts.map((toast) => {
           const text = toastText(toast.event, game);
@@ -165,43 +164,56 @@ export function CodenamesBoard({
         })}
       </div>
 
-      {/* 상단 단계 배너 */}
-      <div className={`cn-phase-banner ${game.currentTeam}`}>
+      {/* 상단 단계 배너 (상자 없음) */}
+      <div className="cn-phase-banner">
         <span className="cn-phase-title">
-          🕵️ 코드네임 · {turnLabel} 차례
+          <span className={`cn-team ${game.currentTeam}`}>
+            {CN_TEAM_LABEL[game.currentTeam]}
+          </span>{' '}
+          차례
           {game.endsAt > 0 && (
             <span
-              className={`cn-deadline ${remaining < 15_000 ? 'urgent' : ''}`}
+              className={`cn-deadline ${remaining < 20_000 ? 'urgent' : ''}`}
             >
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
         {bannerSub && <span className="cn-phase-sub">{bannerSub}</span>}
       </div>
 
-      {/* 남은 단어 배지 + 내 팀·역할 */}
-      <div className="cn-score-row">
-        <span className="cn-left-badge red">🔴 빨강 {game.redLeft}</span>
-        <span className="cn-left-badge blue">🔵 파랑 {game.blueLeft}</span>
-        {isSpectator ? (
-          <span className="cn-me-badge">👀 관전</span>
-        ) : (
-          game.yourTeam !== '' && (
-            <span className={`cn-me-badge ${game.yourTeam}`}>
-              {CN_TEAM_MARK[game.yourTeam]}{' '}
-              {game.yourRole === 'spymaster' ? '🕵️ 팀장' : '팀원'} (나)
+      {/* 내 역할 + 남은 단어 수 — 역할 카드의 한 줄짜리 */}
+      <div className={`cn-score-row ${isSpectator ? 'spectator' : ''}`}>
+        {!isSpectator && game.yourTeam !== '' && (
+          <span className="cn-me-badge">
+            <span className="cn-role-label">내 역할</span>
+            <span className="cn-role-name">
+              {CN_ROLE_LABEL[isSpymaster ? 'spymaster' : 'agent']}
             </span>
-          )
+            <span className={`cn-team ${game.yourTeam}`}>
+              {CN_TEAM_LABEL[game.yourTeam]}
+            </span>
+          </span>
         )}
+        <span className="cn-left">
+          <span className="cn-role-label">남은 단어</span>
+          <span className="cn-left-badge">
+            <span className="cn-team red">빨강</span> {game.redLeft}
+          </span>
+          <span className="cn-left-badge">
+            <span className="cn-team blue">파랑</span> {game.blueLeft}
+          </span>
+        </span>
       </div>
 
       {/* 현재 힌트 */}
       {clue && (
-        <div className={`cn-clue-card ${game.currentTeam}`}>
-          <span className="cn-clue-label">힌트</span>
-          <span className="cn-clue-word">
-            {clue.word} · {clue.count}
+        <div className="cn-clue-card">
+          <span className="cn-clue-main">
+            <span className="cn-clue-label">힌트</span>
+            <span className="cn-clue-word">
+              {clue.word} {clue.count}
+            </span>
           </span>
           <span className="cn-clue-remaining">
             남은 기회 {Math.max(0, clue.remaining)}회
@@ -217,7 +229,7 @@ export function CodenamesBoard({
             className="cn-clue-input"
             value={clueWord}
             onChange={(e) => setClueWord(e.target.value)}
-            placeholder="힌트 단어 (한 단어)"
+            placeholder="힌트 단어"
             maxLength={20}
             aria-label="힌트 단어"
           />
@@ -240,9 +252,7 @@ export function CodenamesBoard({
             className="cn-primary-button"
             disabled={submitted || !clueWord.trim() || clueCount === null}
           >
-            {clueWord.trim() && clueCount !== null
-              ? `"${clueWord.trim()} · ${clueCount}" 기록`
-              : '힌트 기록'}
+            힌트 기록
           </button>
         </form>
       )}
@@ -270,16 +280,18 @@ export function CodenamesBoard({
             >
               <span className="cn-card-inner">
                 <span className="cn-card-face front">
+                  {/* 팀장에게만 보이는 열쇠 표시 — 카드 위쪽 색 띠 */}
+                  {!card.revealed && key && (
+                    <span className="cn-key-mark" aria-hidden="true" />
+                  )}
                   <span className="cn-card-word">{card.word}</span>
                   {!card.revealed && key === 'assassin' && (
-                    <span className="cn-key-mark" aria-hidden="true">
-                      ☠
-                    </span>
+                    <span className="cn-key-label">암살자</span>
                   )}
                 </span>
                 <span className="cn-card-face back">
                   <span className="cn-card-word">
-                    {card.color === 'assassin' ? '☠' : card.word}
+                    {card.color === 'assassin' ? '암살자' : card.word}
                   </span>
                 </span>
               </span>
@@ -288,12 +300,75 @@ export function CodenamesBoard({
         })}
       </div>
 
-      {/* 요원 확정 바 — 탭한 카드를 다시 확인하고 보낸다 */}
+      {/* 턴 종료 — 추리를 멈추고 턴을 넘긴다 */}
+      {canPick && selected === null && (
+        <button
+          type="button"
+          className="cn-endturn-button"
+          onClick={handleEndTurn}
+          disabled={submitted}
+        >
+          턴 종료
+        </button>
+      )}
+
+      {isSpectator && (
+        <p className="cn-spectator-note">
+          관전 중입니다. 열쇠 카드는 보이지 않습니다.
+        </p>
+      )}
+
+      {/* 힌트 기록 */}
+      {clueHistory.length > 0 && (
+        <div className="cn-history">
+          <span className="cn-history-title">힌트 기록</span>
+          {clueHistory.map((entry, i) => (
+            <p key={i} className="cn-history-item">
+              <span className={`cn-history-team cn-team ${entry.team}`}>
+                {cnTeamLabel(entry.team)}
+              </span>
+              <span className="cn-history-clue">
+                {entry.word} {entry.count}
+              </span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* 팀 명단 (접속 상태 포함) */}
+      <div className="cn-roster">
+        {(['red', 'blue'] as const).map((team) => (
+          <div key={team} className="cn-roster-team">
+            <span className={`cn-roster-title cn-team ${team}`}>
+              {CN_TEAM_LABEL[team]}
+            </span>
+            {players
+              .filter((p) => p.team === team)
+              .map((p) => (
+                <div key={p.seat} className="cn-tile">
+                  <span className="cn-tile-name">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  <span className="cn-tile-badges">
+                    {p.role === 'spymaster' && (
+                      <span className="ui-tag">{CN_ROLE_LABEL.spymaster}</span>
+                    )}
+                    {p.bot && <span className="ui-tag">봇</span>}
+                    {!p.connected && !p.bot && (
+                      <span className="ui-tag">끊김</span>
+                    )}
+                  </span>
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+
+      {/* 하단 확인 바 — 탭한 카드를 다시 확인하고 보낸다 */}
       {canPick && selected !== null && (
         <div className="cn-confirm-bar">
-          <span className="cn-confirm-text">
-            <strong>{selectedWord}</strong> — 이 단어를 지목할까요?
-          </span>
+          <span className="cn-confirm-text">{selectedWord}</span>
           <div className="cn-confirm-actions">
             <button
               type="button"
@@ -301,7 +376,7 @@ export function CodenamesBoard({
               onClick={confirmPick}
               disabled={submitted}
             >
-              확정
+              지목
             </button>
             <button
               type="button"
@@ -313,69 +388,6 @@ export function CodenamesBoard({
           </div>
         </div>
       )}
-
-      {/* "그만" — 추리를 멈추고 턴을 넘긴다 */}
-      {canPick && selected === null && (
-        <button
-          type="button"
-          className="cn-endturn-button"
-          onClick={handleEndTurn}
-          disabled={submitted}
-        >
-          🛑 그만 (턴 종료)
-        </button>
-      )}
-
-      {isSpectator && (
-        <p className="cn-spectator-note">
-          👀 관전 중 — 열쇠 카드 없이 공개 보드만 표시됩니다
-        </p>
-      )}
-
-      {/* 힌트 히스토리 */}
-      {clueHistory.length > 0 && (
-        <div className="cn-history">
-          <h2 className="cn-history-title">힌트 히스토리</h2>
-          <ul className="cn-history-list">
-            {clueHistory.map((entry, i) => (
-              <li key={i} className={`cn-history-item ${entry.team}`}>
-                <span className="cn-history-team">
-                  {CN_TEAM_MARK[entry.team]} {cnTeamLabel(entry.team)}
-                </span>
-                <span className="cn-history-clue">
-                  {entry.word} · {entry.count}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* 팀 명단 (접속 상태 포함) */}
-      <div className="cn-roster">
-        {(['red', 'blue'] as const).map((team) => (
-          <div key={team} className={`cn-roster-team ${team}`}>
-            <span className="cn-roster-title">
-              {CN_TEAM_MARK[team]} {CN_TEAM_LABEL[team]}
-            </span>
-            <span className="cn-roster-names">
-              {players
-                .filter((p) => p.team === team)
-                .map((p) => (
-                  <span
-                    key={p.seat}
-                    className={`cn-roster-name ${!p.connected && !p.bot ? 'off' : ''}`}
-                  >
-                    {p.role === 'spymaster' && '🕵️ '}
-                    {p.name}
-                    {p.bot && ' 🤖'}
-                    {p.seat === game.yourSeat && ' (나)'}
-                  </span>
-                ))}
-            </span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

@@ -173,15 +173,6 @@ export const CW_SUIT_LABEL: Record<CWSuit, string> = {
   rocket: '로켓',
 };
 
-// 색약 대비 — 색 외에 한 글자 마크로도 무늬를 구분할 수 있게 한다
-export const CW_SUIT_MARK: Record<CWSuit, string> = {
-  blue: '파',
-  green: '초',
-  pink: '분',
-  yellow: '노',
-  rocket: '🚀',
-};
-
 export const CW_HINT_LABEL: Record<CWHint, string> = {
   highest: '최고',
   lowest: '최저',

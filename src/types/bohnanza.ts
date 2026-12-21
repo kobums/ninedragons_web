@@ -91,7 +91,8 @@ export interface BZPlayerView {
 }
 
 // 진행 중인 거래 제안.
-// wantHand 상세는 당사자(제안자·대상자)에게만 온다 — 남의 손패 정보 누출 방지.
+// 상세는 당사자(제안자·대상자)에게만 온다 — 남의 손패 정보 누출 방지.
+// 요구한 카드는 제안자에게 자리로만 보이고, 무슨 콩인지는 카드 주인만 본다.
 export interface BZOffer {
   id: string;
   fromSeat: number;
@@ -100,8 +101,10 @@ export interface BZOffer {
   giveHand?: BZBean[];
   // 제안자가 내주는 공개 카드
   giveFlipped?: BZBean[];
-  // 제안자가 받고 싶은 상대 손패 카드 (당사자만 상세를 본다)
-  wantHand?: BZBean[];
+  // 제안자가 받고 싶은 상대 손패의 자리 (0 = 맨 앞). 당사자 둘만 받는다.
+  wantHand?: number[];
+  // 그 자리에 실제로 있는 콩. 요청받은 사람(카드 주인)만 받는다.
+  wantBeans?: BZBean[];
 }
 
 // 직전 행동 요약 — 상단 띠에 한 줄로 보여준다
@@ -209,7 +212,7 @@ export function bzEndCycle(playerCount: number): number {
 // | 대두       | soy       | 12   | 2     | 4     | 6     | 7     |
 // | 동부       | blackeyed | 10   | 2     | 4     | 5     | 6     |
 // | 팥         | red       | 8    | 2     | 3     | 4     | 5     |
-// | 강낭콩     | garden    | 6    | —     | 2     | 3     | —     |
+// | 강낭콩     | garden    | 6    | 없음  | 2     | 3     | 없음  |
 //
 // 강낭콩만 예외다: 2장이면 금화 2개, 3장이면 금화 3개이고 금화 1개·4개 칸이 없다.
 export interface BZBeanMeta {
@@ -217,7 +220,6 @@ export interface BZBeanMeta {
   name: string;
   // 덱에 들어 있는 총 장수 — 흔할수록 모으기 쉽지만 문턱이 높다
   total: number;
-  emoji: string;
   // 0~7 — CSS 의 .bz-tone-N 과 짝을 이룬다
   tone: number;
   // 금화 1/2/3/4개를 받는 최소 장수 (null = 그 칸 없음)
@@ -229,15 +231,15 @@ export interface BZBeanMeta {
 // 보여주는 근거라, 한쪽만 고치면 화면 숫자와 실제 지급이 조용히 어긋난다.
 // 고칠 일이 생기면 반드시 양쪽을 함께 고쳐라.
 export const BZ_BEANS: readonly BZBeanMeta[] = [
-  { bean: 'blue', name: '푸르대콩', total: 20, emoji: '🫐', tone: 0, meter: [4, 6, 8, 10] },
-  { bean: 'chili', name: '칠리콩', total: 18, emoji: '🌶️', tone: 1, meter: [3, 6, 8, 9] },
-  { bean: 'stink', name: '메주콩', total: 16, emoji: '🧆', tone: 2, meter: [3, 5, 7, 8] },
-  { bean: 'green', name: '완두콩', total: 14, emoji: '🫛', tone: 3, meter: [3, 5, 6, 7] },
-  { bean: 'soy', name: '대두', total: 12, emoji: '🫘', tone: 4, meter: [2, 4, 6, 7] },
-  { bean: 'blackeyed', name: '동부', total: 10, emoji: '🌰', tone: 5, meter: [2, 4, 5, 6] },
-  { bean: 'red', name: '팥', total: 8, emoji: '🥮', tone: 6, meter: [2, 3, 4, 5] },
+  { bean: 'blue', name: '푸르대콩', total: 20, tone: 0, meter: [4, 6, 8, 10] },
+  { bean: 'chili', name: '칠리콩', total: 18, tone: 1, meter: [3, 6, 8, 9] },
+  { bean: 'stink', name: '메주콩', total: 16, tone: 2, meter: [3, 5, 7, 8] },
+  { bean: 'green', name: '완두콩', total: 14, tone: 3, meter: [3, 5, 6, 7] },
+  { bean: 'soy', name: '대두', total: 12, tone: 4, meter: [2, 4, 6, 7] },
+  { bean: 'blackeyed', name: '동부', total: 10, tone: 5, meter: [2, 4, 5, 6] },
+  { bean: 'red', name: '팥', total: 8, tone: 6, meter: [2, 3, 4, 5] },
   // 강낭콩만 금화 1개·4개 칸이 없다
-  { bean: 'garden', name: '강낭콩', total: 6, emoji: '🥜', tone: 7, meter: [null, 2, 3, null] },
+  { bean: 'garden', name: '강낭콩', total: 6, tone: 7, meter: [null, 2, 3, null] },
 ];
 
 export const BZ_TONE_COUNT = 8;
@@ -253,7 +255,7 @@ const META_BY_KEY: Record<string, BZBeanMeta> = (() => {
   return map;
 })();
 
-// 모르는 콩도 늘 같은 색·이모지를 받도록 하는 안정 해시
+// 모르는 콩도 늘 같은 색을 받도록 하는 안정 해시
 function stableHash(text: string): number {
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
@@ -261,8 +263,6 @@ function stableHash(text: string): number {
   }
   return hash;
 }
-
-const FALLBACK_EMOJI = ['🌱', '🌿', '🍀', '🌾', '🪴', '🥬', '🧄', '🧅'];
 
 // 서버가 모르는 콩을 보내도 화면이 무너지지 않게 항상 표기 한 벌을 만들어 준다.
 export function bzBean(bean: BZBean): BZBeanMeta {
@@ -273,7 +273,6 @@ export function bzBean(bean: BZBean): BZBeanMeta {
     bean,
     name: String(bean),
     total: 0,
-    emoji: FALLBACK_EMOJI[hash % FALLBACK_EMOJI.length],
     tone: hash % BZ_TONE_COUNT,
     meter: [null, null, null, null],
   };
@@ -413,19 +412,19 @@ export const BZ_PHASE_STEPS: readonly {
     phase: 'plant',
     step: 1,
     name: '콩 심기',
-    hint: '손패 맨 앞 카드를 반드시 심습니다 (두 번째까지 선택)',
+    hint: '손패 맨 앞 카드를 심습니다',
   },
   {
     phase: 'trade',
     step: 2,
     name: '뒤집기·거래',
-    hint: '덱 위 2장을 공개하고 거래·기부합니다 — 차례인 사람이 반드시 낍니다',
+    hint: '덱 위 2장을 공개하고 거래하거나 기부합니다',
   },
   {
     phase: 'plant_received',
     step: 3,
     name: '받은 콩 심기',
-    hint: '거래·기부로 받은 카드는 손에 못 들고 즉시 전부 심습니다',
+    hint: '받은 카드를 전부 심습니다',
   },
   {
     phase: 'draw',

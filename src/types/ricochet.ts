@@ -202,13 +202,8 @@ export const RR_COLOR_GLYPH: Record<RRColor, string> = {
   yellow: '노',
 };
 
-// 글자와 별개로 무늬도 하나씩 다르게 (아주 작은 칸에서 글자가 뭉갤 때 대비)
-export const RR_COLOR_MARK: Record<RRColor, string> = {
-  red: '▲',
-  blue: '●',
-  green: '■',
-  yellow: '◆',
-};
+// 글자와 별개로 색마다 도형도 하나씩 다르다 (빨강 세모 · 파랑 원 · 초록 네모 ·
+// 노랑 마름모). 도형은 글자가 아니라 CSS 로 그린다 — RicochetWaitingRoom.css 의 .rr-mark.
 
 export const RR_DIR_LABEL: Record<RRDir, string> = {
   up: '위',

@@ -109,11 +109,11 @@ export interface LVCardMeta {
 }
 
 export const LV_CARDS: Record<number, LVCardMeta> = {
-  1: { name: '경비병', effect: '대상의 손패 값을 추측(1 제외) — 맞으면 탈락', count: 5 },
+  1: { name: '경비병', effect: '경비병이 아닌 손패를 맞히면 대상이 탈락합니다', count: 5 },
   2: { name: '사제', effect: '대상의 손패를 나만 몰래 봅니다', count: 2 },
-  3: { name: '남작', effect: '대상과 손패 비교 — 낮은 쪽이 탈락합니다', count: 2 },
+  3: { name: '남작', effect: '대상과 손패를 비교해 낮은 쪽이 탈락합니다', count: 2 },
   4: { name: '시녀', effect: '다음 내 턴까지 보호받습니다', count: 2 },
-  5: { name: '왕자', effect: '대상(자신 가능)이 손패를 버리고 새로 뽑습니다', count: 2 },
+  5: { name: '왕자', effect: '나 또는 대상이 손패를 버리고 새로 뽑습니다', count: 2 },
   6: { name: '왕', effect: '대상과 손패를 교환합니다', count: 1 },
   7: { name: '백작부인', effect: '왕·왕자와 함께 있으면 반드시 내야 합니다', count: 1 },
   8: { name: '공주', effect: '버리게 되면 즉시 탈락합니다', count: 1 },

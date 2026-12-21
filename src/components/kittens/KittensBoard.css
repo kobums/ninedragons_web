@@ -1,4 +1,4 @@
-/* 익스플로딩 키튼 보드 — 크림 캔버스 위 만화풍 색 블록 카드.
+/* 익스플로딩 키튼 보드 — 흰 캔버스 위 글자 카드.
    팔레트는 KittensApp.css 의 .ek-scope 변수 + tokens.css 토큰만 사용한다.
    280px 까지 가로 오버플로 금지, 터치 타깃 44px 이상. */
 
@@ -35,59 +35,46 @@
 }
 
 .ek-feed-line {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }
 
-/* ---------- 상단 배너 ---------- */
+/* ---------- 상단 배너: 누구 차례 · 남은 시간 ---------- */
 
 .ek-phase-banner {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  /* 오른쪽 위 규칙 버튼과 겹치지 않게 양옆을 비운다 */
+  padding: 4px 40px;
   text-align: center;
 }
 
 .ek-phase-title {
   color: var(--color-ink);
-  font-weight: 800;
-  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-size: var(--text-body-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
+  word-break: keep-all;
 }
 
 .ek-deadline {
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
-  font-weight: 700;
+  font-size: var(--text-body-sm);
+  font-weight: 400;
 }
 
 .ek-deadline.urgent {
-  color: var(--ek-danger);
-  animation: ek-pulse 1s ease infinite;
-}
-
-@keyframes ek-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+  color: var(--color-error);
 }
 
 .ek-phase-sub {
@@ -97,51 +84,9 @@
 }
 
 .ek-last-action {
-  color: var(--color-body);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  word-break: keep-all;
-}
-
-/* ---------- 상태 칩 ---------- */
-
-.ek-stat-row {
-  display: flex;
-  gap: 6px;
-}
-
-.ek-stat {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline-soft);
-}
-
-.ek-stat.hot {
-  background: var(--color-primary-tint);
-  border-color: var(--color-primary-ring);
-}
-
-.ek-stat-key {
   color: var(--color-muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-}
-
-.ek-stat-value {
-  color: var(--color-ink);
-  font-weight: 800;
-  font-size: var(--text-body-sm);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 /* ---------- 좌석 스트립 ---------- */
@@ -157,343 +102,191 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: var(--radius-md);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  font-size: var(--text-caption);
+  font-size: var(--text-body-sm);
 }
 
+/* 지금 차례인 좌석 */
 .ek-seat.turn {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
-.ek-seat.me .ek-seat-name {
-  font-weight: 800;
-}
-
-.ek-seat.target {
-  border-color: var(--color-accent-amber);
-}
-
-.ek-seat.dead {
-  opacity: 0.55;
-  background: var(--color-surface-soft);
+.ek-seat.dead .ek-seat-name-text {
+  color: var(--color-muted);
+  font-weight: 400;
 }
 
 .ek-seat-name {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--color-ink);
   font-weight: 600;
 }
 
-.ek-turn-mark {
-  color: var(--color-primary);
-  font-size: 10px;
-}
-
-.ek-seat-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.ek-seat-hand {
-  font-variant-numeric: tabular-nums;
-  color: var(--color-body);
-  font-weight: 700;
-}
-
-.ek-seat-badge {
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-muted);
-  font-size: 11px;
+.ek-seat-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ek-seat-badge.off {
-  color: var(--ek-danger);
-  border-color: var(--ek-danger);
-}
-
-.ek-seat-badge.act {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.ek-seat-badge.tgt {
-  color: var(--color-accent-amber);
-  border-color: var(--color-accent-amber);
-}
-
-.ek-seat-out {
-  color: var(--color-muted);
-  font-size: 11px;
+.ek-seat-hand {
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
 
-/* ---------- 카드 (이모지 + 색 블록 + 한글 이름) ----------
-   색만으로는 구분되지 않으므로 이름을 항상 함께 그린다. */
+/* ---------- 카드 ----------
+   모양은 ui.css 의 .play-card. 면 전체가 종류 색이고 이름은 왼쪽 위에 둔다.
+   여기서는 크기와 종류 색만 정한다. */
 
 .ek-card {
-  position: relative;
   flex-shrink: 0;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--ek-card-color, var(--ek-c-unknown));
-  background: var(--ek-card-face);
-  box-shadow: var(--shadow-subtle);
-  padding: 0;
-  user-select: none;
-}
-
-.ek-card.tappable {
-  cursor: pointer;
+  padding: 7px;
 }
 
 .ek-card.tappable:disabled {
   cursor: not-allowed;
 }
 
-.ek-card.dimmed {
-  opacity: 0.72;
-}
-
-.ek-card.selected {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 1px;
-  transform: translateY(-4px);
-}
-
-/* 색 블록 — 카드 윗부분을 카드 색으로 꽉 채운다 */
-.ek-card-emoji {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ek-card-color, var(--ek-c-unknown));
-  line-height: 1;
-}
-
-.ek-card-name {
-  display: block;
-  text-align: center;
-  color: var(--color-ink);
-  font-weight: 800;
-  line-height: 1.15;
-  padding: 3px 2px;
-  word-break: keep-all;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.ek-card .play-card-name {
   white-space: nowrap;
 }
 
-.ek-card-corner {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  z-index: 1;
-  padding: 0 4px;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface-card);
-  color: var(--color-body);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-/* 크기 3종 — 44px 이상 터치 타깃을 지키기 위해 sm 도 48px 폭 */
+/* 크기 3종 (비율 5:7) — 44px 이상 터치 타깃을 지킨다 */
 .ek-card.size-sm {
-  width: 52px;
-  min-height: 72px;
+  width: 62px;
+  padding: 6px;
 }
 
-.ek-card.size-sm .ek-card-emoji {
-  height: 46px;
-  font-size: 22px;
-}
-
-.ek-card.size-sm .ek-card-name {
-  font-size: 11px;
+.ek-card.size-sm .play-card-name {
+  font-size: var(--text-caption-uppercase);
 }
 
 .ek-card.size-md {
-  width: 64px;
-  min-height: 88px;
+  width: 72px;
 }
 
-.ek-card.size-md .ek-card-emoji {
-  height: 58px;
-  font-size: 28px;
-}
-
-.ek-card.size-md .ek-card-name {
-  font-size: var(--text-caption);
-}
-
-.ek-card.size-lg {
-  width: 82px;
-  min-height: 112px;
-}
-
-.ek-card.size-lg .ek-card-emoji {
-  height: 76px;
-  font-size: 38px;
-}
-
-.ek-card.size-lg .ek-card-name {
+.ek-card.size-md .play-card-name {
   font-size: var(--text-body-sm);
 }
 
-/* 카드 종류별 색 — .ek-scope 변수에서 주입 */
+.ek-card.size-lg {
+  width: 88px;
+  padding: 9px;
+}
+
+.ek-card.size-lg .play-card-name {
+  font-size: var(--text-body-md);
+}
+
+/* 카드 종류별 면 색 — .ek-scope 변수에서 받는다.
+   카드가 아닌 행동(고양이 짝 훔치기)과 모르는 종류는 흰 종이(.paper)다. */
 .ek-card.kind-bomb {
-  --ek-card-color: var(--ek-c-bomb);
+  --card-color: var(--ek-c-bomb);
 }
 .ek-card.kind-defuse {
-  --ek-card-color: var(--ek-c-defuse);
+  --card-color: var(--ek-c-defuse);
 }
 .ek-card.kind-attack {
-  --ek-card-color: var(--ek-c-attack);
+  --card-color: var(--ek-c-attack);
 }
 .ek-card.kind-skip {
-  --ek-card-color: var(--ek-c-skip);
+  --card-color: var(--ek-c-skip);
 }
 .ek-card.kind-favor {
-  --ek-card-color: var(--ek-c-favor);
+  --card-color: var(--ek-c-favor);
 }
 .ek-card.kind-shuffle {
-  --ek-card-color: var(--ek-c-shuffle);
+  --card-color: var(--ek-c-shuffle);
 }
 .ek-card.kind-future {
-  --ek-card-color: var(--ek-c-future);
+  --card-color: var(--ek-c-future);
 }
 .ek-card.kind-nope {
-  --ek-card-color: var(--ek-c-nope);
+  --card-color: var(--ek-c-nope);
 }
 .ek-card.kind-taco {
-  --ek-card-color: var(--ek-c-taco);
+  --card-color: var(--ek-c-taco);
 }
 .ek-card.kind-rainbow {
-  --ek-card-color: var(--ek-c-rainbow);
+  --card-color: var(--ek-c-rainbow);
 }
 .ek-card.kind-beard {
-  --ek-card-color: var(--ek-c-beard);
+  --card-color: var(--ek-c-beard);
 }
 .ek-card.kind-potato {
-  --ek-card-color: var(--ek-c-potato);
+  --card-color: var(--ek-c-potato);
 }
 .ek-card.kind-melon {
-  --ek-card-color: var(--ek-c-melon);
-}
-.ek-card.kind-unknown {
-  --ek-card-color: var(--ek-c-unknown);
+  --card-color: var(--ek-c-melon);
 }
 
 /* ---------- 중앙 더미 ---------- */
 
 .ek-piles {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--space-lg);
   justify-content: center;
   align-items: flex-start;
   padding: var(--space-sm) 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline-soft);
+  background: var(--color-surface-card);
 }
 
 .ek-pile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .ek-pile-title {
   color: var(--color-muted);
-  font-size: 11px;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
+  font-size: var(--text-caption-uppercase);
 }
 
 .ek-pile-note {
-  color: var(--color-muted);
-  font-size: 11px;
-  text-align: center;
-  word-break: keep-all;
+  color: var(--color-ink);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
+/* 카드 뒷면 — 무늬 없는 단색 */
 .ek-deck {
-  width: 64px;
-  min-height: 88px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  width: 72px;
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
   border-radius: var(--radius-sm);
-  border: 2px dashed var(--color-muted-soft);
+  border: 1px solid var(--color-hairline);
   background: var(--color-surface-cream-strong);
-  color: var(--color-body);
   cursor: default;
   padding: 0;
 }
 
+/* 내 차례에는 덱을 눌러 뽑을 수 있다 */
 .ek-deck.live:not(:disabled) {
-  border-style: solid;
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
   cursor: pointer;
-  animation: ek-deck-breathe 2s ease-in-out infinite;
-}
-
-@keyframes ek-deck-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.04);
-  }
-}
-
-.ek-deck-back {
-  font-size: 28px;
-  line-height: 1;
-}
-
-.ek-deck-count {
-  font-size: var(--text-caption);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 .ek-discard-empty {
-  width: 64px;
-  min-height: 88px;
+  width: 72px;
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
   border: 1px dashed var(--color-hairline);
-  color: var(--color-muted-soft);
-  font-size: 11px;
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
 }
 
 /* ---------- 미리보기 결과 ---------- */
@@ -501,17 +294,19 @@
 .ek-future {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
-  border: 2px solid var(--ek-c-future);
 }
 
 .ek-future-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-ink);
-  font-size: var(--text-caption);
-  font-weight: 800;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   word-break: keep-all;
 }
 
@@ -522,82 +317,84 @@
   padding-bottom: 2px;
 }
 
+.ek-future-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ek-future-pos {
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
+}
+
 /* ---------- 내 손패 ---------- */
 
 .ek-hand {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
 }
 
 .ek-hand-title {
   color: var(--color-ink);
-  font-size: var(--text-caption);
-  font-weight: 800;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   word-break: keep-all;
-}
-
-.ek-hand-hint {
-  color: var(--color-muted);
-  font-weight: 400;
 }
 
 .ek-hand-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
-  padding: 6px 2px 8px;
+  /* 선택 외곽선(2px + 띄움 2px)이 잘리지 않을 만큼 */
+  padding: 6px 4px 8px;
   -webkit-overflow-scrolling: touch;
 }
 
 .ek-turn-actions {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 
 .ek-play-button {
   min-height: 48px;
   padding: 12px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
   word-break: keep-all;
 }
 
-.ek-play-button:not(:disabled):active {
-  background: var(--color-primary-active);
-}
-
 .ek-play-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .ek-draw-button {
   min-height: 48px;
   padding: 12px;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-canvas);
   color: var(--color-ink);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .ek-draw-button:disabled {
-  border-color: var(--color-hairline);
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -609,14 +406,13 @@
   word-break: keep-all;
 }
 
+/* 낼 수 없는 이유 */
 .ek-note.warn {
-  color: var(--ek-danger);
+  color: var(--color-error);
 }
 
 .ek-note.big {
-  padding: var(--space-md);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
+  padding: var(--space-md) 0;
   font-size: var(--text-body-sm);
 }
 
@@ -633,9 +429,10 @@
   align-items: center;
   gap: 10px;
   padding: 12px var(--space-sm) calc(14px + env(safe-area-inset-bottom, 0px));
-  background: var(--color-surface-card);
-  border-top: 3px solid var(--ek-c-nope);
-  box-shadow: 0 -8px 24px rgba(20, 20, 19, 0.18);
+  background: var(--color-frosted);
+  -webkit-backdrop-filter: var(--blur-frosted);
+  backdrop-filter: var(--blur-frosted);
+  border-top: 1px solid var(--color-hairline);
   animation: ek-bar-up 0.22s ease;
 }
 
@@ -646,10 +443,6 @@
   to {
     transform: translateY(0);
   }
-}
-
-.ek-nope-bar.passive {
-  border-top-color: var(--color-hairline);
 }
 
 .ek-nope-head {
@@ -675,57 +468,28 @@
 .ek-nope-what {
   color: var(--color-ink);
   font-size: var(--text-title-md);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   word-break: keep-all;
-}
-
-.ek-nope-target {
-  color: var(--color-accent-amber);
 }
 
 .ek-nope-stack {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  color: var(--color-muted);
   font-size: var(--text-caption);
-}
-
-.ek-nope-count {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-body);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .ek-nope-verdict {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  border: 1px solid currentColor;
-}
-
-.ek-nope-verdict.alive {
-  color: var(--ek-ok);
-}
-
-.ek-nope-verdict.dead {
-  color: var(--ek-danger);
-}
-
-.ek-nope-timer {
-  color: var(--color-muted);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .ek-nope-timer.urgent {
-  color: var(--ek-danger);
-  animation: ek-pulse 1s ease infinite;
+  color: var(--color-error);
 }
 
 .ek-nope-buttons {
@@ -738,35 +502,39 @@
 .ek-nope-button {
   flex: 2 1 0;
   min-width: 0;
-  min-height: 60px;
+  min-height: 48px;
   padding: 0 12px;
   border: none;
-  border-radius: var(--radius-md);
-  background: var(--ek-c-nope);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: var(--text-title-md);
-  font-weight: 800;
+  font-size: var(--text-body-md);
+  font-weight: 600;
   cursor: pointer;
 }
 
 .ek-nope-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .ek-pass-button {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 60px;
+  min-height: 48px;
   padding: 0 12px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.ek-pass-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .ek-nope-wait {
@@ -797,20 +565,19 @@
   max-width: 420px;
   box-sizing: border-box;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-lg) var(--space-md);
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   box-shadow: var(--shadow-modal);
-  animation: ek-panel-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: ek-panel-in 0.18s ease;
 }
 
-@keyframes ek-panel-pop {
+@keyframes ek-panel-in {
   from {
-    transform: scale(0.93);
+    transform: scale(0.96);
     opacity: 0;
   }
   to {
@@ -829,19 +596,24 @@
   word-break: keep-all;
 }
 
-.ek-overlay-sub {
+.ek-overlay-sub,
+.ek-overlay-time {
   margin: 0;
   font-size: var(--text-caption);
   color: var(--color-muted);
   word-break: keep-all;
 }
 
+.ek-overlay-time {
+  font-variant-numeric: tabular-nums;
+}
+
 .ek-overlay-cards {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   justify-content: flex-start;
   overflow-x: auto;
-  padding: 4px 2px 8px;
+  padding: 6px 4px 8px;
 }
 
 .ek-target-list {
@@ -859,18 +631,26 @@
   padding: 8px 14px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
 
-.ek-target-button:not(:disabled):active {
-  background: var(--color-primary-tint);
+.ek-target-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .ek-target-name {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ek-target-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -892,20 +672,14 @@
   align-items: center;
   gap: 2px;
   padding: var(--space-sm);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
-  border: 2px solid var(--ek-c-bomb);
-}
-
-.ek-place-emoji {
-  font-size: 32px;
-  line-height: 1;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
 }
 
 .ek-place-label {
   color: var(--color-ink);
   font-size: var(--text-title-md);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .ek-place-sub {
@@ -933,14 +707,10 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.ek-quick-button:active {
-  background: var(--color-primary-tint);
 }
 
 /* ---------- 좁은 화면 (280px 폴드) ---------- */
@@ -950,30 +720,16 @@
     padding: var(--space-sm) var(--space-xs) 92px;
   }
 
-  .ek-stat-value {
-    font-size: var(--text-caption);
-  }
-
   .ek-card.size-lg {
-    width: 68px;
-    min-height: 94px;
+    width: 72px;
+    padding: 7px;
   }
 
-  .ek-card.size-lg .ek-card-emoji {
-    height: 62px;
-    font-size: 30px;
+  .ek-card.size-lg .play-card-name {
+    font-size: var(--text-body-sm);
   }
 
   .ek-nope-what {
     font-size: var(--text-body-md);
-  }
-
-  .ek-nope-button {
-    min-height: 54px;
-    font-size: var(--text-body-md);
-  }
-
-  .ek-pass-button {
-    min-height: 54px;
   }
 }

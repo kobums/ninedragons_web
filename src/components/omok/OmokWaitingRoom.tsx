@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './OmokWaitingRoom.css';
 
 interface OmokWaitingRoomProps {
@@ -33,7 +34,10 @@ export function OmokWaitingRoom({ hasJoined, onJoinGame, onBack }: OmokWaitingRo
     <div className="omok-waiting-room">
       <div className="omok-waiting-container">
         <h1 className="omok-title">오목</h1>
-        <p className="omok-subtitle">다섯 돌을 먼저 잇는 클래식 대결 · 2인</p>
+        <p className="omok-subtitle">
+          {/* 오목은 tag 에 이미 인원이 들어 있다 */}
+          {GAMES.omok.tag}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="omok-join-form">
@@ -58,16 +62,16 @@ export function OmokWaitingRoom({ hasJoined, onJoinGame, onBack }: OmokWaitingRo
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="omok-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="omok-waiting-message">
             <div className="omok-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>

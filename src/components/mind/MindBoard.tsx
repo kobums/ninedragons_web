@@ -35,21 +35,21 @@ function toastText(event: MIEvent, game: MIGameState): string {
     case 'started':
       return '게임이 시작되었습니다';
     case 'round_start':
-      return `🌙 ${game.round}라운드 — 각자 ${game.round}장`;
+      return `${game.round}라운드를 시작합니다`;
     case 'round_clear':
-      return '✨ 라운드 성공';
+      return '라운드 성공';
     case 'life_up':
-      return '❤️ 생명을 하나 얻었습니다';
+      return '생명을 하나 얻었습니다';
     case 'star_up':
-      return '⭐ 수리검을 하나 얻었습니다';
+      return '수리검을 하나 얻었습니다';
     case 'star_used':
-      return '⭐ 수리검 발동 — 전원 최저 카드를 버립니다';
+      return '수리검을 썼습니다. 전원이 최저 카드를 버립니다';
     case 'star_failed':
       return '수리검 제안이 무산되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'timeout':
-      return '⏳ 제한 시간이 끝났습니다';
+      return '제한 시간이 끝났습니다';
     case 'game_over':
       return '게임이 종료되었습니다';
     default:
@@ -169,7 +169,7 @@ export function MindBoard({
         .map((b) => `${b.seat}-${b.card}`)
         .join(',')}`
     : 'none';
-  // 생명 감소를 눈에 띄게 — 실수가 새로 뜨는 순간 하트 줄을 흔든다
+  // 생명 감소를 눈에 띄게 — 실수가 새로 뜨는 순간 생명 숫자를 잠깐 붉게 둔다
   const [lifeHit, setLifeHit] = useState(false);
   useEffect(() => {
     if (mistakeKey === 'none') return;
@@ -191,7 +191,7 @@ export function MindBoard({
   const reward = isRoundEnd ? miRewardText(game.round) : '';
 
   return (
-    <div className="mi-scope mi-board">
+    <div className="mi-board">
       <div className="mi-toasts">
         {toasts.map((toast) => {
           const text = toastText(toast.event, game);
@@ -210,27 +210,15 @@ export function MindBoard({
           <span className="mi-hud-round-max"> / {maxRound}</span>
         </span>
         <div className="mi-hud-right">
-          <span
-            className={`mi-hud-meter life ${lifeHit ? 'hit' : ''}`}
-            aria-label={`생명 ${game.lives}개`}
-          >
-            <span className="mi-hud-icon" aria-hidden="true">
-              ❤️
-            </span>
-            <strong className="mi-hud-count">×{game.lives}</strong>
+          <span className={`mi-hud-meter ${lifeHit ? 'hit' : ''}`}>
+            생명 <strong>{game.lives}</strong>
           </span>
-          <span
-            className="mi-hud-meter star"
-            aria-label={`수리검 ${game.stars}개`}
-          >
-            <span className="mi-hud-icon" aria-hidden="true">
-              ⭐
-            </span>
-            <strong className="mi-hud-count">×{game.stars}</strong>
+          <span className="mi-hud-meter">
+            수리검 <strong>{game.stars}</strong>
           </span>
           {capLeft > 0 && (
             <span className="mi-hud-clock" aria-label="남은 시간">
-              ⏱ {mmss(capLeft)}
+              {mmss(capLeft)}
             </span>
           )}
         </div>
@@ -250,9 +238,6 @@ export function MindBoard({
             ) : (
               <span className="mi-ready-soon">곧 시작합니다</span>
             )}
-            <span className="mi-ready-hint">
-              숨을 고르세요 — 신호는 오직 침묵입니다
-            </span>
           </div>
         ) : (
           <>
@@ -262,29 +247,24 @@ export function MindBoard({
               className={`mi-stage-number ${game.lastPlayed > 0 ? '' : 'empty'}`}
               aria-live="polite"
             >
-              {game.lastPlayed > 0 ? game.lastPlayed : '—'}
+              {game.lastPlayed}
             </span>
-            <span className="mi-stage-sub">
-              {game.lastPlayed > 0
-                ? `이보다 큰 수만 남아야 합니다`
-                : '아직 아무도 내지 않았습니다'}
-            </span>
+            {game.lastPlayed === 0 && (
+              <span className="mi-stage-sub">아직 아무도 내지 않았습니다</span>
+            )}
           </>
         )}
       </div>
 
-      {/* 실수 연출 — 누가 무엇을 냈고 어떤 카드들이 터졌는지 그대로 펼친다 */}
+      {/* 실수 — 누가 무엇을 냈고 어떤 카드들이 터졌는지 그대로 펼친다.
+          서버 message 는 같은 내용을 한 줄로 되풀이하므로 쓰지 않는다. */}
       {mistake && (
         <div key={mistakeKey} className="mi-mistake" role="status">
-          <div className="mi-mistake-head">
-            <span className="mi-mistake-mark" aria-hidden="true">
-              💥
-            </span>
-            <span className="mi-mistake-title">
-              {whoOf(mistake.seat)} <strong>{mistake.played}</strong>
-              {'을(를) 냈습니다 — 생명 −1'}
-            </span>
-          </div>
+          <span className="mi-mistake-title">
+            {whoOf(mistake.seat)} <strong>{mistake.played}</strong>
+            {'을(를) 냈습니다'}
+          </span>
+          <span className="mi-mistake-loss">생명이 1 줄었습니다</span>
           {(mistake.burned ?? []).length > 0 && (
             <>
               <span className="mi-mistake-sub">
@@ -299,9 +279,6 @@ export function MindBoard({
                 ))}
               </div>
             </>
-          )}
-          {mistake.message && (
-            <span className="mi-mistake-note">{mistake.message}</span>
           )}
         </div>
       )}
@@ -332,37 +309,28 @@ export function MindBoard({
       {/* 라운드 성공 — 보상 안내 */}
       {isRoundEnd && (
         <div className="mi-round-end" role="status">
-          <span className="mi-round-end-title">
-            ✨ {game.round}라운드 성공
-          </span>
+          <span className="mi-round-end-title">{game.round}라운드 성공</span>
           {reward && <span className="mi-round-end-reward">{reward}</span>}
           <span className="mi-round-end-sub">
             {game.round >= maxRound
               ? '마지막 라운드였습니다'
-              : `${game.round + 1}라운드를 준비합니다 — 각자 ${
-                  game.round + 1
-                }장`}
+              : `다음은 ${game.round + 1}라운드입니다`}
           </span>
         </div>
       )}
 
       {/* 관전자는 손패·내기·수리검 UI 를 전부 감춘다 (yourHand 키 자체가 없다) */}
       {isSpectator ? (
-        <p className="mi-hint spectator">
-          👀 관전 중 — 중앙 숫자와 더미는 볼 수 있지만 카드를 낼 수는 없습니다
+        <p className="mi-hint">
+          관전 중입니다. 손패는 보이지 않습니다.
         </p>
       ) : (
         <>
           {/* 내 손패 — 낼 수 있는 건 최저 하나뿐이라 나머지는 흐리게 둔다 */}
           <div className="mi-hand-wrap">
-            <span className="mi-hand-label">
-              내 카드 {hand.length}장
-              {hand.length > 1 && ' · 최저 카드만 낼 수 있습니다'}
-            </span>
+            <span className="mi-hand-label">내 카드 {hand.length}장</span>
             {hand.length === 0 ? (
-              <p className="mi-hand-empty">
-                카드를 다 냈습니다 — 남은 사람을 기다립니다
-              </p>
+              <p className="mi-hand-empty">카드를 다 냈습니다</p>
             ) : (
               <div className="mi-hand">
                 {hand.map((n, i) => (
@@ -380,7 +348,7 @@ export function MindBoard({
           {/* 큼직한 내기 버튼 — 낼 숫자를 버튼에 그대로 박는다 */}
           <button
             type="button"
-            className={`mi-play-button ${pendingCard > 0 ? 'pending' : ''}`}
+            className="mi-play-button"
             onClick={handlePlay}
             disabled={!canPlay}
             aria-label={
@@ -404,19 +372,17 @@ export function MindBoard({
             {vote ? (
               <div className="mi-vote">
                 <span className="mi-vote-head">
-                  ⭐ {whoOf(vote.proposer)} 수리검을 제안했습니다
-                  <span className="mi-vote-sec"> {voteSec}초</span>
+                  {whoOf(vote.proposer)} 수리검을 제안했습니다
                 </span>
                 <span className="mi-vote-sub">
                   찬성 {(vote.accepted ?? []).length}/
-                  {Math.max(1, players.length)} · 발동하면 전원이 최저 카드
-                  1장을 버립니다
+                  {Math.max(1, players.length)} · {voteSec}초
                 </span>
                 {canVote ? (
                   <div className="mi-vote-actions">
                     <button
                       type="button"
-                      className="mi-vote-button yes"
+                      className="mi-vote-button"
                       onClick={() => {
                         setVoteSent(true);
                         onStarAccept();
@@ -426,7 +392,7 @@ export function MindBoard({
                     </button>
                     <button
                       type="button"
-                      className="mi-vote-button no"
+                      className="mi-vote-button"
                       onClick={() => {
                         setVoteSent(true);
                         onStarDecline();
@@ -440,7 +406,7 @@ export function MindBoard({
                     {iAmProposer
                       ? '전원의 응답을 기다립니다'
                       : voteSent || iAccepted
-                        ? '응답했습니다 — 나머지를 기다립니다'
+                        ? '응답했습니다'
                         : '응답할 수 없습니다'}
                   </span>
                 )}
@@ -456,8 +422,7 @@ export function MindBoard({
                 }}
                 disabled={!canPropose}
               >
-                ⭐ 수리검 쓰자
-                <span className="mi-star-left"> (남은 {game.stars}개)</span>
+                수리검 제안
               </button>
             )}
           </div>
@@ -471,24 +436,17 @@ export function MindBoard({
           return (
             <div
               key={p.seat}
-              className={[
-                'mi-seat',
-                p.seat === game.yourSeat ? 'me' : '',
-                p.handCount === 0 ? 'done' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={`mi-seat ${p.handCount === 0 ? 'done' : ''}`}
             >
               <span className="mi-seat-name">
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="mi-seat-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </span>
-              <span className="mi-seat-meta">
-                <strong className="mi-seat-count">{p.handCount}</strong>
-                <span className="mi-seat-unit">장</span>
-                {offline && <span className="mi-seat-off">끊김</span>}
-              </span>
+              <span className="mi-seat-count">{p.handCount}장</span>
             </div>
           );
         })}

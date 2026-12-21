@@ -104,7 +104,7 @@ function YTDie({
       type="button"
       className={classes}
       aria-pressed={held}
-      aria-label={`주사위 ${value || '?'}${held ? ' — 홀드됨' : ''}`}
+      aria-label={`주사위 ${value || '?'}${held ? ' 홀드됨' : ''}`}
       onClick={onToggle}
     >
       {face}
@@ -219,15 +219,21 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
 
   const lastAction = game.lastAction ?? null;
 
-  // 상단 배너 보조 문구
-  const bannerSub = myTurn
-    ? !hasRolled
-      ? '주사위를 굴려 턴을 시작하세요'
-      : game.rollsLeft > 0
-        ? '홀드할 주사위를 고르고 다시 굴리거나, 점수표의 칸을 탭해 기록하세요'
-        : '점수표에서 기록할 칸을 탭하세요'
+  // 상단 배너 — 누구 차례인지 한 줄
+  const bannerTitle = myTurn
+    ? '내 차례입니다'
     : isPlaying
-      ? `🎲 ${nameOf(game.currentSeat)}님의 차례…`
+      ? `${nameOf(game.currentSeat)}님 차례`
+      : '';
+  // 주사위 아래 안내 — 지금 할 일 한 가지
+  const rollHint = myTurn
+    ? !hasRolled
+      ? '주사위를 굴리세요'
+      : game.rollsLeft > 0
+        ? `남은 굴림 ${game.rollsLeft}회. 남길 주사위를 누르세요`
+        : '점수표에서 기록할 칸을 고르세요'
+    : isPlaying
+      ? `남은 굴림 ${game.rollsLeft}회`
       : '';
 
   // 점수표 셀 하나 (플레이어 × 카테고리)
@@ -262,9 +268,7 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
 
     return (
       <td key={p.seat} className={cellClass}>
-        {value < 0 ? (
-          <span className="yt-cell-empty">—</span>
-        ) : (
+        {value >= 0 && (
           <span className={`yt-cell-score${value === 0 ? ' zero' : ''}`}>
             {value}
           </span>
@@ -280,7 +284,11 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
     <tr key={meta.id}>
       <th scope="row" className="yt-col-cat">
         <span className="yt-cat-label">{meta.label}</span>
-        <span className="yt-cat-hint">{meta.hint}</span>
+        <span className="yt-cat-hint">
+          {meta.hint.split(' · ').map((part) => (
+            <span key={part}>{part}</span>
+          ))}
+        </span>
       </th>
       {players.map((p) => renderScoreCell(p, meta))}
     </tr>
@@ -311,19 +319,15 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
       {/* 상단 단계 배너 */}
       <div className="yt-phase-banner">
         <span className="yt-phase-title">
-          🎲 요트 다이스 · 라운드 {game.round}
+          {bannerTitle}
           {isPlaying && game.endsAt > 0 && (
-            <span
-              className={`yt-deadline ${remaining < 15_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {mmss(remaining)}
-            </span>
+            <span className="yt-deadline">{mmss(remaining)}</span>
           )}
         </span>
-        {bannerSub && <span className="yt-phase-sub">{bannerSub}</span>}
+        <span className="yt-phase-sub">라운드 {game.round}</span>
         {lastAction && (
-          <span className="yt-last-action">
-            직전 기록: {nameOf(lastAction.seat)} —{' '}
+          <span className="yt-phase-sub">
+            직전 기록 · {nameOf(lastAction.seat)}님{' '}
             {ytCategoryLabel(lastAction.category) || lastAction.category}{' '}
             {lastAction.points}점
           </span>
@@ -344,35 +348,18 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
           ))}
         </div>
 
-        {myTurn ? (
-          <div className="yt-roll-area">
-            {canToggleHold && (
-              <p className="yt-roll-hint">주사위를 탭하면 홀드/해제됩니다</p>
-            )}
-            <button
-              type="button"
-              className="yt-roll-button"
-              onClick={handleRoll}
-              disabled={!canRoll}
-            >
-              {game.rollsLeft > 0
-                ? `🎲 굴리기 (남은 ${game.rollsLeft}회)`
-                : '굴림 소진 — 점수를 기록하세요'}
-            </button>
-          </div>
-        ) : (
-          isPlaying && (
-            <p className="yt-roll-hint">
-              {nameOf(game.currentSeat)}님이 굴리는 중 · 남은 굴림{' '}
-              {game.rollsLeft}회
-            </p>
-          )
+        {rollHint && <p className="yt-roll-hint">{rollHint}</p>}
+        {myTurn && (
+          <button
+            type="button"
+            className="yt-roll-button"
+            onClick={handleRoll}
+            disabled={!canRoll}
+          >
+            굴리기
+          </button>
         )}
-        {isSpectator && (
-          <p className="yt-spectator-note">
-            👀 관전 중 — 주사위와 점수표는 전원 공개입니다
-          </p>
-        )}
+        {isSpectator && <p className="yt-roll-hint">관전 중입니다</p>}
       </div>
 
       {/* 점수표 — 행 12칸+보너스+합계, 열 플레이어 (280px 자체 가로 스크롤) */}
@@ -384,15 +371,14 @@ export function YachtBoard({ game, toasts, onRoll, onScore }: YachtBoardProps) {
               {players.map((p) => (
                 <th key={p.seat} className={headCellClass(p)}>
                   <span className="yt-player-name">
-                    {isPlaying && p.seat === game.currentSeat && (
-                      <span className="yt-turn-mark">▶</span>
-                    )}
                     {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
                   </span>
                   <span className="yt-player-tags">
-                    {p.bot && '🤖'}
-                    {p.seat === game.yourSeat && ' (나)'}
-                    {!p.connected && !p.bot && ' ⚠️'}
+                    {p.bot && <span className="ui-tag">봇</span>}
+                    {!p.connected && !p.bot && (
+                      <span className="ui-tag">끊김</span>
+                    )}
                   </span>
                 </th>
               ))}

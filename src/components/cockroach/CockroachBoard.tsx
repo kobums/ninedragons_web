@@ -4,6 +4,7 @@ import {
   CR_ANIMALS,
   CR_LOSE_COUNT,
   CR_WARN_COUNT,
+  crAnimalClass,
   crAnimalMeta,
   crClaimText,
 } from '../../types/cockroach';
@@ -18,6 +19,11 @@ interface CockroachBoardProps {
   onPassCard: (card: string, targetSeat: number, claim: string) => void;
   onRelay: (targetSeat: number, claim: string) => void;
   onJudge: (truth: boolean) => void;
+}
+
+// 카드 면의 색 클래스 — 낯선 동물은 색이 없으니 흰 종이로 그린다
+function cardTone(animal: string | null | undefined): string {
+  return crAnimalClass(animal) || 'paper';
 }
 
 // 이벤트 토스트 문구 — 서버 message 우선, 없으면 kind 로 조립 (전부 한글)
@@ -53,7 +59,7 @@ function toastText(event: CREvent, game: CRGameState): string {
   }
 }
 
-// 진열 그리드 — 동물 이모지 × 개수. 3장 경고색, 4장(패배) 위험색.
+// 진열 — 동물마다 작은 카드 + 장수. 3장부터 장수를 경고색으로.
 // 종료 화면에서도 재사용한다.
 export function CRDisplayGrid({
   display,
@@ -81,15 +87,24 @@ export function CRDisplayGrid({
           <span
             key={animal}
             className={`cr-display-cell ${level}`}
-            title={`${meta.label} ${count}장${
-              count === CR_WARN_COUNT ? ' — 1장만 더 모이면 패배!' : ''
-            }`}
+            title={`${meta.label} ${count}장`}
           >
-            <span className="cr-display-emoji">{meta.emoji}</span>
-            <span className="cr-display-count">×{count}</span>
+            <span className={`play-card mini cr-display-card ${cardTone(animal)}`}>
+              {meta.label}
+            </span>
+            <span className="cr-display-count">{count}</span>
           </span>
         );
       })}
+    </div>
+  );
+}
+
+// 실물 카드 — 면 전체가 동물 색, 왼쪽 위 이름
+function CRRealCard({ animal }: { animal: string }) {
+  return (
+    <div className={`play-card cr-real-card ${cardTone(animal)}`}>
+      <span className="play-card-name">{crAnimalMeta(animal).label}</span>
     </div>
   );
 }
@@ -110,11 +125,12 @@ function CRAnimalPicker({
           <button
             key={animal}
             type="button"
-            className={`cr-animal-option ${value === animal ? 'selected' : ''}`}
+            className={`cr-animal-option ${crAnimalClass(animal)} ${
+              value === animal ? 'selected' : ''
+            }`}
             onClick={() => onPick(animal)}
           >
-            <span className="cr-animal-option-emoji">{meta.emoji}</span>
-            <span className="cr-animal-option-label">{meta.label}</span>
+            {meta.label}
           </button>
         );
       })}
@@ -248,21 +264,30 @@ export function CockroachBoard({
     onJudge(truth);
   };
 
-  // 상단 배너 보조 문구
+  // 상단 배너 — 누구 차례인지 한 줄, 지금 할 일 한 줄
+  const myAction = myPass || iAmHolder;
+  const actorSeat = isPassing ? game.passerSeat : game.holderSeat;
+  const bannerTitle = myAction
+    ? '내 차례입니다'
+    : isPassing || isDeciding
+      ? `${nameOf(actorSeat)}님 차례입니다`
+      : '';
   const bannerSub = myPass
-    ? '손패에서 카드 1장을 골라, 대상과 선언을 정해 건네세요'
-    : isPassing
-      ? `🂠 ${nameOf(game.passerSeat)}님이 건넬 카드를 고르는 중…`
-      : iAmHolder
-        ? relayOpen
-          ? '카드를 몰래 확인했습니다 — 새 선언으로 다른 사람에게 넘기세요'
-          : '선언이 참인지 거짓인지 판정하거나, 몰래 보고 넘기세요'
+    ? passIdx === null
+      ? '건넬 카드를 고르세요'
+      : '받을 사람과 선언을 고르세요'
+    : iAmHolder
+      ? relayOpen
+        ? '받을 사람과 선언을 고르세요'
+        : '참인지 거짓인지 판정하세요'
+      : isPassing
+        ? '건넬 카드를 고르고 있습니다'
         : isDeciding
-          ? `🤔 ${nameOf(game.holderSeat)}님이 판정을 고민하는 중…`
+          ? '판정하고 있습니다'
           : '';
 
-  const claimMeta = crAnimalMeta(game.claim);
-  const peekMeta = peek !== null ? crAnimalMeta(peek) : null;
+  // 결정권자의 큰 선언 카드가 떠 있으면 체인의 선언 줄은 겹치므로 숨긴다
+  const claimCardShown = iAmHolder && !relayOpen;
 
   return (
     <div className="cr-board">
@@ -280,19 +305,19 @@ export function CockroachBoard({
       {/* 상단 단계 배너 */}
       <div className="cr-phase-banner">
         <span className="cr-phase-title">
-          🪳 바퀴벌레 포커 · 블러핑 전달
+          {bannerTitle}
           {(isPassing || isDeciding) && game.endsAt > 0 && (
             <span
               className={`cr-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
             >
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
         {bannerSub && <span className="cr-phase-sub">{bannerSub}</span>}
       </div>
 
-      {/* 릴레이 체인 — 원 전달자 → 경유 → 결정권자 + 선언 뱃지 */}
+      {/* 릴레이 체인 — 원 전달자 → 경유 → 결정권자 + 현재 선언 */}
       {isDeciding && routeSeats.length >= 2 && (
         <div className="cr-chain">
           <span className="cr-chain-route">
@@ -305,11 +330,7 @@ export function CockroachBoard({
                 )}
                 <span
                   className={`cr-chain-name ${
-                    seat === game.holderSeat
-                      ? 'holder'
-                      : i === 0
-                        ? 'origin'
-                        : ''
+                    seat === game.holderSeat ? 'holder' : ''
                   }`}
                 >
                   {nameOf(seat)}
@@ -318,21 +339,16 @@ export function CockroachBoard({
               </span>
             ))}
           </span>
-          {game.claim && (
-            <span className="cr-chain-claim" title="현재 선언">
-              {claimMeta.emoji} 「{claimMeta.label}」
-            </span>
+          {game.claim && !claimCardShown && (
+            <span className="cr-chain-said">{crClaimText(game.claim)}</span>
           )}
         </div>
       )}
 
-      {/* 결정권자 화면 — 큰 선언 카드 + 판정/넘기기 */}
+      {/* 결정권자 화면 — 큰 선언 + 판정/넘기기 */}
       {iAmHolder && !relayOpen && (
         <div className="cr-decide">
           <div className="cr-claim-card">
-            <span className="cr-claim-emoji" aria-hidden="true">
-              {claimMeta.emoji}
-            </span>
             <span className="cr-claim-text">{crClaimText(game.claim)}</span>
             <span className="cr-claim-from">
               {nameOf(handedBySeat)}님이 건넸습니다
@@ -341,7 +357,7 @@ export function CockroachBoard({
           <div className="cr-judge-actions">
             <button
               type="button"
-              className="cr-judge-button true"
+              className="cr-choice-button"
               onClick={() => handleJudge(true)}
               disabled={submitted}
             >
@@ -349,7 +365,7 @@ export function CockroachBoard({
             </button>
             <button
               type="button"
-              className="cr-judge-button false"
+              className="cr-choice-button"
               onClick={() => handleJudge(false)}
               disabled={submitted}
             >
@@ -359,45 +375,30 @@ export function CockroachBoard({
           {canRelay ? (
             <button
               type="button"
-              className="cr-relay-open-button"
+              className="cr-choice-button wide"
               onClick={() => setRelayOpen(true)}
               disabled={submitted}
             >
-              👀 몰래 보고 넘기기
+              몰래 보고 넘기기
             </button>
           ) : (
-            <p className="cr-decide-hint">
-              더 넘길 사람이 없습니다 — 판정만 가능합니다
-            </p>
+            <p className="cr-decide-hint">넘길 사람이 없습니다</p>
           )}
-          <p className="cr-decide-note">
-            틀리면 이 카드가 내 진열에 쌓입니다 (같은 동물 {CR_LOSE_COUNT}장 =
-            패배)
-          </p>
         </div>
       )}
 
       {/* 넘기기 확인 패널 — cr_peek 실물 + 대상·선언 선택 */}
       {iAmHolder && relayOpen && (
         <div className="cr-panel">
-          <span className="cr-panel-title">👀 몰래 확인한 실물</span>
-          {peekMeta ? (
-            <div className="cr-real-card">
-              <span className="cr-real-emoji" aria-hidden="true">
-                {peekMeta.emoji}
-              </span>
-              <span className="cr-real-label">{peekMeta.label}</span>
-            </div>
+          <span className="cr-panel-title">받은 카드</span>
+          {peek !== null ? (
+            <CRRealCard animal={peek} />
           ) : (
-            <p className="cr-panel-waiting">실물 확인 중…</p>
+            <p className="cr-panel-waiting">카드를 확인하고 있습니다</p>
           )}
-          <p className="cr-panel-note">
-            이 카드를 새 선언으로 넘깁니다 — 카드를 본 뒤에는 판정으로 돌아갈
-            수 없습니다
-          </p>
 
           <div className="cr-pick-group">
-            <span className="cr-pick-label">누구에게 넘길까요?</span>
+            <span className="cr-pick-label">받을 사람</span>
             <div className="cr-target-row">
               {relayTargets.map((p) => (
                 <button
@@ -408,15 +409,15 @@ export function CockroachBoard({
                   }`}
                   onClick={() => setRelayTarget(p.seat)}
                 >
-                  {p.name}
-                  {p.bot && ' 🤖'}
+                  <span className="cr-target-name">{p.name}</span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="cr-pick-group">
-            <span className="cr-pick-label">뭐라고 선언할까요?</span>
+            <span className="cr-pick-label">선언</span>
             <CRAnimalPicker value={relayClaim} onPick={setRelayClaim} />
           </div>
 
@@ -426,11 +427,7 @@ export function CockroachBoard({
             onClick={handleSendRelay}
             disabled={submitted || relayTarget === null || relayClaim === null}
           >
-            {relayTarget !== null && relayClaim !== null
-              ? `${nameOf(relayTarget)}님에게 「${
-                  crAnimalMeta(relayClaim).label
-                }」라고 넘기기`
-              : '대상과 선언을 고르세요'}
+            넘기기
           </button>
           {peek === null && (
             <button
@@ -438,28 +435,20 @@ export function CockroachBoard({
               className="cr-back-button"
               onClick={() => setRelayOpen(false)}
             >
-              돌아가서 판정하기
+              돌아가기
             </button>
           )}
         </div>
       )}
 
-      {/* 전달자 화면 — 카드를 골랐으면 대상·선언 오버레이 패널 */}
+      {/* 전달자 화면 — 카드를 골랐으면 대상·선언 패널 */}
       {myPass && passIdx !== null && passCard !== null && (
         <div className="cr-panel">
-          <span className="cr-panel-title">🂠 이 카드를 건넵니다</span>
-          <div className="cr-real-card">
-            <span className="cr-real-emoji" aria-hidden="true">
-              {crAnimalMeta(passCard).emoji}
-            </span>
-            <span className="cr-real-label">{crAnimalMeta(passCard).label}</span>
-          </div>
-          <p className="cr-panel-note">
-            실물은 나만 봅니다 — 선언은 거짓말이어도 됩니다
-          </p>
+          <span className="cr-panel-title">건넬 카드</span>
+          <CRRealCard animal={passCard} />
 
           <div className="cr-pick-group">
-            <span className="cr-pick-label">누구에게 건넬까요?</span>
+            <span className="cr-pick-label">받을 사람</span>
             <div className="cr-target-row">
               {passTargets.map((p) => (
                 <button
@@ -470,15 +459,15 @@ export function CockroachBoard({
                   }`}
                   onClick={() => setPassTarget(p.seat)}
                 >
-                  {p.name}
-                  {p.bot && ' 🤖'}
+                  <span className="cr-target-name">{p.name}</span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="cr-pick-group">
-            <span className="cr-pick-label">뭐라고 선언할까요?</span>
+            <span className="cr-pick-label">선언</span>
             <CRAnimalPicker value={passClaim} onPick={setPassClaim} />
           </div>
 
@@ -488,18 +477,14 @@ export function CockroachBoard({
             onClick={handleSendPass}
             disabled={submitted || passTarget === null || passClaim === null}
           >
-            {passTarget !== null && passClaim !== null
-              ? `${nameOf(passTarget)}님에게 「${
-                  crAnimalMeta(passClaim).label
-                }」라고 건네기`
-              : '대상과 선언을 고르세요'}
+            건네기
           </button>
           <button
             type="button"
             className="cr-back-button"
             onClick={() => setPassIdx(null)}
           >
-            다른 카드 고르기
+            다시 고르기
           </button>
         </div>
       )}
@@ -507,47 +492,39 @@ export function CockroachBoard({
       {/* 내 손패 (본인만) — 전달 차례에만 탭 가능 */}
       {!isSpectator && (
         <div className="cr-hand-wrap">
-          <span className="cr-hand-label">
-            내 손패 {hand.length}장 (나만 보입니다)
-            {myPass && hand.length > 0 && ' — 건넬 카드를 탭하세요'}
-          </span>
+          <span className="cr-hand-label">내 손패 {hand.length}장</span>
           {hand.length > 0 ? (
             <div className="cr-hand">
-              {hand.map((animal, i) => {
-                const meta = crAnimalMeta(animal);
-                return (
-                  <button
-                    key={`${animal}-${i}`}
-                    type="button"
-                    className={`cr-hand-card ${
-                      myPass && passIdx === i ? 'selected' : ''
-                    }`}
-                    disabled={!myPass || submitted}
-                    onClick={() => setPassIdx(i)}
-                    title={meta.label}
-                  >
-                    <span className="cr-hand-emoji" aria-hidden="true">
-                      {meta.emoji}
-                    </span>
-                    <span className="cr-hand-name">{meta.label}</span>
-                  </button>
-                );
-              })}
+              {hand.map((animal, i) => (
+                <button
+                  key={`${animal}-${i}`}
+                  type="button"
+                  className={`play-card cr-hand-card ${cardTone(animal)} ${
+                    myPass && passIdx === i ? 'selected' : ''
+                  }`}
+                  disabled={!myPass || submitted}
+                  onClick={() => setPassIdx(i)}
+                >
+                  <span className="play-card-name">
+                    {crAnimalMeta(animal).label}
+                  </span>
+                </button>
+              ))}
             </div>
           ) : (
             <span className="cr-hand-empty">
-              손패가 없습니다 — 내 차례가 오면 패배합니다!
+              손패가 없습니다. 내 차례가 오면 패배합니다.
             </span>
           )}
         </div>
       )}
       {isSpectator && (
         <p className="cr-spectator-note">
-          👀 관전 중 — 손패와 릴레이 카드 실물은 보이지 않습니다
+          관전 중입니다. 손패와 건넨 카드는 보이지 않습니다.
         </p>
       )}
 
-      {/* 좌석 타일 — 진열 그리드 (동물 이모지 × 개수) */}
+      {/* 좌석 타일 — 이름·손패 장수·진열 */}
       <div className="cr-grid">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -568,24 +545,22 @@ export function CockroachBoard({
             >
               <div className="cr-tile-head">
                 <span className="cr-tile-name">
-                  {isActor && <span className="cr-tile-turn">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
-                </span>
-                <span className="cr-tile-hand" title="남은 손패 장수">
-                  🂠 {p.handCount}장
-                </span>
-              </div>
-              <div className="cr-tile-badges">
-                {p.bot && <span className="cr-badge">🤖 봇</span>}
-                {offline && <span className="cr-badge off">끊김</span>}
-                {isDeciding && p.seat === game.passerSeat && (
-                  <span className="cr-badge">전달자</span>
-                )}
-                {isDeciding && chain.includes(p.seat) &&
-                  p.seat !== game.holderSeat && (
-                    <span className="cr-badge">경유</span>
+                  <span className="cr-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
+                  {isDeciding && p.seat === game.passerSeat && (
+                    <span className="ui-tag">전달자</span>
                   )}
+                  {isDeciding && chain.includes(p.seat) &&
+                    p.seat !== game.passerSeat &&
+                    p.seat !== game.holderSeat && (
+                      <span className="ui-tag">경유</span>
+                    )}
+                </span>
+                <span className="cr-tile-hand">손패 {p.handCount}장</span>
               </div>
               <CRDisplayGrid display={p.display ?? {}} />
             </div>

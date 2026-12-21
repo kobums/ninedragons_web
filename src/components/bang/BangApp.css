@@ -1,63 +1,39 @@
-/* 뱅! 셸 — 해질녘 서부 다크 무드 (석양 앰버 + 그을린 사막 차콜).
+/* 뱅! 셸.
    tokens.css 에는 뱅! 슬롯이 없어 (병렬 작업 충돌 방지로 토큰 파일은
-   건드리지 않는다) 게임 스코프 변수로 팔레트를 묶는다. 값은 전부 기존
-   토큰 참조 또는 그 토큰의 rgba 변주다 — 컴포넌트에 새 hex 를 흘리지 않는다.
+   건드리지 않는다) 게임 스코프 변수로 팔레트를 묶는다. 카드 면 색 둘만
+   여기서 값을 정하고 나머지는 기존 토큰 참조다.
 
-   카드는 "색으로만" 구분되지 않는다. 갈색(즉시 사용)·파란색(장비)에 더해
-   카드마다 다른 이모지와 한글 이름(뱅! · 빗나감! · 맥주 …)이 늘 함께 붙고,
+   틀(패널·버튼·배지)은 시스템 서피스와 잉크·회색만 쓴다. 색은 게임 말에만
+   쓴다: 카드 면(갈색 = 즉시 사용, 남색 = 장비), 무늬, 체력 점, 역할 이름.
    무늬(♠♥♦♣)와 숫자는 술통·감옥·다이너마이트의 "뒤집기" 판정에 쓰이므로
    어느 화면에서도 지우지 않는다. */
 
 .bg-scope {
-  /* 사막 밤 — 스파이폴 웜 차콜 재사용 (등불 앰버와 어울린다) */
-  --bg-bg: var(--sp-dark);
-  --bg-bg-elevated: var(--sp-dark-elevated);
-  --bg-bg-soft: var(--sp-dark-soft);
-  --bg-fog: var(--sp-fog);
+  /* 바탕·보조 텍스트 */
+  --bg-bg: var(--color-canvas);
+  --bg-fog: var(--color-muted);
 
-  /* 패널·경계선 — 판자벽 위 얕은 부조 */
-  --bg-panel: rgba(255, 255, 255, 0.05);
-  --bg-panel-strong: rgba(255, 255, 255, 0.09);
-  --bg-line: rgba(255, 255, 255, 0.12);
-  --bg-line-strong: rgba(255, 255, 255, 0.22);
+  /* 체력 점 */
+  --bg-hp: var(--color-team-red);
 
-  /* 석양 앰버 — 지금 조작해야 하는 곳의 강조색 */
-  --bg-sun: var(--sp-amber-strong);
-  --bg-sun-dim: var(--sp-amber);
-  --bg-sun-tint: var(--sp-amber-tint);
+  /* 카드 면의 두 색 (갈색 = 즉시 사용, 파란 카드 = 장비).
+     면 전체를 칠하고 글자는 흰색이라 진한 값이다 (흰 글자 대비 6.8 / 9.3).
+     파란 카드는 UI 강조 파랑과 헷갈리지 않게 남색으로 둔다. */
+  --bg-brown: #7a5230;
+  --bg-blue: #2b4775;
 
-  /* 가능/불가 판정 */
-  --bg-ok: var(--color-accent-teal);
-  --bg-ok-tint: rgba(93, 184, 166, 0.16);
-  --bg-lack: var(--sp-danger);
-  --bg-lack-tint: var(--sp-danger-tint);
+  /* 트럼프 무늬 */
+  --bg-suit-red: var(--color-team-red);
+  --bg-suit-black: var(--color-ink);
 
-  /* 체력 — 남은 하트는 붉게, 잃은 하트는 흐리게 */
-  --bg-hp: var(--sp-danger);
-  --bg-hp-lost: rgba(255, 255, 255, 0.18);
-
-  /* 카드 두 색 (갈색 = 즉시 사용, 파란색 = 장비) */
-  --bg-brown: var(--tc-dog); /* 갈색 — 웜 탠 */
-  --bg-brown-tint: rgba(154, 106, 63, 0.2);
-  --bg-blue: var(--sp-citizen); /* 파란색 — 차가운 톤 */
-  --bg-blue-tint: rgba(125, 159, 209, 0.16);
-
-  /* 트럼프 무늬 — 다크 배경에서 ♠♣ 는 검정 대신 밝은 잉크로 읽힌다 */
-  --bg-suit-red: var(--sp-danger);
-  --bg-suit-black: var(--color-on-dark);
-
-  /* 역할 4종 — 진영이 한눈에 갈리도록 색을 나눈다 */
+  /* 역할 4종 — 글자색으로만 쓴다 (흰 바탕에서 읽히는 진한 쪽) */
   --bg-sheriff: var(--av-gold-strong);
-  --bg-sheriff-tint: var(--av-gold-tint);
-  --bg-deputy: var(--sp-citizen);
-  --bg-deputy-tint: var(--sp-citizen-tint);
-  --bg-outlaw: var(--sp-danger);
-  --bg-outlaw-tint: var(--sp-danger-tint);
+  --bg-deputy: var(--color-team-blue);
+  --bg-outlaw: var(--color-team-red-strong);
   --bg-renegade: var(--tc-special);
-  --bg-renegade-tint: rgba(124, 92, 173, 0.2);
 }
 
-/* 역할 색 — 배지·좌석·종료 화면이 함께 쓴다 */
+/* 역할 색 — 좌석·참가자·종료 화면이 함께 쓴다 */
 .bg-scope .r-sheriff {
   color: var(--bg-sheriff);
 }

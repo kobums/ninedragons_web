@@ -81,8 +81,7 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
     <div className={`rc-controls ${tone === 'dark' ? 'rc-dark' : ''}`}>
       {inviteCode !== '' && mode === 'code' && code === inviteCode && (
         <p className="rc-invite-note">
-          ✉️ 초대 방 <strong className="rc-invite-code">{inviteCode}</strong>
-          {' — 입장하면 친구 방으로 들어갑니다'}
+          초대받은 방 <strong className="rc-invite-code">{inviteCode}</strong>
         </p>
       )}
 
@@ -116,7 +115,7 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
         />
       )}
       {mode === 'new' && (
-        <p className="rc-hint">새 사설 방을 만들어요 — 입장 후 초대 링크를 복사해 친구에게 보내세요</p>
+        <p className="rc-hint">입장한 뒤 초대 링크를 복사해 보낼 수 있습니다</p>
       )}
     </div>
   );
@@ -159,7 +158,7 @@ export function RoomCodeBadge({ code, tone = 'light' }: RoomCodeBadgeProps) {
         className={`rc-copy-button ${copied ? 'copied' : ''}`}
         onClick={handleCopy}
       >
-        {copied ? '✓ 복사됨' : '초대 링크 복사'}
+        {copied ? '복사됨' : '초대 링크 복사'}
       </button>
     </div>
   );

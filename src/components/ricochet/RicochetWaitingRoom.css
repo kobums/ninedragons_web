@@ -1,9 +1,9 @@
-/* 리코셰 로봇 대기실 — 크림 종이 결 (az-waiting 결, tokens.css 토큰만 사용).
-   .rr-scope: 리코셰 전용 변수 오버라이드 — 값은 전부 tokens.css 토큰 참조.
-   로봇 4색은 저채도 팔레트를 재매핑한다. 색약 대비는 색이 아니라
-   로봇 안에 박힌 글자(빨·파·초·노)와 목표 표식(▲●■◆)이 진다.
+/* 리코셰 로봇 대기실 (tokens.css 토큰만 사용).
+   .rr-scope: 리코셰 전용 변수 — 값은 전부 tokens.css 토큰 참조.
+   색은 로봇과 목표 칸에만 쓴다. 색약 대비는 색이 아니라 로봇 안에 박힌
+   글자(빨·파·초·노)와 색마다 다른 도형(.rr-mark)이 진다.
 
-   로봇 프리미티브(.rr-robot)와 버튼은 여기서 정의한다 —
+   로봇 프리미티브(.rr-robot)·도형(.rr-mark)과 버튼은 여기서 정의한다 —
    보드·종료 화면이 함께 쓰는 공통 도형이라서다. */
 
 .rr-scope {
@@ -18,11 +18,10 @@
   --rr-wall: var(--color-ink);
   /* 판 바탕 */
   --rr-cell-bg: var(--color-canvas);
-  --rr-cell-alt: var(--color-surface-soft);
   --rr-grid-line: var(--color-hairline);
   /* 중앙 2×2 진입 불가 구역 */
   --rr-blocked: var(--color-surface-cream-strong);
-  /* 미끄러지는 경로 강조 */
+  /* 미끄러지는 경로 — 고른 로봇이 지나갈 칸 (판 위의 선택 표시) */
   --rr-path: var(--color-primary-tint);
   /* 한 칸 크기 — 보드가 실제 폭을 재서 인라인으로 덮어쓴다 */
   --rr-cell: 20px;
@@ -40,10 +39,9 @@
   box-sizing: border-box;
   border-radius: var(--radius-full);
   background: var(--rr-robot-bg, var(--color-muted-soft));
-  border: 1px solid rgba(20, 20, 19, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(0, 0, 0, 0.3);
   color: var(--rr-robot-ink);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   user-select: none;
 }
@@ -68,12 +66,34 @@
   --rr-color: var(--rr-yellow);
 }
 
-/* 대기실·범례용 고정 크기 로봇 */
+/* 고정 크기 로봇 (조작 버튼·목표 안내용) */
 .rr-robot.sm {
   width: 22px;
   height: 22px;
   font-size: 11px;
   flex-shrink: 0;
+}
+
+/* 색마다 다른 도형 — 글자 대신 CSS 로 그린다.
+   빨강 세모 · 파랑 원 · 초록 네모 · 노랑 마름모. 색은 글자색을 따른다. */
+.rr-mark {
+  display: block;
+  width: 46%;
+  height: 46%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.rr-mark.rr-m-red {
+  clip-path: polygon(50% 6%, 98% 94%, 2% 94%);
+}
+
+.rr-mark.rr-m-blue {
+  border-radius: var(--radius-full);
+}
+
+.rr-mark.rr-m-yellow {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
 /* ---------- 대기실 ---------- */
@@ -90,9 +110,8 @@
 
 .rr-waiting-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
@@ -106,6 +125,7 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .rr-subtitle {
@@ -113,36 +133,6 @@
   color: var(--color-muted);
   font-size: var(--text-body-sm);
   word-break: keep-all;
-}
-
-.rr-robot-row {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: var(--space-sm);
-}
-
-.rr-robot-row .rr-robot {
-  width: 34px;
-  height: 34px;
-  font-size: 15px;
-}
-
-.rr-rule-hint {
-  margin: 0 0 var(--space-lg);
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  color: var(--color-body);
-  font-size: var(--text-caption);
-  line-height: 1.55;
-  text-align: left;
-  word-break: keep-all;
-}
-
-.rr-rule-hint strong {
-  color: var(--color-ink);
-  font-weight: 800;
 }
 
 .rr-join-form,
@@ -158,7 +148,7 @@
 
 .rr-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -174,17 +164,17 @@
   font-size: var(--text-body-md);
 }
 
-/* ---------- 공통 버튼 (보드·종료 화면도 쓴다) ---------- */
+/* ---------- 공통 버튼 (보드도 쓴다) ---------- */
 
 .rr-primary-button {
   min-height: 44px;
   padding: 13px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -203,14 +193,14 @@
   padding: 11px 14px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
 
 .rr-ghost-button:disabled {
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -220,54 +210,34 @@
   gap: var(--space-xs);
 }
 
-.rr-color-legend {
-  list-style: none;
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 12px;
-  color: var(--color-body);
-  font-size: var(--text-caption);
-}
-
-.rr-color-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .rr-seat-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .rr-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .rr-seat-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
@@ -279,10 +249,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.rr-crown {
-  font-size: var(--text-body-sm);
 }
 
 .rr-dot {
@@ -332,12 +298,10 @@
 }
 
 .rr-waiting-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }

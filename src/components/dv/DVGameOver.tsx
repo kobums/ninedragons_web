@@ -11,16 +11,19 @@ interface DVGameOverProps {
 }
 
 export function DVGameOver({ result, yourSeat, roomCode, onPlayAgain }: DVGameOverProps) {
-  const youWon = yourSeat !== null && result.winnerSeat === yourSeat;
+  const seated = yourSeat !== null && yourSeat >= 0;
+  const youWon = seated && result.winnerSeat === yourSeat;
 
   return (
     <div className="dv-game-over">
       <div className="dv-game-over-container">
-        <h1 className="dv-over-title">{youWon ? '🏆 승리!' : '게임 종료'}</h1>
-        <p className="dv-over-winner">
-          승자: <strong>{result.winnerName}</strong>
-          {result.reason === 'forfeit_win' && ' (상대 몰수패)'}
-        </p>
+        <h1 className="dv-over-title">{result.winnerName} 승리</h1>
+        {seated && (
+          <p className="dv-over-verdict">{youWon ? '승리했습니다' : '패배했습니다'}</p>
+        )}
+        {result.reason === 'forfeit_win' && (
+          <p className="dv-over-verdict">상대가 돌아오지 않아 몰수패 처리되었습니다</p>
+        )}
 
         <div className="dv-over-board">
           {result.players.map((p) => (
@@ -28,7 +31,8 @@ export function DVGameOver({ result, yourSeat, roomCode, onPlayAgain }: DVGameOv
               key={p.seat}
               player={p}
               isYou={p.seat === yourSeat}
-              isCurrent={p.seat === result.winnerSeat}
+              isCurrent={false}
+              isWinner={p.seat === result.winnerSeat}
             />
           ))}
         </div>
@@ -43,11 +47,15 @@ export function DVGameOver({ result, yourSeat, roomCode, onPlayAgain }: DVGameOv
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
-        <button type="button" className="dv-primary-button" onClick={onPlayAgain}>
-          다시 하기
+        <button
+          type="button"
+          className={roomCode ? 'dv-ghost-button' : 'dv-primary-button'}
+          onClick={onPlayAgain}
+        >
+          새 게임 찾기
         </button>
       </div>
     </div>

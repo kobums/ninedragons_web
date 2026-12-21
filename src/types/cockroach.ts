@@ -53,25 +53,31 @@ export const CR_ANIMALS: readonly CRAnimal[] = [
 ];
 
 export interface CRAnimalMeta {
-  emoji: string;
   label: string;
 }
 
 export const CR_ANIMAL_META: Record<CRAnimal, CRAnimalMeta> = {
-  cockroach: { emoji: '🪳', label: '바퀴벌레' },
-  rat: { emoji: '🐀', label: '쥐' },
-  bat: { emoji: '🦇', label: '박쥐' },
-  fly: { emoji: '🪰', label: '파리' },
-  scorpion: { emoji: '🦂', label: '전갈' },
-  spider: { emoji: '🕷️', label: '거미' },
-  toad: { emoji: '🐸', label: '두꺼비' },
-  stinkbug: { emoji: '🐞', label: '노린재' },
+  cockroach: { label: '바퀴벌레' },
+  rat: { label: '쥐' },
+  bat: { label: '박쥐' },
+  fly: { label: '파리' },
+  scorpion: { label: '전갈' },
+  spider: { label: '거미' },
+  toad: { label: '두꺼비' },
+  stinkbug: { label: '노린재' },
 };
 
 // 서버가 낯선 동물명을 보내도 화면이 깨지지 않게 하는 안전 조회
 export function crAnimalMeta(animal: string | null | undefined): CRAnimalMeta {
-  if (!animal) return { emoji: '❓', label: '?' };
-  return CR_ANIMAL_META[animal as CRAnimal] ?? { emoji: '❓', label: animal };
+  if (!animal) return { label: '?' };
+  return CR_ANIMAL_META[animal as CRAnimal] ?? { label: animal };
+}
+
+// 동물별 식별색 클래스 (CockroachBoard.css 의 .cr-a-*) — 낯선 동물은 색 없음
+export function crAnimalClass(animal: string | null | undefined): string {
+  return animal && CR_ANIMALS.includes(animal as CRAnimal)
+    ? `cr-a-${animal}`
+    : '';
 }
 
 // 받침 유무에 따른 인용 조사 — "쥐라고 합니다" / "전갈이라고 합니다"
@@ -149,6 +155,7 @@ export interface CRGameOverPayload {
 // 패배 사유 와이어 값 → 짧은 한글 라벨. 알 수 없는 값은 그대로 노출한다.
 export function crLoseReasonText(reason: string | null | undefined): string {
   switch (reason) {
+    case 'four_animals':
     case 'four_same':
     case 'four_of_a_kind':
     case 'four':

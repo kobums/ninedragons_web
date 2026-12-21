@@ -3,13 +3,7 @@ import type {
   SLGameState,
   SLPlayerView,
 } from '../../types/splendor';
-import {
-  SL_GEMS,
-  SL_TARGET_POINTS,
-  SL_TOKEN_LABEL,
-  slTotalCards,
-} from '../../types/splendor';
-import { SplendorGemIcon } from './SplendorBoard';
+import { slTotalCards } from '../../types/splendor';
 import './SplendorGameOver.css';
 
 interface SplendorGameOverProps {
@@ -28,6 +22,7 @@ function rank(a: SLPlayerView, b: SLPlayerView): number {
   return slTotalCards(a.cards) - slTotalCards(b.cards);
 }
 
+// 종료 화면 — 제목 한 줄, 내 결과 한 줄, 순위표, 버튼 둘.
 export function SplendorGameOver({
   game,
   result,
@@ -38,7 +33,6 @@ export function SplendorGameOver({
   const snap = game.result ?? null;
   const winnerSeats = snap?.winnerSeats ?? result?.winnerSeats ?? [];
   const winnerNames = snap?.winnerNames ?? result?.winnerNames ?? [];
-  const message = snap?.message ?? result?.message ?? '';
 
   const isWinner = (seat: number) => winnerSeats.includes(seat);
   const youWon = game.yourSeat >= 0 && isWinner(game.yourSeat);
@@ -46,101 +40,66 @@ export function SplendorGameOver({
 
   const title =
     winnerNames.length > 1
-      ? `🤝 공동 승리 — ${winnerNames.join(' · ')}`
+      ? `${winnerNames.join(', ')} 공동 승리`
       : winnerNames.length === 1
-        ? `🏆 ${winnerNames[0]} 승리`
+        ? `${winnerNames[0]} 승리`
         : '게임 종료';
 
   return (
     <div className="sl-game-over">
       <div className="sl-game-over-container">
-        <span className="sl-over-mark">💎</span>
         <h1 className="sl-over-title">{title}</h1>
-        <p className="sl-over-sub">
-          {message || `명성 점수 ${SL_TARGET_POINTS}점 도달로 마무리되었습니다`}
-        </p>
         {!isSpectator && winnerSeats.length > 0 && (
-          <p className={`sl-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신이 이겼습니다' : '당신이 졌습니다'}
+          <p className="sl-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         {/* 명성 점수 순위 — 동점은 개발 카드 수가 적은 쪽이 앞선다 */}
-        <div className="sl-over-table-wrap">
-          <table className="sl-over-table">
-            <thead>
-              <tr>
-                <th className="left">순위</th>
-                <th className="left">이름</th>
-                <th>명성 점수</th>
-                <th>개발 카드</th>
-                <th>귀족 타일</th>
-              </tr>
-            </thead>
-            <tbody>
-              {players.map((p, i) => (
-                <tr
-                  key={p.seat}
-                  className={isWinner(p.seat) ? 'winner' : undefined}
-                >
-                  <td className="left sl-over-place">{i + 1}위</td>
-                  <td className="left">
-                    <span className="sl-over-name">
-                      {p.name}
-                      {p.seat === game.yourSeat && ' (나)'}
-                      {p.bot && ' 🤖'}
-                    </span>
-                  </td>
-                  <td className="sl-over-score">{p.points}</td>
-                  <td>{slTotalCards(p.cards)}</td>
-                  <td>{(p.nobles ?? []).length}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* 색별 보너스 카드 분포 — 어떤 색으로 엔진을 굴렸는지 */}
-        <div className="sl-over-gems">
-          {players.map((p) => (
-            <div key={p.seat} className="sl-over-gem-row">
-              <span className="sl-over-gem-name">{p.name}</span>
-              <span className="sl-over-gem-chips">
-                {SL_GEMS.map((gem) => (
-                  <span
-                    key={gem}
-                    className="sl-over-gem-chip"
-                    title={`${SL_TOKEN_LABEL[gem]} 보너스 ${p.cards?.[gem] ?? 0}장`}
-                  >
-                    <SplendorGemIcon gem={gem} size={13} />
-                    <span>{p.cards?.[gem] ?? 0}</span>
-                  </span>
-                ))}
+        <ul className="sl-over-roster">
+          {players.map((p, i) => (
+            <li key={p.seat} className="sl-over-row">
+              <span className="sl-over-name">
+                <span className="sl-over-rank">{i + 1}위</span>
+                <span className="sl-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {isWinner(p.seat) && <span className="ui-tag">승리</span>}
               </span>
-            </div>
+              <span className="sl-over-info">
+                <span className="sl-over-detail">
+                  카드 {slTotalCards(p.cards)} · 귀족 {(p.nobles ?? []).length}
+                </span>
+                <span className="sl-over-score">{p.points}점</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="sl-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="sl-over-primary"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="sl-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'sl-over-secondary' : 'sl-over-primary'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="sl-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

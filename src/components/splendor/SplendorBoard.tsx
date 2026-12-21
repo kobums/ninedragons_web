@@ -118,13 +118,13 @@ function toastText(event: SLEvent, game: SLGameState): string {
     case 'discard':
       return `${name(event.seat)}님이 토큰을 버렸습니다`;
     case 'noble':
-      return `👑 ${name(event.seat)}님이 귀족 타일을 맞이했습니다`;
+      return `${name(event.seat)}님이 귀족 타일을 받았습니다`;
     case 'last_round':
-      return `🏁 ${SL_TARGET_POINTS}점 도달 — 마지막 라운드입니다`;
+      return `${SL_TARGET_POINTS}점에 도달해 마지막 라운드입니다`;
     case 'auto_action':
-      return '⏳ 시간 초과 — 자동으로 행동했습니다';
+      return '시간 초과로 자동으로 행동했습니다';
     case 'auto_discard':
-      return '⏳ 시간 초과 — 무작위로 토큰을 버렸습니다';
+      return '시간 초과로 토큰을 무작위로 버렸습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -146,8 +146,8 @@ function verdictText(plan: SLPayPlan, gold: number): string {
   const short = slShortageText(plan.shortages);
   const goldUse = Math.min(gold, plan.goldNeeded);
   return goldUse > 0
-    ? `${short} 부족 — 황금 ${goldUse}개를 써도 ${plan.stillShort}개 모자랍니다`
-    : `${short} 부족 — 모두 ${plan.stillShort}개 모자랍니다`;
+    ? `${short} 부족. 황금 ${goldUse}개를 써도 ${plan.stillShort}개 모자랍니다`
+    : `${short} 부족`;
 }
 
 interface CardTileProps {
@@ -158,8 +158,6 @@ interface CardTileProps {
   selected: boolean;
   selectable: boolean;
   onTap: () => void;
-  // 예약 카드 표시용 뱃지
-  badge?: string;
 }
 
 // 개발 카드 1장 — 명성 점수 · 보너스 보석 · 비용(보너스 차감 후) · 판정
@@ -171,7 +169,6 @@ function SplendorCardTile({
   selected,
   selectable,
   onTap,
-  badge,
 }: CardTileProps) {
   const costGems = SL_GEMS.filter((g) => (card.cost?.[g] ?? 0) > 0);
   const shortOf = (gem: SLGem) =>
@@ -182,8 +179,6 @@ function SplendorCardTile({
       type="button"
       className={[
         'sl-card',
-        `tier-${card.tier}`,
-        plan.affordable ? 'buyable' : 'unaffordable',
         selected ? 'selected' : '',
         selectable ? 'selectable' : '',
       ]
@@ -191,7 +186,7 @@ function SplendorCardTile({
         .join(' ')}
       onClick={onTap}
       disabled={!selectable}
-      aria-label={`${card.tier}단계 개발 카드 · 명성 점수 ${card.points} · 보너스 ${SL_TOKEN_LABEL[card.gem]} · ${verdictText(plan, gold)}`}
+      aria-label={`${card.tier}단계 개발 카드, 명성 점수 ${card.points}, 보너스 ${SL_TOKEN_LABEL[card.gem]}, ${verdictText(plan, gold)}`}
     >
       <span className="sl-card-top">
         <span className="sl-card-points">
@@ -212,7 +207,7 @@ function SplendorCardTile({
           return (
             <span
               key={gem}
-              className={`sl-cost-chip ${lack > 0 ? 'lack' : 'ok'}`}
+              className="sl-cost-chip"
               title={`${SL_TOKEN_LABEL[gem]} ${raw}개 필요${
                 bonus > 0 ? ` · 보너스 ${bonus} 차감` : ''
               }${lack > 0 ? ` · ${lack}개 부족` : ''}`}
@@ -220,7 +215,6 @@ function SplendorCardTile({
               <SplendorGemIcon gem={gem} size={14} />
               <span className="sl-cost-need">{need}</span>
               {bonus > 0 && <span className="sl-cost-raw">{raw}</span>}
-              {lack > 0 && <span className="sl-cost-lack">−{lack}</span>}
             </span>
           );
         })}
@@ -232,8 +226,6 @@ function SplendorCardTile({
       >
         {verdictText(plan, gold)}
       </span>
-
-      {badge && <span className="sl-card-badge">{badge}</span>}
     </button>
   );
 }
@@ -432,23 +424,21 @@ export function SplendorBoard({
   const headline = (() => {
     if (isDiscardPhase) {
       return isMySeatActive
-        ? `🎒 토큰 ${needDiscard}개를 버리세요`
-        : `${nameOf(game.currentSeat)}님이 토큰을 버리는 중`;
+        ? `토큰 ${needDiscard}개를 버리세요`
+        : `${nameOf(game.currentSeat)}님이 토큰을 버리는 중입니다`;
     }
-    if (isMyTurn) return '✨ 내 차례 — 행동 하나를 고르세요';
+    if (isMyTurn) return '내 차례입니다';
     return `${nameOf(game.currentSeat)}님의 차례`;
   })();
 
+  // 지금 할 일 한 문장. 할 일이 없으면 비운다.
   const subline = (() => {
+    if (isSpectator) return '관전 중입니다';
     if (isDiscardPhase) {
-      return isMySeatActive
-        ? `보유 토큰은 ${SL_TOKEN_LIMIT}개까지입니다`
-        : '잠시만 기다려 주세요';
+      return isMySeatActive ? `보유 토큰은 ${SL_TOKEN_LIMIT}개까지입니다` : '';
     }
-    if (isSpectator) return '관전 중 — 행동할 수 없습니다';
-    if (isMyTurn)
-      return '토큰 가져오기 · 개발 카드 구매 · 개발 카드 예약 중 하나만 합니다';
-    return '진열대를 미리 계산해 두면 차례가 빨라집니다';
+    if (isMyTurn) return '토큰을 가져오거나 개발 카드를 구매·예약하세요';
+    return '';
   })();
 
   const leaderPoints = players.reduce((max, p) => Math.max(max, p.points), 0);
@@ -474,41 +464,42 @@ export function SplendorBoard({
         ))}
       </div>
 
-      {/* 상단 — 명성 점수 · 차례 · ⏱ */}
-      <div className={`sl-status-bar ${game.phase}`}>
-        <div className="sl-status-row">
-          <span className="sl-status-chip">
-            🏆 명성 점수 {leaderPoints}/{SL_TARGET_POINTS}
-          </span>
-          {game.lastRound && (
-            <span className="sl-status-chip last">🏁 마지막 라운드</span>
-          )}
+      {/* 상단 — 누구 차례 · 남은 시간 · 명성 점수 */}
+      <div className="sl-status">
+        <span className="sl-status-title">
+          {headline}
           {game.endsAt > 0 && (
-            <span className={`sl-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
+            <span
+              className={`sl-deadline ${remaining <= 10_000 ? 'urgent' : ''}`}
+            >
+              {clock(remaining)}
             </span>
           )}
-        </div>
-        <span className="sl-status-title">{headline}</span>
-        <span className="sl-status-sub">{subline}</span>
+        </span>
+        {subline && <span className="sl-status-sub">{subline}</span>}
         {game.lastAction && (
-          <span className="sl-last-action">
-            직전 — {game.lastAction.name}: {game.lastAction.message}
+          <span className="sl-status-sub">
+            {game.lastAction.name}: {game.lastAction.message}
           </span>
         )}
+        <span className="sl-status-meta">
+          <span>
+            명성 점수{' '}
+            <b>
+              {leaderPoints}/{SL_TARGET_POINTS}
+            </b>
+          </span>
+          {game.lastRound && <span className="ui-tag">마지막 라운드</span>}
+        </span>
       </div>
 
-      {isSpectator && (
-        <div className="sl-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
-
-      {/* 명성 점수 스코어보드 */}
+      {/* 명성 점수 스코어보드 — 차례인 사람은 테두리로 표시한다 */}
       <div className="sl-score-strip">
         {players.map((p: SLPlayerView) => (
           <span
             key={p.seat}
             className={[
-              'sl-score-pill',
+              'sl-score-item',
               p.seat === game.currentSeat ? 'active' : '',
               p.seat === game.yourSeat ? 'me' : '',
             ]
@@ -516,12 +507,11 @@ export function SplendorBoard({
               .join(' ')}
           >
             <span className="sl-score-name">
-              {p.seat === game.currentSeat && '▶ '}
               {p.name}
               {p.seat === game.yourSeat && ' (나)'}
-              {p.bot && ' 🤖'}
-              {!p.connected && !p.bot && ' ⚠'}
             </span>
+            {p.bot && <span className="ui-tag">봇</span>}
+            {!p.connected && !p.bot && <span className="ui-tag">끊김</span>}
             <span className="sl-score-value">{p.points}점</span>
           </span>
         ))}
@@ -531,11 +521,6 @@ export function SplendorBoard({
       <section className="sl-section">
         <div className="sl-section-head">
           <span className="sl-section-title">공동 창고</span>
-          <span className="sl-section-note">
-            {isSpectator
-              ? '남은 토큰'
-              : `서로 다른 색 3개 · 같은 색은 ${SL_DOUBLE_TAKE_MIN}개 이상일 때만 2개`}
-          </span>
         </div>
         <div className="sl-bank-row">
           {SL_TOKENS.map((t) => {
@@ -549,7 +534,6 @@ export function SplendorBoard({
                 type="button"
                 className={[
                   'sl-token-chip',
-                  `tk-${t}`,
                   picked > 0 ? 'picked' : '',
                   tappable ? 'tappable' : '',
                   count <= 0 ? 'empty' : '',
@@ -559,7 +543,7 @@ export function SplendorBoard({
                 onClick={() => !isGold && handleTokenTap(t as SLGem)}
                 disabled={!tappable}
                 aria-label={`${SL_TOKEN_LABEL[t]} ${count}개${
-                  isGold ? ' — 예약할 때만 받습니다' : ''
+                  isGold ? ', 예약할 때만 받습니다' : ''
                 }`}
               >
                 <SplendorGemIcon gem={t} size={26} />
@@ -570,21 +554,9 @@ export function SplendorBoard({
             );
           })}
         </div>
-        {!isSpectator && takeSel.length > 0 && (
-          <p className="sl-take-summary">
-            선택 —{' '}
-            {takeSel.map((g) => SL_TOKEN_LABEL[g]).join(' · ')}
-            {isDouble && bankOf(takeSel[0]) < SL_DOUBLE_TAKE_MIN
-              ? ` (공동 창고에 ${SL_DOUBLE_TAKE_MIN}개 이상 있어야 같은 색 2개를 가져옵니다)`
-              : ''}
-            {overflowAfterTake > 0
-              ? ` · 가져오면 ${overflowAfterTake}개를 버려야 합니다`
-              : ''}
-          </p>
-        )}
-        {!isSpectator && (
-          <p className="sl-bank-hint">
-            황금은 직접 가져올 수 없습니다 — 개발 카드를 예약하면 1개 받습니다
+        {!isSpectator && overflowAfterTake > 0 && (
+          <p className="sl-take-warn">
+            가져오면 {overflowAfterTake}개를 버려야 합니다
           </p>
         )}
       </section>
@@ -593,15 +565,12 @@ export function SplendorBoard({
       <section className="sl-section">
         <div className="sl-section-head">
           <span className="sl-section-title">개발 카드</span>
-          <span className="sl-section-note">
-            테두리가 밝은 카드는 지금 살 수 있습니다
-          </span>
         </div>
         {[...SL_TIERS].reverse().map((tier) => {
           const cards = tierCards(tier);
           const left = tierDeck(tier);
           return (
-            <div key={tier} className={`sl-tier-row tier-${tier}`}>
+            <div key={tier} className="sl-tier-row">
               <div className="sl-tier-label">
                 <span className="sl-tier-name">{tier}단계</span>
                 <button
@@ -641,33 +610,26 @@ export function SplendorBoard({
         })}
       </section>
 
-      {/* 귀족 타일 — 요구 보너스를 모두 채우면 차례 끝에 자동으로 옵니다 */}
+      {/* 귀족 타일 — 요구 보너스를 모두 채우면 차례 끝에 자동으로 온다 */}
       <section className="sl-section">
         <div className="sl-section-head">
           <span className="sl-section-title">귀족 타일</span>
-          <span className="sl-section-note">
-            보너스 카드만 셉니다 (토큰은 세지 않습니다)
-          </span>
         </div>
         <div className="sl-noble-row">
           {nobles.map((noble: SLNoble) => {
             const prog = slNobleProgress(noble, myBonuses);
             return (
-              <div
-                key={noble.id}
-                className={`sl-noble ${prog.reached ? 'reached' : ''}`}
-              >
-                <span className="sl-noble-points">👑 {noble.points}</span>
+              <div key={noble.id} className="sl-noble">
+                <span className="sl-noble-points">{noble.points}점</span>
                 <span className="sl-noble-costs">
                   {SL_GEMS.filter((g) => (noble.cost?.[g] ?? 0) > 0).map(
                     (gem) => {
                       const req = noble.cost?.[gem] ?? 0;
                       const own = myBonuses[gem] ?? 0;
-                      const ok = own >= req;
                       return (
                         <span
                           key={gem}
-                          className={`sl-cost-chip ${ok ? 'ok' : 'lack'}`}
+                          className="sl-cost-chip"
                           title={`${SL_TOKEN_LABEL[gem]} 보너스 ${req}장 필요 · 내 보유 ${own}장`}
                         >
                           <SplendorGemIcon gem={gem} size={14} />
@@ -699,7 +661,7 @@ export function SplendorBoard({
 
       {/* 내 보드 — 보유 토큰 · 보너스 카드 수 · 예약 카드 */}
       {!isSpectator && me && (
-        <section className="sl-section sl-my-board">
+        <section className="sl-section">
           <div className="sl-section-head">
             <span className="sl-section-title">내 보드</span>
             <span
@@ -735,7 +697,6 @@ export function SplendorBoard({
             <span className="sl-section-subtitle">
               예약 카드 {reserved.length}/{SL_MAX_RESERVED}
             </span>
-            <span className="sl-section-note">나만 볼 수 있습니다</span>
           </div>
           <div className="sl-card-row">
             {reserved.map((card) => (
@@ -750,7 +711,6 @@ export function SplendorBoard({
                 }
                 selectable={canAct}
                 onTap={() => handleCardTap(card, 'reserved')}
-                badge="예약"
               />
             ))}
             {reserved.length === 0 && (
@@ -760,10 +720,11 @@ export function SplendorBoard({
         </section>
       )}
 
-      {/* 다른 참가자 요약 */}
+      {/* 다른 참가자 요약 — 색별 숫자는 보너스 카드 수 / 보유 토큰 수 */}
       <section className="sl-section">
         <div className="sl-section-head">
           <span className="sl-section-title">참가자</span>
+          <span className="sl-section-note">보너스 카드 / 토큰</span>
         </div>
         <div className="sl-players">
           {players.map((p) => (
@@ -772,31 +733,29 @@ export function SplendorBoard({
               className={[
                 'sl-player',
                 p.seat === game.currentSeat ? 'active' : '',
-                p.seat === game.yourSeat ? 'me' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <div className="sl-player-head">
                 <span className="sl-player-name">
-                  {p.seat === game.currentSeat && '▶ '}
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
-                </span>
-                <span className="sl-player-badges">
+                  <span className="sl-player-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                   {!p.connected && !p.bot && (
-                    <span className="sl-badge off">끊김</span>
+                    <span className="ui-tag">끊김</span>
                   )}
-                  <span className="sl-badge points">{p.points}점</span>
                 </span>
+                <span className="sl-player-points">{p.points}점</span>
               </div>
               <div className="sl-player-gems">
                 {SL_GEMS.map((gem) => (
                   <span
                     key={gem}
                     className="sl-player-gem"
-                    title={`${SL_TOKEN_LABEL[gem]} — 보너스 ${
+                    title={`${SL_TOKEN_LABEL[gem]}: 보너스 ${
                       p.cards?.[gem] ?? 0
                     }장 · 토큰 ${p.tokens?.[gem] ?? 0}개`}
                   >
@@ -823,14 +782,11 @@ export function SplendorBoard({
             </div>
           ))}
         </div>
-        <p className="sl-players-legend">
-          숫자는 <b>보너스 카드 수 / 보유 토큰 수</b> 입니다
-        </p>
       </section>
 
       {/* 10개 초과 버리기 패널 */}
       {isDiscardPhase && isMySeatActive && needDiscard > 0 && (
-        <div className="sl-discard-panel">
+        <section className="sl-section">
           <div className="sl-section-head">
             <span className="sl-section-title">토큰 버리기</span>
             <span className="sl-section-note">
@@ -880,9 +836,9 @@ export function SplendorBoard({
           >
             {discardSel.length === needDiscard
               ? `${needDiscard}개 버리기`
-              : `${needDiscard - discardSel.length}개 더 골라 주세요`}
+              : `${needDiscard - discardSel.length}개 더 고르세요`}
           </button>
-        </div>
+        </section>
       )}
 
       {/* 하단 행동 바 — 토큰 확정 / 카드 구매·예약 */}
@@ -890,8 +846,8 @@ export function SplendorBoard({
         <div className="sl-action-bar">
           <span className="sl-action-text">
             {isDouble
-              ? `${SL_TOKEN_LABEL[takeSel[0]]} 2개를 가져올까요?`
-              : `${takeSel.map((g) => SL_TOKEN_LABEL[g]).join(' · ')} ${takeSel.length}개를 가져올까요?`}
+              ? `${SL_TOKEN_LABEL[takeSel[0]]} 2개`
+              : `${takeSel.map((g) => SL_TOKEN_LABEL[g]).join(' · ')} ${takeSel.length}개`}
           </span>
           <div className="sl-action-buttons">
             <button
@@ -918,8 +874,9 @@ export function SplendorBoard({
           <span className="sl-action-text">
             {pick.from === 'reserved' ? '예약 카드' : `${pick.card.tier}단계`} ·
             명성 점수 {pick.card.points} · 보너스{' '}
-            {SL_TOKEN_LABEL[pick.card.gem]} — {verdictText(pickPlan, myGold)}
+            {SL_TOKEN_LABEL[pick.card.gem]}
           </span>
+          <span className="sl-action-sub">{verdictText(pickPlan, myGold)}</span>
           <div className="sl-action-buttons">
             <button
               type="button"
@@ -936,9 +893,7 @@ export function SplendorBoard({
                 onClick={handleReserve}
                 disabled={!canReservePick}
               >
-                {reservedFull
-                  ? `예약 가득 (${SL_MAX_RESERVED}장)`
-                  : '예약 + 황금 1'}
+                {reservedFull ? '예약 가득' : '예약'}
               </button>
             )}
             <button

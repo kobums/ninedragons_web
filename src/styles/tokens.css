@@ -1,62 +1,82 @@
 /* =============================================================
-   Design tokens — DESIGN.md
-   Warm-canvas editorial system: cream canvas + coral accent +
-   dark warm-navy product surfaces.
+   Design tokens — DESIGN.md (Apple)
+   흰 캔버스 + 파치먼트 + 니어블랙 타일, 강조색은 Action Blue 하나.
+   SF Pro(시스템 글꼴) 600 헤드라인, 그림자·장식 그라디언트 없음.
    Never inline a hex outside this file.
+
+   토큰 이름은 이전 시스템과 같게 두고 값만 DESIGN.md 로 옮겼다 —
+   괄호 안이 DESIGN.md 의 원래 토큰 이름이다.
    ============================================================= */
 
 :root {
   /* ---------- Brand & accent ---------- */
-  --color-primary: #cc785c;
-  --color-primary-active: #a9583e;
-  --color-primary-disabled: #e6dfd8;
-  --color-primary-tint: rgba(204, 120, 92, 0.12);
-  --color-primary-ring: rgba(204, 120, 92, 0.22);
+  --color-primary: #0066cc; /* primary — 채움(버튼 배경) */
+  --color-primary-focus: #0071e3; /* primary-focus — 포커스 링·선택 테두리 */
+  --color-primary-on-dark: #2997ff; /* primary-on-dark — 다크 서피스 위 글자·선 */
+  /* 글자·테두리·외곽선으로 쓰는 강조색. 라이트에서는 Action Blue,
+     다크 스코프(.mood-dark / .on-dark)에서는 Sky Link Blue 로 바뀐다.
+     배경 채움은 어디서나 --color-primary 그대로다. */
+  --color-primary-ink: var(--color-primary);
+  /* 눌림은 색이 아니라 scale(0.95) 로 표현한다 (index.css) */
+  --color-primary-active: #0066cc;
+  --color-primary-disabled: #e8e8ed; /* 확장 — 비활성 채움 */
+  --color-primary-tint: rgba(0, 102, 204, 0.1);
+  --color-primary-ring: rgba(0, 113, 227, 0.32);
+  /* 게임 무드용 보조색 (CTA 에는 쓰지 않는다 — 강조색은 파랑 하나) */
   --color-accent-teal: #5db8a6;
   --color-accent-amber: #e8a55a;
 
   /* ---------- Text ---------- */
-  --color-ink: #141413;
-  --color-body-strong: #252523;
-  --color-body: #3d3d3a;
-  --color-muted: #6c6a64;
-  --color-muted-soft: #8e8b82;
-  --color-on-primary: #ffffff;
-  --color-on-dark: #faf9f5;
-  --color-on-dark-soft: #a09d96;
+  --color-ink: #1d1d1f; /* ink */
+  --color-body-strong: #1d1d1f; /* body */
+  --color-body: #1d1d1f; /* body */
+  --color-muted: #6e6e73; /* 확장 — 작은 글자도 AA 를 넘는 보조 회색 */
+  --color-muted-soft: #7a7a7a; /* ink-muted-48 */
+  --color-on-primary: #ffffff; /* on-primary */
+  --color-on-dark: #ffffff; /* on-dark */
+  --color-on-dark-soft: #cccccc; /* body-muted */
 
   /* ---------- Surface ---------- */
-  --color-canvas: #faf9f5;
-  --color-surface-soft: #f5f0e8;
-  --color-surface-card: #efe9de;
-  --color-surface-cream-strong: #e8e0d2;
-  --color-surface-dark: #181715;
-  --color-surface-dark-elevated: #252320;
-  --color-surface-dark-soft: #1f1e1b;
-  --color-hairline: #e6dfd8;
-  --color-hairline-soft: #ebe6df;
+  --color-canvas: #ffffff; /* canvas */
+  --color-surface-soft: #fafafc; /* surface-pearl */
+  --color-surface-card: #f5f5f7; /* canvas-parchment */
+  --color-surface-cream-strong: #e8e8ed; /* 확장 — 파치먼트보다 한 단 진한 채움 */
+  --color-surface-dark: #1d1d1f; /* ink — 다크 화면 바닥 */
+  --color-surface-dark-elevated: #2a2a2c; /* surface-tile-2 */
+  --color-surface-dark-soft: #252527; /* surface-tile-3 */
+  --color-surface-tile-1: #272729; /* surface-tile-1 — 다크 타일 */
+  --color-surface-tile-2: #2a2a2c;
+  --color-surface-tile-3: #252527;
+  --color-surface-black: #000000; /* surface-black */
+  --color-surface-chip: rgba(210, 210, 215, 0.64); /* surface-chip-translucent */
+  --color-frosted: rgba(245, 245, 247, 0.8); /* 파치먼트 80% + backdrop blur */
+  --color-hairline: #e0e0e0; /* hairline */
+  --color-hairline-soft: #f0f0f0; /* divider-soft */
+  --color-hairline-alpha: rgba(0, 0, 0, 0.08);
 
-  /* ---------- Semantic ---------- */
+  /* ---------- Semantic ----------
+     DESIGN.md 에는 상태색이 없다 (Known Gaps). 게임 진행에 꼭 필요해
+     프로젝트 확장으로 둔다 — 상태 표시에만 쓰고 CTA 에는 쓰지 않는다. */
   --color-success: #5db872;
   --color-warning: #d4a017;
   --color-error: #c64545;
 
   /* ---------- Game-domain extension ----------
      DESIGN.md has no slot for a two-player identity pair. These are
-     desaturated so they sit on the cream canvas without fighting the
-     coral CTA, and they stay out of every CTA / surface role. */
+     desaturated so they sit on the white canvas without fighting the
+     blue CTA, and they stay out of every CTA / surface role. */
   --color-team-blue: #4a6d9c;
   --color-team-blue-strong: #3a5578;
   --color-team-blue-tint: rgba(74, 109, 156, 0.1);
   --color-team-red: #c64545;
   --color-team-red-strong: #a13636;
   --color-team-red-tint: rgba(198, 69, 69, 0.1);
-  --color-team-draw: #8e8b82;
+  --color-team-draw: #7a7a7a;
 
   /* ---------- Schotten Totten clan colors ----------
      Six clan suits. Same desaturation rule as the team pair above:
-     they identify cards on the cream canvas without competing with
-     the coral CTA. Never used for CTAs or surfaces. */
+     they identify cards on the white canvas without competing with
+     the blue CTA. Never used for CTAs or surfaces. */
   --st-clan-0: #c64545; /* red */
   --st-clan-1: #4a6d9c; /* blue */
   --st-clan-2: #5b9e6f; /* green */
@@ -71,138 +91,113 @@
   --jh-pride: #7c5cad; /* 오만 purple */
   --jh-wrath: #c64545; /* 분노 red */
   --jh-greed: #5b9e6f; /* 탐욕 green */
-  --jh-potion: #8e8b82; /* 물약 neutral */
+  --jh-potion: #7a7a7a; /* 물약 neutral */
 
   /* ---------- Lost Cities expedition colors ----------
      원작의 5색 탐험지. 클랜 색과 같은 저채도 규칙이며,
-     white 는 크림 배경 위에서 "무색"으로 읽히는 웜 그레이. */
+     white 는 흰 배경 위에서 "무색"으로 읽히는 중립 회색. */
   --lc-red: #c64545;
   --lc-green: #5b9e6f;
   --lc-blue: #4a6d9c;
-  --lc-white: #8e8b82;
+  --lc-white: #7a7a7a;
   --lc-yellow: #cf9c2e;
   --jh-jekyll: #4a6d9c; /* 지킬 진영 (team blue) */
   --jh-hyde: #6d4177; /* 하이드 진영 dark plum */
-  --jh-jekyll-tint: rgba(74, 109, 156, 0.12);
-  --jh-hyde-tint: rgba(109, 65, 119, 0.12);
 
   /* ---------- Tichu suit colors ----------
-     4문양 + 특수 카드. 클랜 색과 같은 저채도 규칙 — 크림 캔버스 위에서
+     4문양 + 특수 카드. 클랜 색과 같은 저채도 규칙 — 흰 캔버스 위에서
      카드 식별용으로만 쓰고 CTA·서피스에는 쓰지 않는다. */
   --tc-jade: #5b9e6f; /* G 옥 green */
-  --tc-sword: #141413; /* B 검 black */
+  --tc-sword: #1d1d1f; /* B 검 black */
   --tc-pagoda: #4a6d9c; /* U 파고다 blue */
   --tc-star: #c64545; /* R 별 red */
   --tc-special: #7c5cad; /* 특수 카드 강조 purple */
-  --tc-special-tint: rgba(124, 92, 173, 0.1);
   /* 특수 카드 4종 개별 색 — 실물 카드풍 전면 디자인용 */
   --tc-mah: #3d7fb5; /* 참새 sky */
-  --tc-mah-tint: #e9f2f9;
   --tc-dog: #9a6a3f; /* 개 warm tan */
-  --tc-dog-tint: #f6efe5;
   --tc-phx: #d05a2e; /* 봉황 flame */
-  --tc-phx-tint: #fbeee6;
   --tc-drg: #b03a3a; /* 용 crimson */
-  --tc-drg-tint: #f9e9e9;
-  /* 트럼프 카드 공통 몸통 — 상아빛 종이 결 */
-  --card-face: #fffdf8;
-  --card-face-edge: #f3efe6;
+  /* 트럼프 카드 공통 몸통 — 흰 종이 (가장자리는 파치먼트) */
+  --card-face: #ffffff;
+  --card-face-edge: #f5f5f7;
 
-  /* ---------- Skyfall (마피아) 밤 무드 ----------
-     마이티 웜 네이비보다 차갑고 어두운 밤하늘 톤. 역할 색은 기존
-     저채도 토큰을 다크 배경 가독용으로 살짝 밝힌 변주다 —
-     CTA·라이트 서피스에는 쓰지 않는다. */
-  --sf-night: #101320; /* 밤하늘 딥 네이비 */
-  --sf-night-elevated: #1b1f30;
-  --sf-night-soft: #161927;
-  --sf-moon: #aeb6d0; /* 밤 보조 텍스트 */
-  --sf-mafia: #d96a6a; /* team-red 의 다크 배경 밝힘 */
-  --sf-mafia-tint: rgba(217, 106, 106, 0.14);
-  --sf-police: #7d9fd1; /* team-blue 의 다크 배경 밝힘 */
-  --sf-police-tint: rgba(125, 159, 209, 0.14);
-  --sf-doctor: var(--color-accent-teal);
-  --sf-doctor-tint: rgba(93, 184, 166, 0.14);
-  --sf-citizen: var(--color-on-dark-soft);
-  --sf-day-tint: rgba(232, 165, 90, 0.14); /* 낮 배너 온기 */
+  /* ---------- 다크 무드였던 게임들의 팔레트 ----------
+     마피아·스파이폴·아발론 계열은 검정 바탕이었다. 게임방 바탕을 흰색으로
+     통일하면서 바닥은 시스템 서피스(canvas / parchment / pearl)를 가리키고,
+     다크 배경용으로 밝혀 두었던 역할 색은 흰 바탕에서 읽히는 진한 값으로
+     바꿨다. 이름은 다른 게임 스코프들이 물려 쓰고 있어 그대로 둔다.
+     역할·진영 식별용 — CTA 에는 쓰지 않는다. */
+  --color-success-strong: #2e7d46; /* success 를 흰 바탕 글자로 쓸 때 */
+  --color-warning-strong: #8a6500; /* warning 을 흰 바탕 글자로 쓸 때 */
+  --color-accent-teal-strong: #2a8272; /* teal 을 글자로 쓸 때 */
+  --color-accent-amber-strong: #96590a; /* amber 를 글자로 쓸 때 */
 
-  /* ---------- Spyfall 첩보 무드 ----------
-     스카이폴 밤 네이비보다 따뜻하게 그을린 차콜 + 앰버 포인트.
-     서류철·조명 아래 심문실 느낌. CTA·라이트 서피스에는 쓰지 않는다. */
-  --sp-dark: #131110; /* 첩보 차콜 블랙 */
-  --sp-dark-elevated: #211d17;
-  --sp-dark-soft: #1a1712;
-  --sp-fog: #b8b0a0; /* 다크 배경 보조 텍스트 (웜 그레이) */
-  --sp-amber: var(--color-accent-amber);
-  --sp-amber-strong: #f2b871; /* 다크 배경 강조 밝힘 */
-  --sp-amber-tint: rgba(232, 165, 90, 0.14);
-  --sp-danger: #d96a6a; /* 타이머 임박·스파이 승 */
-  --sp-danger-tint: rgba(217, 106, 106, 0.14);
-  --sp-citizen: #7d9fd1; /* 시민팀 — 앰버와 대비되는 차가운 톤 */
-  --sp-citizen-tint: rgba(125, 159, 209, 0.14);
+  /* Skyfall (마피아) */
 
-  /* ---------- Avalon 아서왕 무드 ----------
-     스카이폴 밤 네이비보다 깊고 푸른 카멜롯 밤 + 골드 포인트.
-     진영 색은 team-blue/red 의 다크 배경 밝힘 변주 —
-     CTA·라이트 서피스에는 쓰지 않는다. */
-  --av-night: #0d1526; /* 카멜롯 딥 블루 */
-  --av-night-elevated: #17233c;
-  --av-night-soft: #121b30;
-  --av-mist: #a9b7d6; /* 다크 배경 보조 텍스트 */
-  --av-gold: #d4af5a; /* 원탁 골드 포인트 */
-  --av-gold-strong: #e8c87e; /* 다크 배경 강조 밝힘 */
-  --av-gold-tint: rgba(212, 175, 90, 0.14);
-  --av-good: #7d9fd1; /* 선(블루) 진영 */
-  --av-good-tint: rgba(125, 159, 209, 0.16);
-  --av-evil: #d96a6a; /* 악(레드) 진영 */
-  --av-evil-tint: rgba(217, 106, 106, 0.16);
+  /* Spyfall — 앰버 포인트 */
+  --sp-amber: #b8730f; /* 채움·테두리 */
 
-  /* Warm scrim — never pure black over the cream canvas. */
-  --scrim: rgba(20, 20, 19, 0.6);
+  /* Avalon — 골드 포인트 */
+  --av-night: var(--color-canvas);
+  --av-mist: var(--color-muted); /* 보조 텍스트 */
+  --av-gold: #a37a16; /* 채움·테두리 */
+  --av-gold-strong: #876310; /* 글자 */
+  --av-good: var(--color-team-blue); /* 선(블루) 진영 */
+  --av-evil: var(--color-team-red); /* 악(레드) 진영 */
+
+  /* Scrim — 모달 뒤를 덮는 중립 검정 */
+  --scrim: rgba(0, 0, 0, 0.48);
 
   /* ---------- Typography ----------
-     Copernicus / StyreneB are licensed; DESIGN.md's documented
-     substitutes are Cormorant Garamond (display) and Inter (body).
-     Noto Serif KR / Noto Sans KR carry Hangul in the same voice. */
-  --font-display: 'Cormorant Garamond', 'Noto Serif KR', 'Tiempos Headline',
-    Garamond, 'Times New Roman', serif;
-  --font-sans: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont,
-    'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+     SF Pro 는 애플 기기의 시스템 글꼴이라 -apple-system 으로 부른다
+     (한글은 Apple SD Gothic Neo). 다른 기기에서는 DESIGN.md 가 정한
+     대체 글꼴 Inter + 한글용 Noto Sans KR 을 쓴다. 헤드라인과 본문은
+     같은 서체이고 굵기·자간으로만 나눈다. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'Apple SD Gothic Neo', Inter, 'Noto Sans KR', system-ui, 'Segoe UI', Roboto,
+    'Malgun Gothic', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Apple SD Gothic Neo', Inter, 'Noto Sans KR', system-ui, 'Segoe UI', Roboto,
+    'Malgun Gothic', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Display weight is 500 for the Cormorant substitute (400 reads too
-     thin on screen); tracking stays negative — non-negotiable. */
-  --weight-display: 500;
+  /* 굵기 사다리는 300 / 400 / 600 / 700 — 500 은 쓰지 않는다. */
+  --weight-display: 600;
 
-  /* Display sizes collapse toward the mobile end of DESIGN.md's
-     responsive table (hero h1 64 → 32px) without a breakpoint. */
-  --text-display-xl: clamp(34px, 7.2vw, 64px);
-  --text-display-lg: clamp(29px, 5.6vw, 48px);
-  --text-display-md: clamp(25px, 4.4vw, 36px);
-  --text-display-sm: clamp(21px, 3.4vw, 28px);
+  /* hero-display 56 → 28, display-lg 40, display-md 34, tagline 21.
+     DESIGN.md 반응형 표(56 → 40 → 34 → 28)를 브레이크포인트 없이 따른다. */
+  --text-display-xl: clamp(28px, 7.2vw, 56px);
+  --text-display-lg: clamp(24px, 5.6vw, 40px);
+  --text-display-md: clamp(21px, 4.4vw, 34px);
+  --text-display-sm: clamp(19px, 3.2vw, 21px);
 
-  --tracking-display-xl: -0.023em;
-  --tracking-display-lg: -0.021em;
-  --tracking-display-md: -0.014em;
-  --tracking-display-sm: -0.011em;
+  --tracking-display-xl: -0.005em; /* -0.28px @56 */
+  --tracking-display-lg: 0em;
+  --tracking-display-md: -0.011em; /* -0.374px @34 */
+  --tracking-display-sm: 0.011em; /* 0.231px @21 */
+  --tracking-body: -0.022em; /* -0.374px @17 */
+  --tracking-caption: -0.224px; /* @14 */
 
-  --text-title-lg: 22px;
-  --text-title-md: 18px;
-  --text-title-sm: 16px;
-  --text-body-md: 16px;
-  --text-body-sm: 14px;
-  --text-caption: 13px;
-  --text-caption-uppercase: 12px;
-  --text-button: 14px;
+  --text-title-lg: 21px; /* tagline */
+  --text-title-md: 17px; /* body-strong */
+  --text-title-sm: 17px; /* body-strong */
+  --text-body-md: 17px; /* body — 16 이 아니라 17 */
+  --text-body-sm: 14px; /* caption */
+  --text-caption: 13px; /* 확장 — 빽빽한 게임판용. 14 와 12 사이 */
+  --text-caption-uppercase: 12px; /* fine-print */
+  --text-button: 14px; /* button-utility */
   --text-nav-link: 14px;
 
-  --tracking-uppercase: 0.125em;
+  /* 넓은 자간의 대문자 머리말은 이 시스템에 없다 — 자간 0 */
+  --tracking-uppercase: 0em;
 
-  /* ---------- Radius ---------- */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* ---------- Radius ----------
+     sm 8(유틸리티) / md 11(캡슐) / lg 18(카드) / pill(액션). 그 사이는 없다. */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 18px;
+  --radius-xl: 18px;
   --radius-pill: 9999px;
   --radius-full: 9999px;
 
@@ -210,24 +205,45 @@
   --space-xxs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
-  --space-md: 16px;
+  --space-md: 17px;
   --space-lg: 24px;
   --space-xl: 32px;
   --space-xxl: 48px;
-  --space-section: 96px;
+  --space-section: 80px;
 
   /* ---------- Elevation ----------
-     Colour-block first, shadow rare. */
-  --shadow-subtle: 0 1px 3px rgba(20, 20, 19, 0.08);
-  --shadow-modal: 0 24px 60px rgba(20, 20, 19, 0.28);
+     카드·버튼·글자에는 그림자를 쓰지 않는다. 깊이는 서피스 색 차이와
+     헤어라인으로 만든다. 그림자는 시스템에 하나뿐이고, 내용 위에 뜬
+     시트(모달)에만 쓴다. */
+  --shadow-subtle: 0 0 0 0 transparent;
+  --shadow-modal: 3px 5px 30px rgba(0, 0, 0, 0.22);
+  --blur-frosted: saturate(180%) blur(20px);
 
   /* ---------- Layout ---------- */
   --container-max: 1200px;
-  --control-height: 40px;
+  --control-height: 44px;
+}
+
+/* 다크 서피스 위에서는 글자·선으로 쓰는 강조색이 Sky Link Blue 가 된다.
+   Action Blue 는 니어블랙 위에서 묻힌다. 다크 무드 게임의 앱 루트가
+   .mood-dark 를 달고 있고, 라이트 화면 안의 다크 패널은 .on-dark 를 단다.
+   (지금은 어두운 화면이 없지만, 어두운 띠를 다시 쓸 때를 위해 남겨 둔다.) */
+.mood-dark,
+.on-dark {
+  --color-primary-ink: var(--color-primary-on-dark);
+  --color-primary-tint: rgba(41, 151, 255, 0.16);
+  --color-primary-ring: rgba(41, 151, 255, 0.4);
+}
+
+/* 다크 화면 안에 놓인 밝은 패널(규칙 모달 등)은 다시 라이트 값으로. */
+.on-light {
+  --color-primary-ink: var(--color-primary);
+  --color-primary-tint: rgba(0, 102, 204, 0.1);
+  --color-primary-ring: rgba(0, 113, 227, 0.32);
 }
 
 @media (max-width: 768px) {
   :root {
-    --space-section: 56px;
+    --space-section: 48px;
   }
 }

@@ -13,25 +13,19 @@ interface AvalonBoardProps {
   onAssassinate: (seat: number) => void;
 }
 
-const ROLE_ICON: Record<Exclude<AVRole, ''>, string> = {
-  merlin: '🔮',
-  good: '🛡️',
-  assassin: '🗡️',
-  evil: '🌑',
-};
-
+// 역할 카드의 한 줄 안내
 const ROLE_DESC: Record<Exclude<AVRole, ''>, string> = {
-  merlin: '악의 세력이 누구인지 알고 있습니다 — 들키면 암살당하니 조심하세요',
-  good: '원정을 성공시켜 카멜롯을 지키세요',
-  assassin: '원정을 방해하고, 선이 3승 하면 멀린을 찾아 암살하세요',
-  evil: '정체를 숨기고 원정에 실패 카드를 섞으세요',
+  merlin: '악의 세력을 알고 있습니다. 정체를 들키면 암살당합니다.',
+  good: '원정을 성공시키세요.',
+  assassin: '원정을 실패시키세요. 선이 3승 하면 멀린을 암살합니다.',
+  evil: '정체를 숨기고 원정을 실패시키세요.',
 };
 
 const PHASE_LABEL: Record<string, string> = {
   team_pick: '원정대 지명',
   team_vote: '원정대 투표',
   quest: '원정 수행',
-  assassin: '암살자의 시간',
+  assassin: '멀린 암살',
   game_over: '게임 종료',
 };
 
@@ -198,31 +192,30 @@ export function AvalonBoard({
   const bannerSub = (() => {
     if (isPick) {
       if (isLeader)
-        return `원정대 ${requiredSize}명을 지명하세요 (${pickSelected.length}/${requiredSize}) — 시간 초과 시 자동 지명됩니다`;
-      return `👑 ${nameOf(game.leaderSeat)}님이 원정대를 뽑는 중…`;
+        return `원정대 ${requiredSize}명을 지명하세요 · ${pickSelected.length}/${requiredSize}`;
+      return `${nameOf(game.leaderSeat)}님이 원정대를 지명하고 있습니다`;
     }
     if (isVote) {
-      if (isSpectator) return '원정대 투표가 진행 중입니다…';
-      if (myVoted) return '투표 제출 완료 — 전원 제출 시 일괄 공개됩니다';
-      return '제안된 원정대에 찬성/반대를 던지세요 — 시간 초과 시 찬성 처리됩니다';
+      if (isSpectator) return '원정대 투표 중입니다';
+      if (myVoted) return '다른 사람의 투표를 기다리고 있습니다';
+      return '원정대에 찬성하거나 반대하세요';
     }
     if (isQuest) {
       if (amOnTeam) {
-        if (myQuestDone) return '카드 제출 완료 — 다른 원정대원을 기다립니다';
-        return '원정 카드를 비밀리에 제출하세요 — 시간 초과 시 성공 처리됩니다';
+        if (myQuestDone) return '다른 원정대원을 기다리고 있습니다';
+        return '원정 카드를 제출하세요';
       }
-      return '원정대가 임무를 수행 중입니다…';
+      return '원정대가 원정을 수행하고 있습니다';
     }
     if (isAssassin) {
-      if (role === 'assassin')
-        return '멀린이라 생각되는 선 플레이어를 지목하세요';
-      return '🗡️ 암살자가 멀린을 찾는 중…';
+      if (role === 'assassin') return '멀린을 지목하세요';
+      return '암살자가 멀린을 찾고 있습니다';
     }
     return '';
   })();
 
   return (
-    <div className="av-board">
+    <div className={`av-board${isSpectator ? ' spectator' : ''}`}>
       <div className="av-toasts">
         {toasts.map((toast) => {
           const text = toastText(toast.event, game);
@@ -237,10 +230,10 @@ export function AvalonBoard({
       {/* 상단 단계 배너 */}
       <div className="av-phase-banner">
         <span className="av-phase-title">
-          ⚔️ 라운드 {game.round}/5 · {PHASE_LABEL[game.phase] ?? game.phase}
+          라운드 {game.round}/5 · {PHASE_LABEL[game.phase] ?? game.phase}
           {game.endsAt > 0 && (
             <span className={`av-deadline ${remaining < 20_000 ? 'urgent' : ''}`}>
-              ⏱ {mmss(remaining)}
+              {mmss(remaining)}
             </span>
           )}
         </span>
@@ -268,9 +261,7 @@ export function AvalonBoard({
                   {result === 'good' ? '✓' : result === 'evil' ? '✕' : size}
                 </div>
                 {twoFailRound === i + 1 && (
-                  <span className="av-two-fail-mark" title="실패 2장 필요">
-                    ✕✕
-                  </span>
+                  <span className="av-two-fail-mark">실패 2장</span>
                 )}
               </div>
             );
@@ -291,46 +282,40 @@ export function AvalonBoard({
             />
           ))}
         </div>
-        {twoFailRound > 0 && (
-          <p className="av-track-note">
-            ✕✕ {twoFailRound}번째 원정은 실패 2장이어야 실패합니다
+        {/* 직전 원정 결과 — 새 결과마다 key 교체로 등장 전환이 다시 돈다 */}
+        {game.lastQuest && (
+          <p key={`quest-result-${results.length}`} className="av-last-quest">
+            지난 원정{' '}
+            <span className={`av-faction ${lastOutcome}`}>
+              {lastOutcome === 'good' ? '성공' : '실패'}
+            </span>
+            <span className="av-last-quest-count">
+              실패 카드 {game.lastQuest.fails}/{game.lastQuest.size}장
+            </span>
           </p>
         )}
       </div>
 
-      {/* 직전 원정 결과 발표 배너 — 새 결과마다 key 교체로 연출 재생 */}
-      {game.lastQuest && (
-        <div
-          key={`quest-result-${results.length}`}
-          className={`av-quest-announce ${lastOutcome}`}
-        >
-          {lastOutcome === 'good' ? '🛡️' : '💥'} 지난 원정 — 실패{' '}
-          {game.lastQuest.fails}장 / {game.lastQuest.size}장 →{' '}
-          {lastOutcome === 'good' ? '원정 성공' : '원정 실패'}
-        </div>
-      )}
-
       {/* 내 역할 카드 — 첫 배정 시 key 교체로 등장 연출이 다시 돈다 */}
       {role !== '' && (
-        <div
-          key={`role-${role}`}
-          className={`av-role-card role-${role} ${amEvil ? 'faction-evil' : 'faction-good'}`}
-        >
+        <div key={`role-${role}`} className="av-role-card">
+          <span className="av-role-label">내 역할</span>
           <div className="av-role-head">
-            <span className="av-role-icon">{ROLE_ICON[role]}</span>
             <span className="av-role-name">{AV_ROLE_LABEL[role]}</span>
-            <span className={`av-faction-chip ${amEvil ? 'evil' : 'good'}`}>
+            <span className={`av-faction ${amEvil ? 'evil' : 'good'}`}>
               {amEvil ? '악' : '선'}
             </span>
           </div>
           <p className="av-role-desc">{ROLE_DESC[role]}</p>
           {evilSet.size > 0 && (role === 'merlin' || amEvil) && (
             <p className="av-role-mates">
-              {role === 'merlin' ? '악의 세력: ' : '동료: '}
+              <span className="av-role-mates-label">
+                {role === 'merlin' ? '악의 세력' : '동료'}
+              </span>
               {[...evilSet]
                 .filter((seat) => seat !== game.yourSeat)
                 .map((seat) => nameOf(seat))
-                .join(' · ')}
+                .join(', ')}
             </p>
           )}
         </div>
@@ -354,7 +339,6 @@ export function AvalonBoard({
                 'av-tile',
                 canTap ? 'selectable' : '',
                 picked ? 'picked' : '',
-                isMe ? 'me' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -362,27 +346,27 @@ export function AvalonBoard({
               disabled={!canTap}
             >
               <span className="av-tile-name">
-                {p.seat === game.leaderSeat && (
-                  <span className="av-tile-crown">👑</span>
-                )}
                 {p.name}
                 {isMe && ' (나)'}
               </span>
               <span className="av-tile-badges">
-                {p.bot && <span className="av-badge">🤖</span>}
+                {p.seat === game.leaderSeat && (
+                  <span className="ui-tag">대표</span>
+                )}
+                {p.bot && <span className="ui-tag">봇</span>}
                 {evilMark && (
-                  <span className="av-badge evil-mark">
-                    {amEvil ? '🌑 동료' : '🌑 악'}
+                  <span className="av-faction evil">
+                    {amEvil ? '동료' : '악'}
                   </span>
                 )}
-                {picked && <span className="av-badge team">⚔️ 원정대</span>}
+                {picked && <span className="ui-tag">원정대</span>}
                 {isVote && p.votedTeam && (
-                  <span className="av-badge voted">✓ 투표</span>
+                  <span className="ui-tag">투표 완료</span>
                 )}
                 {isQuest && p.questDone && (
-                  <span className="av-badge voted">✓ 제출</span>
+                  <span className="ui-tag">제출 완료</span>
                 )}
-                {offline && <span className="av-badge off">끊김</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </span>
             </button>
           );
@@ -393,8 +377,10 @@ export function AvalonBoard({
       {isVote && (
         <div className="av-vote-panel">
           <p className="av-vote-team-line">
-            👑 {nameOf(game.leaderSeat)}님의 제안 —{' '}
-            {(game.team ?? []).map((s) => nameOf(s)).join(' · ')}
+            <span className="av-vote-team-label">
+              {nameOf(game.leaderSeat)}님의 제안
+            </span>
+            {(game.team ?? []).map((s) => nameOf(s)).join(', ')}
           </p>
           {canVote ? (
             <div className="av-vote-buttons">
@@ -403,22 +389,22 @@ export function AvalonBoard({
                 className="av-vote-button approve"
                 onClick={() => handleVote(true)}
               >
-                👍 찬성
+                찬성
               </button>
               <button
                 type="button"
                 className="av-vote-button reject"
                 onClick={() => handleVote(false)}
               >
-                👎 반대
+                반대
               </button>
             </div>
           ) : (
             // 관전자는 투표 대상이 아니다 — '제출 완료' 오표기를 막는다
-            !isSpectator && <p className="av-vote-done">투표 제출 완료</p>
+            !isSpectator && <p className="av-vote-done">투표했습니다</p>
           )}
           <p className="av-vote-progress">
-            제출 {votedCount}/{playerCount} — 전원 제출 시 일괄 공개
+            제출 {votedCount}/{playerCount}
           </p>
         </div>
       )}
@@ -426,20 +412,18 @@ export function AvalonBoard({
       {/* 직전 원정대 투표 일괄 공개 목록 (해소 후 스냅샷에 실려온다) */}
       {teamVotes.length > 0 && (
         <div className="av-vote-list">
-          <span className="av-vote-list-title">
-            원정대 투표 결과 — 찬성 {teamVotes.filter((v) => v.approve).length} ·
-            반대 {teamVotes.filter((v) => !v.approve).length}
-          </span>
-          <div className="av-vote-rows">
-            {teamVotes.map((v) => (
-              <span
-                key={v.voter}
-                className={`av-vote-row ${v.approve ? 'approve' : 'reject'}`}
-              >
-                {nameOf(v.voter)} {v.approve ? '👍' : '👎'}
-              </span>
-            ))}
-          </div>
+          <span className="av-vote-list-title">지난 투표 결과</span>
+          {[true, false].map((approve) => {
+            const voters = teamVotes.filter((v) => v.approve === approve);
+            return (
+              <p key={String(approve)} className="av-vote-row">
+                <span className="av-vote-row-label">
+                  {approve ? '찬성' : '반대'} {voters.length}
+                </span>
+                {voters.map((v) => nameOf(v.voter)).join(', ')}
+              </p>
+            );
+          })}
         </div>
       )}
 
@@ -456,7 +440,6 @@ export function AvalonBoard({
                     setQuestCard((prev) => (prev === 'success' ? null : 'success'))
                   }
                 >
-                  <span className="av-quest-card-icon">🛡️</span>
                   성공
                 </button>
                 <button
@@ -467,7 +450,6 @@ export function AvalonBoard({
                   }
                   disabled={!amEvil}
                 >
-                  <span className="av-quest-card-icon">💥</span>
                   실패
                 </button>
               </div>
@@ -478,9 +460,7 @@ export function AvalonBoard({
               )}
             </>
           ) : (
-            <p className="av-quest-hint">
-              카드 제출 완료 — 결과는 집계로만 공개됩니다
-            </p>
+            <p className="av-vote-done">제출했습니다</p>
           )}
           <p className="av-vote-progress">
             제출 {questDoneCount}/{game.team?.length ?? requiredSize}
@@ -488,9 +468,8 @@ export function AvalonBoard({
         </div>
       )}
       {isQuest && !amOnTeam && (
-        <p className="av-quest-waiting">
-          ⚔️ 원정대가 임무를 수행 중입니다… ({questDoneCount}/
-          {game.team?.length ?? requiredSize})
+        <p className="av-vote-progress">
+          제출 {questDoneCount}/{game.team?.length ?? requiredSize}
         </p>
       )}
 
@@ -498,8 +477,7 @@ export function AvalonBoard({
       {canPick && pickSelected.length === requiredSize && (
         <div className="av-confirm-bar">
           <span className="av-confirm-text">
-            {pickSelected.map((s) => nameOf(s)).join(' · ')} — 이 원정대로
-            확정할까요?
+            {pickSelected.map((s) => nameOf(s)).join(', ')}
           </span>
           <div className="av-confirm-actions">
             <button
@@ -524,8 +502,7 @@ export function AvalonBoard({
       {canQuest && questCard !== null && (
         <div className="av-confirm-bar">
           <span className="av-confirm-text">
-            {questCard === 'success' ? '성공' : '실패'} 카드를 제출할까요?
-            (비공개)
+            {questCard === 'success' ? '성공' : '실패'} 카드를 제출합니다
           </span>
           <div className="av-confirm-actions">
             <button
@@ -552,11 +529,12 @@ export function AvalonBoard({
           <div className="av-assassin-card">
             {role === 'assassin' ? (
               <>
-                <h2 className="av-assassin-title">🗡️ 멀린을 찾아라</h2>
+                <h2 className="av-assassin-title">멀린 암살</h2>
                 <p className="av-assassin-sub">
-                  선의 세력이 원정 3승을 거뒀습니다 — 멀린을 맞히면 악의
-                  역전승입니다
-                  {game.endsAt > 0 && ` · ⏱ ${mmss(remaining)}`}
+                  멀린을 지목하세요
+                  {game.endsAt > 0 && (
+                    <span className="av-deadline">{mmss(remaining)}</span>
+                  )}
                 </p>
                 <div className="av-assassin-grid">
                   {game.players
@@ -583,20 +561,19 @@ export function AvalonBoard({
                     onClick={handleConfirmAssassinate}
                     disabled={submitted}
                   >
-                    {nameOf(assassinSelected)}님을 암살
+                    {nameOf(assassinSelected)}님 암살
                   </button>
                 )}
               </>
             ) : (
               <>
-                <h2 className="av-assassin-title">🗡️ 암살자의 시간</h2>
+                <h2 className="av-assassin-title">멀린 암살</h2>
                 <p className="av-assassin-sub">
-                  암살자가 멀린을 찾는 중…
-                  {game.endsAt > 0 && ` ⏱ ${mmss(remaining)}`}
+                  암살자가 멀린을 찾고 있습니다
+                  {game.endsAt > 0 && (
+                    <span className="av-deadline">{mmss(remaining)}</span>
+                  )}
                 </p>
-                {role === 'merlin' && (
-                  <p className="av-assassin-merlin">🔮 당신이 멀린입니다 — 무운을 빕니다</p>
-                )}
               </>
             )}
           </div>

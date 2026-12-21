@@ -9,6 +9,7 @@ import {
 } from '../../types/spyfall';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SpyfallWaitingRoom.css';
 
 interface SpyfallWaitingRoomProps {
@@ -61,12 +62,20 @@ export function SpyfallWaitingRoom({
   const needMore = Math.max(0, SP_MIN_PLAYERS - filled);
   const timerMinutes = game?.timerMinutes ?? 5;
   const categoryChoice = game?.categoryChoice ?? SP_CATEGORY_RANDOM;
+  // 최대 8인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 3줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    SP_MAX_PLAYERS,
+    Math.max(filled + 1, SP_MIN_PLAYERS),
+  );
 
   return (
     <div className="sp-waiting">
       <div className="sp-waiting-container">
         <h1 className="sp-title">스파이폴</h1>
-        <p className="sp-subtitle">🕵️ 단어 추리 · 3~8인</p>
+        <p className="sp-subtitle">
+          {GAMES.spyfall.tag} · {GAMES.spyfall.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="sp-join-form">
@@ -82,7 +91,7 @@ export function SpyfallWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="sp" />
+            <RoomJoinControls join={roomJoin} idPrefix="sp" />
             <button
               type="submit"
               className="sp-primary-button"
@@ -98,23 +107,23 @@ export function SpyfallWaitingRoom({
           <p className="sp-waiting-hint">입장 중...</p>
         ) : (
           <div className="sp-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="sp-seat-list">
-              {Array.from({ length: SP_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="sp-seat-item">
                     <span className="sp-seat-item-name">
-                      {seat === hostSeat && <span className="sp-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`sp-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="sp-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -122,7 +131,7 @@ export function SpyfallWaitingRoom({
 
             {/* 타이머 선택 — host 만 조작, 나머지는 현황 표시 */}
             <div className="sp-timer-picker">
-              <span className="sp-timer-label">⏱️ 토론 시간</span>
+              <span className="sp-timer-label">토론 시간</span>
               <div
                 className="sp-timer-options"
                 role="group"
@@ -144,9 +153,9 @@ export function SpyfallWaitingRoom({
 
             {/* 카테고리 선택 — host 만 조작, 나머지는 현황 표시 */}
             <div className="sp-timer-picker">
-              <span className="sp-timer-label">🗂️ 카테고리</span>
+              <span className="sp-timer-label">카테고리</span>
               <div
-                className="sp-timer-options"
+                className="sp-timer-options category"
                 role="group"
                 aria-label="카테고리 선택"
               >
@@ -187,13 +196,13 @@ export function SpyfallWaitingRoom({
                     className="sp-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우기 ({SP_MIN_PLAYERS}인)
+                    봇으로 채우기
                   </button>
                 )}
               </div>
             ) : (
               <p className="sp-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

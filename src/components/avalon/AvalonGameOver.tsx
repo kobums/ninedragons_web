@@ -42,19 +42,19 @@ export function AvalonGameOver({
 
   const title =
     winner === 'good'
-      ? '🛡️ 선의 세력 승리'
+      ? '선의 세력 승리'
       : winner === 'evil'
-        ? '🌑 악의 세력 승리'
+        ? '악의 세력 승리'
         : '게임 종료';
 
   return (
     <div className="av-game-over">
       <div className="av-game-over-container">
-        <h1 className={`av-over-title ${winner}`}>{title}</h1>
+        <h1 className="av-over-title">{title}</h1>
         {why && <p className="av-over-reason">{why}</p>}
         {myRole !== '' && (
-          <p className={`av-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신의 진영이 이겼습니다' : '당신의 진영이 졌습니다'}
+          <p className="av-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -77,16 +77,18 @@ export function AvalonGameOver({
           {game.players.map((p) => (
             <li key={p.seat} className="av-over-row">
               <span className="av-over-name">
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="av-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
                 {p.seat === game.assassinTarget && (
-                  <span className="av-over-target">🗡️ 암살 대상</span>
+                  <span className="ui-tag">암살 대상</span>
                 )}
               </span>
               {p.role !== '' && (
                 <span
-                  className={`av-over-role role-${p.role} ${
+                  className={`av-over-role ${
                     isEvilRole(p.role) ? 'evil' : 'good'
                   }`}
                 >
@@ -107,12 +109,12 @@ export function AvalonGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="av-primary-button"
+          className={roomCode ? 'av-ghost-button' : 'av-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

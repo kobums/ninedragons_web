@@ -3,12 +3,7 @@ import type {
   SUGameState,
   SUResultRow,
 } from '../../types/startups';
-import {
-  suCompanyList,
-  suFaceUp,
-  suMoney,
-} from '../../types/startups';
-import { StartupsCompanyBadge } from './StartupsBoard';
+import { suMoney } from '../../types/startups';
 import './StartupsGameOver.css';
 
 interface StartupsGameOverProps {
@@ -31,7 +26,6 @@ export function StartupsGameOver({
   const snap = game.result ?? null;
   const winnerSeats = snap?.winnerSeats ?? result?.winnerSeats ?? [];
   const winnerNames = snap?.winnerNames ?? result?.winnerNames ?? [];
-  const message = snap?.message ?? result?.message ?? '';
 
   // 정산 내역은 서버 rows 를 우선 쓰고, 없으면 최종 돈으로 직접 세운다
   const rows: SUResultRow[] = (() => {
@@ -52,135 +46,68 @@ export function StartupsGameOver({
 
   const title =
     winnerNames.length > 1
-      ? `🤝 공동 승리 — ${winnerNames.join(' · ')}`
+      ? `${winnerNames.join(', ')} 공동 승리`
       : winnerNames.length === 1
-        ? `🏆 ${winnerNames[0]} 승리`
+        ? `${winnerNames[0]} 승리`
         : '게임 종료';
-
-  const companies = game.companies ?? [];
-  const companyList = suCompanyList(companies);
 
   return (
     <div className="su-game-over">
       <div className="su-game-over-container">
-        <span className="su-over-mark">📈</span>
         <h1 className="su-over-title">{title}</h1>
-        <p className="su-over-sub">
-          {message || '덱이 떨어져 정산했습니다 — 최종 돈이 가장 많은 사람이 승리합니다'}
-        </p>
         {!isSpectator && winnerSeats.length > 0 && (
-          <p className={`su-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신이 이겼습니다' : '당신이 졌습니다'}
+          <p className="su-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
-        {/* 정산 내역 — 최종 돈 내림차순 */}
-        <div className="su-over-table-wrap">
-          <table className="su-over-table">
-            <thead>
-              <tr>
-                <th className="left">순위</th>
-                <th className="left">이름</th>
-                <th>최종 돈</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, i) => {
-                const p = playerOf(row.seat);
-                return (
-                  <tr
-                    key={row.seat}
-                    className={isWinner(row.seat) ? 'winner' : undefined}
-                  >
-                    <td className="left su-over-place">{i + 1}위</td>
-                    <td className="left">
-                      <span className="su-over-name">
-                        {nameOf(row.seat)}
-                        {row.seat === game.yourSeat && ' (나)'}
-                        {p?.bot && ' 🤖'}
-                      </span>
-                      {row.detail && (
-                        <span className="su-over-detail">{row.detail}</span>
-                      )}
-                    </td>
-                    <td className="su-over-money">{suMoney(row.money)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* 회사별 대주주 — 누가 어느 회사를 먹었는지 */}
-        <div className="su-over-companies">
-          <span className="su-over-section-title">회사별 대주주</span>
-          {companyList.map((co) => {
-            const server = companies.find((c) => c.id === co.id);
-            const seat = server?.majoritySeat ?? -1;
+        {/* 순위표 — 최종 돈 내림차순, 서버가 준 정산 문장을 아래에 붙인다 */}
+        <ul className="su-over-rows">
+          {rows.map((row) => {
+            const p = playerOf(row.seat);
             return (
-              <div key={co.id} className={`su-over-company su-tone-${co.tone}`}>
-                <StartupsCompanyBadge company={co} size="sm" />
-                <span className="su-over-company-major">
-                  {seat < 0
-                    ? '대주주 없음 (동수)'
-                    : `👑 ${nameOf(seat)}${seat === game.yourSeat ? ' (나)' : ''}`}
-                </span>
-                <span className="su-over-company-value">
-                  1장당 {co.size}원
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 최종 보유 — 각자 앞면 카드가 어떻게 갈렸는지 */}
-        <div className="su-over-holdings">
-          {players.map((p) => {
-            const owned = companyList.filter((co) => suFaceUp(p, co.id) > 0);
-            return (
-              <div key={p.seat} className="su-over-holding-row">
-                <span className="su-over-holding-name">{p.name}</span>
-                <span className="su-over-holding-chips">
-                  {owned.map((co) => (
-                    <span
-                      key={co.id}
-                      className={`su-over-holding-chip su-tone-${co.tone}`}
-                      title={`${co.name} ${suFaceUp(p, co.id)}장`}
-                    >
-                      <span aria-hidden="true">{co.emoji}</span>
-                      <span>{co.name}</span>
-                      <b>{suFaceUp(p, co.id)}</b>
+              <li key={row.seat} className="su-over-row">
+                <span className="su-over-main">
+                  <span className="su-over-name">
+                    <span className="su-over-name-text">
+                      {nameOf(row.seat)}
+                      {row.seat === game.yourSeat && ' (나)'}
                     </span>
-                  ))}
-                  {owned.length === 0 && (
-                    <span className="su-over-holding-empty">보유 없음</span>
-                  )}
+                    {p?.bot && <span className="ui-tag">봇</span>}
+                    {isWinner(row.seat) && <span className="ui-tag">승리</span>}
+                  </span>
+                  <span className="su-over-money">{suMoney(row.money)}</span>
                 </span>
-              </div>
+                {row.detail && (
+                  <span className="su-over-detail">{row.detail}</span>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="su-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="su-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="su-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'su-ghost-button' : 'su-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="su-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

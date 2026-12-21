@@ -16,6 +16,11 @@ interface TichuGameOverProps {
   onNewGame: () => void;
 }
 
+const TEAMS = [
+  { key: '02', cls: 'team02', label: '0·2 팀' },
+  { key: '13', cls: 'team13', label: '1·3 팀' },
+] as const;
+
 export function TichuGameOver({ game, gameOver, roomCode, onNewGame }: TichuGameOverProps) {
   const winnerTeam = game?.winnerTeam || gameOver?.winnerTeam || '';
   const scores = game?.scores ?? gameOver?.scores ?? null;
@@ -25,9 +30,9 @@ export function TichuGameOver({ game, gameOver, roomCode, onNewGame }: TichuGame
     players
       .filter((p) => teamOfSeat(p.seat) === team)
       .map((p) => p.name)
-      .join(' · ');
+      .join(', ');
 
-  // 관전(yourSeat -1)이면 어느 팀도 아니다 — '우리 팀' 강조 없음
+  // 관전(yourSeat -1)이면 어느 팀도 아니다 — 내 결과 줄 없음
   const myTeam =
     game && game.yourSeat >= 0 ? teamOfSeat(game.yourSeat) : null;
   const iWon = myTeam !== null && winnerTeam !== '' && myTeam === winnerTeam;
@@ -36,51 +41,38 @@ export function TichuGameOver({ game, gameOver, roomCode, onNewGame }: TichuGame
     <div className="tc-game-over">
       <div className="tc-game-over-panel">
         <h1 className="tc-game-over-title">
-          {myTeam === null || winnerTeam === ''
+          {winnerTeam === ''
             ? '게임 종료'
-            : iWon
-              ? '승리!'
-              : '패배'}
+            : `${winnerTeam === '02' ? '0·2 팀' : '1·3 팀'} 승리`}
         </h1>
 
-        {winnerTeam !== '' && (
-          <p className="tc-game-over-winner">
-            <span
-              className={`tc-game-over-team ${
-                winnerTeam === '02' ? 'team02' : 'team13'
-              }`}
-            >
-              {winnerTeam === '02' ? '0·2 팀' : '1·3 팀'}
-            </span>{' '}
-            {teamNames(winnerTeam) && `(${teamNames(winnerTeam)}) `}승리
+        {myTeam !== null && winnerTeam !== '' && (
+          <p className="tc-game-over-verdict">
+            {iWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         {scores && (
-          <div className="tc-final-scores">
-            <div
-              className={`tc-final-score team02 ${
-                winnerTeam === '02' ? 'winner' : ''
-              }`}
-            >
-              <span className="tc-final-team">0·2 팀</span>
-              {teamNames('02') && (
-                <span className="tc-final-names">{teamNames('02')}</span>
-              )}
-              <strong>{scores.team02}</strong>
-            </div>
-            <div
-              className={`tc-final-score team13 ${
-                winnerTeam === '13' ? 'winner' : ''
-              }`}
-            >
-              <span className="tc-final-team">1·3 팀</span>
-              {teamNames('13') && (
-                <span className="tc-final-names">{teamNames('13')}</span>
-              )}
-              <strong>{scores.team13}</strong>
-            </div>
-          </div>
+          <ul className="tc-final-scores">
+            {TEAMS.map((team) => (
+              <li key={team.key} className={`tc-final-score ${team.cls}`}>
+                <span className="tc-final-main">
+                  <span className="tc-final-team">
+                    {team.label}
+                    {winnerTeam === team.key && (
+                      <span className="ui-tag">승리</span>
+                    )}
+                  </span>
+                  {teamNames(team.key) && (
+                    <span className="tc-final-names">{teamNames(team.key)}</span>
+                  )}
+                </span>
+                <strong>
+                  {team.key === '02' ? scores.team02 : scores.team13}점
+                </strong>
+              </li>
+            ))}
+          </ul>
         )}
 
         {roomCode && (
@@ -93,10 +85,14 @@ export function TichuGameOver({ game, gameOver, roomCode, onNewGame }: TichuGame
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
-        <button type="button" className="tc-new-game-button" onClick={onNewGame}>
+        <button
+          type="button"
+          className={roomCode ? 'tc-ghost-button' : 'tc-new-game-button'}
+          onClick={onNewGame}
+        >
           새 게임 찾기
         </button>
       </div>

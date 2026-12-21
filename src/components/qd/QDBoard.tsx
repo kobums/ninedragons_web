@@ -131,14 +131,20 @@ export function QDBoard({ game, lastEvent, onMove, onPlaceWall }: QDBoardProps) 
 
   const statusText = myTurn
     ? mode === 'move'
-      ? '내 차례 — 이동할 칸을 고르거나 벽 모드를 켜세요'
+      ? '내 차례입니다'
       : '벽을 놓을 자리를 고르세요'
-    : `${opponentName}님의 차례...`;
+    : `${opponentName}님 차례입니다`;
+  const oppSide: QDSide = me === 'south' ? 'north' : 'south';
 
   return (
     <div className="qd-board-page">
+      <div className={`qd-status${myTurn ? ' my-turn' : ''}`}>{statusText}</div>
+
       <div className="qd-tray">
-        <span className="qd-tray-label">상대 벽 {oppWallsLeft}</span>
+        <span className="qd-tray-label">
+          <span className={`qd-tray-pawn ${oppSide}`} />
+          상대 벽 {oppWallsLeft}개
+        </span>
         <div className="qd-tray-walls">
           {Array.from({ length: oppWallsLeft }).map((_, i) => (
             <span key={i} className="qd-mini-wall" />
@@ -203,15 +209,15 @@ export function QDBoard({ game, lastEvent, onMove, onPlaceWall }: QDBoardProps) 
       </div>
 
       <div className="qd-tray">
-        <span className="qd-tray-label">내 벽 {myWallsLeft}</span>
+        <span className="qd-tray-label">
+          <span className={`qd-tray-pawn ${me}`} />내 벽 {myWallsLeft}개
+        </span>
         <div className="qd-tray-walls">
           {Array.from({ length: myWallsLeft }).map((_, i) => (
             <span key={i} className="qd-mini-wall" />
           ))}
         </div>
       </div>
-
-      <div className="qd-status">{statusText}</div>
 
       {myTurn && (
         <div className="qd-mode-row">

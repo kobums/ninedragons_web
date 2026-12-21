@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './CSWaitingRoom.css';
 
 interface CSWaitingRoomProps {
@@ -33,7 +34,9 @@ export function CSWaitingRoom({ hasJoined, onJoinGame, onBack }: CSWaitingRoomPr
     <div className="cs-waiting-room">
       <div className="cs-waiting-container">
         <h1 className="cs-title">캔트 스톱</h1>
-        <p className="cs-subtitle">멈출 타이밍을 겨루는 등반 대결 · 2인</p>
+        <p className="cs-subtitle">
+          {GAMES.cantstop.tag} · {GAMES.cantstop.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="cs-join-form">
@@ -58,16 +61,16 @@ export function CSWaitingRoom({ hasJoined, onJoinGame, onBack }: CSWaitingRoomPr
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="cs-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="cs-waiting-message">
             <div className="cs-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>

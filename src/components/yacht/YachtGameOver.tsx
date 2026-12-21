@@ -27,7 +27,7 @@ function deriveWinnerSeats(
   return players.filter((p) => p.total === best).map((p) => p.seat);
 }
 
-// 최종 순위 화면 — 사설 방이면 같은 방 재대결, 아니면 "새 게임 찾기"만.
+// 최종 순위 화면 — 사설 방이면 같은 방 재대결 버튼이 함께 나온다.
 export function YachtGameOver({
   game,
   result,
@@ -37,7 +37,7 @@ export function YachtGameOver({
   const players = game.players ?? [];
   const winnerSeats = deriveWinnerSeats(game, result);
   const winners = players.filter((p) => winnerSeats.includes(p.seat));
-  const winnerNames = winners.map((p) => p.name).join(', ') || '?';
+  const winnerNames = winners.map((p) => p.name).join(', ');
   const youWon = game.yourSeat >= 0 && winnerSeats.includes(game.yourSeat);
 
   // 총점 많은 순 정렬 (같으면 좌석 순), 동점은 같은 순위
@@ -50,15 +50,12 @@ export function YachtGameOver({
   return (
     <div className="yt-game-over">
       <div className="yt-game-over-container">
-        <span className="yt-over-mark">🎲</span>
         <h1 className="yt-over-title">
-          {winnerNames}
-          {winners.length > 1 ? ' 공동 우승!' : '님의 우승!'}
+          {winnerNames ? `${winnerNames} 승리` : '게임 종료'}
         </h1>
-        <p className="yt-over-sub">모든 라운드 종료 · 최종 점수</p>
         {game.yourSeat >= 0 && (
-          <p className={`yt-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 승리했습니다!' : '아쉽게 패배했습니다'}
+          <p className="yt-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -66,16 +63,15 @@ export function YachtGameOver({
           {standings.map((p) => {
             const isWinner = winnerSeats.includes(p.seat);
             return (
-              <li
-                key={p.seat}
-                className={`yt-over-row ${isWinner ? 'winner' : ''}`}
-              >
+              <li key={p.seat} className="yt-over-row">
                 <span className="yt-over-rank">{rankOf(p.total)}위</span>
                 <span className="yt-over-name">
-                  {isWinner && '👑 '}
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="yt-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {isWinner && <span className="ui-tag">승리</span>}
                 </span>
                 <span className="yt-over-score">{p.total}점</span>
               </li>
@@ -93,12 +89,12 @@ export function YachtGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="yt-primary-button"
+          className={roomCode ? 'yt-ghost-button' : 'yt-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
 import type { PlayerColor } from '../types/game';
 import { loadNickname, saveNickname } from '../utils/nickname';
+import { GAMES } from '../config/games';
 import './WaitingRoom.css';
 
 interface WaitingRoomProps {
   onJoinGame: (playerName: string, color?: PlayerColor, vsBot?: boolean) => void;
   isWaiting: boolean;
   hasJoined?: boolean;
+  onBack: () => void;
 }
 
 export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   onJoinGame,
   isWaiting,
   hasJoined = false,
+  onBack,
 }) => {
   const [playerName, setPlayerName] = useState(loadNickname);
   const [selectedColor, setSelectedColor] = useState<PlayerColor | ''>('');
@@ -31,101 +34,91 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
     setTimeout(() => setJoining(false), 2000);
   };
 
-  const handleJoin = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     join(false);
   };
 
   // 이미 참가했고 대기 중인 경우에만 대기 화면 표시
-  if (isWaiting && hasJoined) {
-    return (
-      <div className="waiting-room">
-        <div className="waiting-content">
-          <h1>구룡투</h1>
-          <div className="waiting-animation">
-            <div className="spinner"></div>
-          </div>
-          <p className="waiting-text">상대방을 기다리는 중...</p>
-        </div>
-      </div>
-    );
-  }
+  const waitingForOpponent = isWaiting && hasJoined;
 
   return (
-    <div className="waiting-room">
-      <div className="join-content">
-        <h1>구룡투</h1>
-        <p className="game-description">
-          1부터 9까지의 숫자로 심리전을 펼치는 2인 대전 게임
+    <div className="nd-waiting-room">
+      <div className="nd-waiting-container">
+        <h1 className="nd-title">구룡투</h1>
+        <p className="nd-subtitle">
+          {GAMES.ninedragons.tag} · {GAMES.ninedragons.players}
         </p>
 
-        <div className="join-form">
-          <div className="form-group">
-            <label htmlFor="playerName">플레이어 이름</label>
-            <input
-              id="playerName"
-              type="text"
-              value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
-              placeholder="이름을 입력하세요"
-              onKeyPress={(e) => e.key === 'Enter' && handleJoin()}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>색상 선택 (선택사항)</label>
-            <div className="color-buttons">
-              <button
-                className={`color-btn blue ${
-                  selectedColor === 'blue' ? 'selected' : ''
-                }`}
-                onClick={() =>
-                  setSelectedColor(selectedColor === 'blue' ? '' : 'blue')
-                }
-              >
-                파랑
-              </button>
-              <button
-                className={`color-btn red ${
-                  selectedColor === 'red' ? 'selected' : ''
-                }`}
-                onClick={() =>
-                  setSelectedColor(selectedColor === 'red' ? '' : 'red')
-                }
-              >
-                빨강
-              </button>
+        {!waitingForOpponent ? (
+          <form onSubmit={handleSubmit} className="nd-join-form">
+            <div className="nd-form-group">
+              <label htmlFor="ndPlayerName">플레이어 이름</label>
+              <input
+                type="text"
+                id="ndPlayerName"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="이름을 입력하세요"
+                maxLength={20}
+                required
+              />
             </div>
+
+            <div className="nd-form-group">
+              <label>색상</label>
+              <div className="nd-choice-buttons">
+                <button
+                  type="button"
+                  className={`nd-choice-button team1 ${
+                    selectedColor === 'blue' ? 'selected' : ''
+                  }`}
+                  aria-pressed={selectedColor === 'blue'}
+                  onClick={() =>
+                    setSelectedColor(selectedColor === 'blue' ? '' : 'blue')
+                  }
+                >
+                  파랑
+                </button>
+                <button
+                  type="button"
+                  className={`nd-choice-button team2 ${
+                    selectedColor === 'red' ? 'selected' : ''
+                  }`}
+                  aria-pressed={selectedColor === 'red'}
+                  onClick={() =>
+                    setSelectedColor(selectedColor === 'red' ? '' : 'red')
+                  }
+                >
+                  빨강
+                </button>
+              </div>
+              <small className="nd-choice-hint">
+                고르지 않으면 자동으로 배정됩니다
+              </small>
+            </div>
+
+            <button type="submit" className="nd-join-button" disabled={joining}>
+              {joining ? '입장 중...' : '게임 참가'}
+            </button>
+            <button
+              type="button"
+              className="nd-bot-button"
+              disabled={joining}
+              onClick={() => join(true)}
+            >
+              혼자 연습
+            </button>
+            <button type="button" className="nd-back-button" onClick={onBack}>
+              게임 선택으로
+            </button>
+          </form>
+        ) : (
+          <div className="nd-waiting-message">
+            <div className="nd-spinner" />
+            <p>상대를 기다리고 있습니다</p>
           </div>
-
-          <button
-            className="join-btn"
-            onClick={handleJoin}
-            disabled={!playerName.trim() || joining}
-          >
-            게임 참가
-          </button>
-          <button
-            className="bot-btn"
-            disabled={joining}
-            onClick={() => join(true)}
-          >
-            🤖 혼자 연습 (봇 대전)
-          </button>
-        </div>
-
-        <div className="game-rules">
-          <h3>게임 규칙</h3>
-          <ul>
-            <li>각 플레이어는 1~9 숫자 타일을 한 세트씩 가집니다</li>
-            <li>매 라운드마다 타일을 하나씩 선택합니다</li>
-            <li>더 높은 숫자가 승리합니다</li>
-            <li>특별 규칙: 1은 9를 이깁니다</li>
-            <li>
-              5승을 먼저 달성하거나, 9라운드 후 더 많이 이긴 플레이어가
-              승리합니다
-            </li>
-          </ul>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -39,7 +39,7 @@ function toastText(event: VGEvent, game: VGGameState): string {
   }
 }
 
-// 주사위 눈 → 3×3 그리드에서 도트가 켜지는 칸 인덱스 (0~8) — 요트 도트 렌더 결
+// 주사위 눈 → 3×3 그리드에서 도트가 켜지는 칸 인덱스 (0~8)
 const PIP_LAYOUT: Record<number, number[]> = {
   1: [4],
   2: [0, 8],
@@ -182,13 +182,13 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
     onPlace(face);
   };
 
-  // 상단 배너 보조 문구
-  const bannerSub = isRoundEnd
-    ? (game.roundResult?.message ?? '라운드 정산 — 동수 배치는 서로 상쇄됩니다')
+  // 상단 배너 — 누구 차례인지(또는 정산) 한 줄
+  const bannerTitle = isRoundEnd
+    ? '라운드 정산'
     : myTurn
-      ? '같은 눈 그룹을 탭하면 그 눈의 카지노에 전부 배치됩니다'
+      ? '내 차례입니다'
       : isPlacing
-        ? `🎲 ${nameOf(game.currentSeat)}님의 차례…`
+        ? `${nameOf(game.currentSeat)}님 차례`
         : '';
 
   return (
@@ -205,18 +205,19 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
       </div>
 
       {/* 상단 단계 배너 */}
-      <div className={`vg-phase-banner ${isRoundEnd ? 'settle' : ''}`}>
+      <div className="vg-phase-banner">
         <span className="vg-phase-title">
-          🎰 라스베가스 · 라운드 {game.round}/{VG_ROUNDS}
+          {bannerTitle}
           {isPlacing && game.endsAt > 0 && (
-            <span
-              className={`vg-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {mmss(remaining)}
-            </span>
+            <span className="vg-deadline">{mmss(remaining)}</span>
           )}
         </span>
-        {bannerSub && <span className="vg-phase-sub">{bannerSub}</span>}
+        <span className="vg-phase-sub">
+          라운드 {game.round}/{VG_ROUNDS}
+        </span>
+        {isRoundEnd && game.roundResult?.message && (
+          <span className="vg-phase-sub">{game.roundResult.message}</span>
+        )}
       </div>
 
       {/* 플레이어 현황 — 좌석 색·남은 주사위·총액 (전부 공개) */}
@@ -237,15 +238,12 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
             >
               <span className="vg-player-dot" aria-hidden="true" />
               <span className="vg-player-name">
-                {isCurrent && <span className="vg-turn-mark">▶</span>}
                 {p.name}
-                {p.bot && ' 🤖'}
                 {p.seat === game.yourSeat && ' (나)'}
-                {!p.connected && !p.bot && ' ⚠️'}
               </span>
-              <span className="vg-player-dice" title="남은 주사위">
-                🎲{p.diceLeft}
-              </span>
+              {p.bot && <span className="ui-tag">봇</span>}
+              {!p.connected && !p.bot && <span className="ui-tag">끊김</span>}
+              <span className="vg-player-dice">주사위 {p.diceLeft}</span>
               <span className="vg-player-cash">{vgMoney(p.cash)}</span>
             </div>
           );
@@ -262,15 +260,11 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
             .map(([s, n]) => ({ seat: Number(s), count: n }))
             .filter((e) => Number.isFinite(e.seat) && e.count > 0)
             .sort((a, b) => b.count - a.count || a.seat - b.seat);
-          // round_end 정산 연출 — 상쇄·지폐 획득 강조
+          // round_end 정산 연출 — 상쇄·지폐 획득 표시
           const settlement = isRoundEnd ? settleCasino(casino) : null;
-          const placeable = canPlace && groups.some((g) => g.face === face);
 
           return (
-            <div
-              key={face}
-              className={`vg-casino ${placeable ? 'placeable' : ''}`}
-            >
+            <div key={face} className="vg-casino">
               <div className="vg-casino-head">
                 <VGDie value={face} className="vg-casino-die" />
               </div>
@@ -323,15 +317,11 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
                         ]
                           .filter(Boolean)
                           .join(' ')}
-                        title={`${nameOf(seat)} — 주사위 ${count}개${
-                          cancelled ? ' (동수 상쇄)' : ''
-                        }`}
+                        title={`${nameOf(seat)} 주사위 ${count}개`}
                       >
                         <span className="vg-placed-dot" aria-hidden="true" />
-                        {count}
-                        {cancelled && (
-                          <span className="vg-cancel-tag">상쇄</span>
-                        )}
+                        <span className="vg-placed-count">{count}</span>
+                        {cancelled && <span className="ui-tag">상쇄</span>}
                       </span>
                     );
                   })}
@@ -351,7 +341,7 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
                 ? `내가 굴린 주사위 ${dice.length}개`
                 : `${nameOf(game.currentSeat)}님이 굴린 주사위 ${dice.length}개`}
               {me && (
-                <span className="vg-dice-left-badge">
+                <span className="vg-dice-left">
                   내 남은 주사위 {me.diceLeft}개
                 </span>
               )}
@@ -370,7 +360,7 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
                       ))}
                     </span>
                     <span className="vg-group-label">
-                      {group.face}번 ×{group.count}
+                      {group.face}번 · {group.count}개
                     </span>
                   </>
                 );
@@ -394,25 +384,21 @@ export function LasVegasBoard({ game, toasts, onPlace }: LasVegasBoardProps) {
             </div>
             {myTurn && (
               <p className="vg-dice-hint">
-                {submitted
-                  ? '배치 중...'
-                  : '그룹을 탭하면 그 눈의 카지노에 전부 배치됩니다'}
+                {submitted ? '배치하고 있습니다' : '배치할 눈을 고르세요'}
               </p>
             )}
           </>
         ) : (
           <p className="vg-dice-hint">
             {isRoundEnd
-              ? '💵 라운드 정산 중 — 카지노별 지폐가 분배됩니다'
+              ? '지폐를 나누고 있습니다'
               : me && me.diceLeft === 0
-                ? '내 주사위를 전부 배치했습니다 — 정산을 기다리세요'
-                : `${nameOf(game.currentSeat)}님의 굴림을 기다리는 중...`}
+                ? '주사위를 모두 배치했습니다'
+                : `${nameOf(game.currentSeat)}님이 주사위를 굴리고 있습니다`}
           </p>
         )}
         {isSpectator && (
-          <p className="vg-spectator-note">
-            👀 관전 중 — 주사위와 지폐는 전원 공개입니다
-          </p>
+          <p className="vg-spectator-note">관전 중입니다</p>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './OTWaitingRoom.css';
 
 interface OTWaitingRoomProps {
@@ -33,7 +34,9 @@ export function OTWaitingRoom({ hasJoined, onJoinGame, onBack }: OTWaitingRoomPr
     <div className="ot-waiting-room">
       <div className="ot-waiting-container">
         <h1 className="ot-title">오니타마</h1>
-        <p className="ot-subtitle">이동 카드가 순환하는 기물 대결 · 2인</p>
+        <p className="ot-subtitle">
+          {GAMES.onitama.tag} · {GAMES.onitama.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="ot-join-form">
@@ -58,16 +61,16 @@ export function OTWaitingRoom({ hasJoined, onJoinGame, onBack }: OTWaitingRoomPr
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="ot-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="ot-waiting-message">
             <div className="ot-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>

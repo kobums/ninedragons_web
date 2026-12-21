@@ -59,23 +59,23 @@ function toastText(event: MTEvent, game: MTGameState): string {
     case 'left':
       return `${name(event.seat)}님이 나갔습니다`;
     case 'bid':
-      return `${name(event.seat)} — ${suitLabel} ${event.count ?? ''} 공약`;
+      return `${name(event.seat)}님 ${suitLabel} ${event.count ?? ''} 공약`;
     case 'pass':
       return `${name(event.seat)}님 패스`;
     case 'redeal':
-      return '전원 패스 — 카드를 다시 돌립니다';
+      return '모두 패스해 카드를 다시 돌립니다';
     case 'contract':
-      return `공약 확정 — ${name(event.seat)} ${suitLabel}${event.count ?? ''}`;
+      return `${name(event.seat)}님 공약 ${suitLabel} ${event.count ?? ''} 확정`;
     case 'kitty_done':
       return '주공이 키티를 정리했습니다';
     case 'friend_set':
       return '주공이 프렌드를 지정했습니다';
     case 'friend_revealed':
-      return `🎉 프렌드 공개 — ${name(event.seat)}!`;
+      return `프렌드는 ${name(event.seat)}님입니다`;
     case 'play':
       return `${name(event.seat)}님이 카드를 냈습니다`;
     case 'joker_call':
-      return '조커콜! 조커 소지자는 조커를 내야 합니다';
+      return '조커콜이 선언됐습니다';
     case 'trick_won':
       return `${name(event.seat ?? event.winner)}님이 트릭을 가져갑니다`;
     case 'bot_takeover':
@@ -107,18 +107,18 @@ function SeatPanel({
       className={`mt-seat mt-seat-pos-${position} ${isTurn ? 'turn' : ''} ${dim ? 'dim' : ''}`}
     >
       <div className="mt-seat-name">
-        {player.isDeclarer && <span title="주공">👑</span>}
         <span className="mt-seat-name-text">{player.name}</span>
-        {player.bot && <span title="봇">🤖</span>}
-        {player.friendRevealed && <span className="mt-friend-badge">프렌드</span>}
-        {bidding && player.passed && <span className="mt-pass-badge">패스</span>}
+        {player.bot && <span className="ui-tag">봇</span>}
+        {player.isDeclarer && <span className="ui-tag">주공</span>}
+        {player.friendRevealed && <span className="ui-tag">프렌드</span>}
+        {bidding && player.passed && <span className="ui-tag">패스</span>}
+        {dim && <span className="ui-tag">연결 끊김</span>}
       </div>
       <div className="mt-seat-stats">
-        <span title="손패">🂠 {player.handCount}</span>
-        <span title="트릭">트릭 {player.tricksWon}</span>
+        <span>손패 {player.handCount}</span>
+        <span>트릭 {player.tricksWon}</span>
         <span title="점수카드">점수 {player.capturedPoints}</span>
       </div>
-      {dim && <div className="mt-seat-offline">연결 끊김</div>}
     </div>
   );
 }
@@ -250,18 +250,20 @@ export function MightyBoard({
 
       {/* 상단 상태 바 */}
       <div className="mt-status-bar">
-        {game.phase === 'bidding' && <span className="mt-chip">입찰</span>}
-        {game.phase === 'kitty' && <span className="mt-chip">키티 정리</span>}
-        {game.phase === 'friend' && <span className="mt-chip">프렌드 지정</span>}
-        {game.phase === 'play' && (
-          <span className="mt-chip">트릭 {game.trickNo}/10</span>
+        {game.phase === 'bidding' && <span className="mt-chip phase">입찰</span>}
+        {game.phase === 'kitty' && <span className="mt-chip phase">키티 정리</span>}
+        {game.phase === 'friend' && (
+          <span className="mt-chip phase">프렌드 지정</span>
         )}
-        {contractChip && <span className="mt-chip accent">{contractChip}</span>}
-        {friendChip && <span className="mt-chip teal">{friendChip}</span>}
+        {game.phase === 'play' && (
+          <span className="mt-chip phase">트릭 {game.trickNo}/10</span>
+        )}
+        {contractChip && <span className="mt-chip">{contractChip}</span>}
+        {friendChip && <span className="mt-chip">{friendChip}</span>}
         {game.phase === 'play' && game.ledSuit !== '' && (
           <span className="mt-chip">리드 {BID_SUIT_LABEL[game.ledSuit]}</span>
         )}
-        {game.jokerCallActive && <span className="mt-chip warn">조커콜!</span>}
+        {game.jokerCallActive && <span className="mt-chip warn">조커콜</span>}
       </div>
 
       {/* 좌석 반원 + 중앙 */}
@@ -280,13 +282,13 @@ export function MightyBoard({
             <div className="mt-center-info">
               <p className="mt-center-line">
                 {game.bidding.best
-                  ? `현재 최고 — ${nameOf(game.bidding.best.seat)} ${BID_SUIT_LABEL[game.bidding.best.suit]} ${game.bidding.best.count}`
+                  ? `최고 공약 ${nameOf(game.bidding.best.seat)} ${BID_SUIT_LABEL[game.bidding.best.suit]} ${game.bidding.best.count}`
                   : '아직 공약이 없습니다'}
               </p>
               <p className="mt-center-sub">
                 {myBidTurn
                   ? '내 차례입니다'
-                  : `${nameOf(game.bidding.turn)}님이 공약을 고민 중…`}
+                  : `${nameOf(game.bidding.turn)}님 차례`}
               </p>
             </div>
           )}
@@ -296,7 +298,7 @@ export function MightyBoard({
               <p className="mt-center-line">
                 {isDeclarer
                   ? '키티 3장을 받았습니다'
-                  : '주공이 키티를 정리하는 중…'}
+                  : '주공이 키티를 정리하고 있습니다'}
               </p>
             </div>
           )}
@@ -304,7 +306,9 @@ export function MightyBoard({
           {game.phase === 'friend' && (
             <div className="mt-center-info">
               <p className="mt-center-line">
-                {isDeclarer ? '프렌드를 지정하세요' : '주공이 프렌드 지정 중…'}
+                {isDeclarer
+                  ? '프렌드를 지정하세요'
+                  : '주공이 프렌드를 지정하고 있습니다'}
               </p>
             </div>
           )}
@@ -329,7 +333,7 @@ export function MightyBoard({
                 })}
               </div>
               {myPlayTurn && !pendingJoker && !pendingJokerCall && (
-                <p className="mt-center-sub">내 차례 — 카드를 선택하세요</p>
+                <p className="mt-center-sub">내 차례입니다</p>
               )}
               {game.currentTurn >= 0 && game.currentTurn !== game.yourSeat && (
                 <p className="mt-center-sub">{nameOf(game.currentTurn)}님 차례</p>
@@ -358,15 +362,18 @@ export function MightyBoard({
             className={`mt-my-info ${myBidTurn || myPlayTurn ? 'turn' : ''}`}
           >
             <span className="mt-seat-name-text">
-              {bottomPlayer.isDeclarer && '👑 '}
               {bottomPlayer.name}
               {!isSpectator && ' (나)'}
             </span>
+            {isSpectator && bottomPlayer.bot && (
+              <span className="ui-tag">봇</span>
+            )}
+            {bottomPlayer.isDeclarer && <span className="ui-tag">주공</span>}
             {bottomPlayer.friendRevealed && (
-              <span className="mt-friend-badge">프렌드</span>
+              <span className="ui-tag">프렌드</span>
             )}
             {game.phase === 'bidding' && bottomPlayer.passed && (
-              <span className="mt-pass-badge">패스</span>
+              <span className="ui-tag">패스</span>
             )}
             <span className="mt-seat-stats-inline">
               트릭 {bottomPlayer.tricksWon} · 점수 {bottomPlayer.capturedPoints}

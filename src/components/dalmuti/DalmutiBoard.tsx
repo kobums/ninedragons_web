@@ -6,7 +6,6 @@ import {
   dmGroupHand,
   dmRankBadge,
   dmRankName,
-  dmRankTier,
 } from '../../types/dalmuti';
 import type { DMToast } from '../../hooks/useDalmutiGameState';
 import './DalmutiBoard.css';
@@ -48,7 +47,7 @@ function toastText(event: DMEvent, game: DMGameState): string {
     case 'new_lead':
       return `${name(event.seat)}님이 새 리드를 잡았습니다`;
     case 'out':
-      return `${name(event.seat)}님이 손을 모두 털었습니다!`;
+      return `${name(event.seat)}님이 손을 모두 털었습니다`;
     case 'hand_end':
       return '핸드가 끝났습니다';
     case 'game_over':
@@ -58,19 +57,23 @@ function toastText(event: DMEvent, game: DMGameState): string {
   }
 }
 
-// 카드 한 장 — 실물 결 간소화: 코너 인덱스(우하단 180°) + 중앙 숫자 + 계급 이름
+// 카드 한 장 — 흰 종이에 왼쪽 위 숫자, 왼쪽 아래 계급 이름.
+// 어릿광대(13)만 어떤 숫자로든 낼 수 있는 다른 종류라 검은 면이다.
 function DmCardFace({ rank, small }: { rank: number; small?: boolean }) {
   return (
     <span
-      className={`dm-card tier-${dmRankTier(rank)} ${small ? 'sm' : ''}`}
+      className={[
+        'play-card',
+        rank === DM_JOKER ? 'joker' : 'paper',
+        'dm-card',
+        small ? 'sm' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-hidden="true"
     >
-      <span className="dm-card-index tl">{rank}</span>
-      <span className="dm-card-center">
-        <span className="dm-card-rank">{rank === DM_JOKER ? '★' : rank}</span>
-        <span className="dm-card-name">{dmRankName(rank)}</span>
-      </span>
-      <span className="dm-card-index br">{rank}</span>
+      <span className="play-card-index">{rank}</span>
+      <span className="play-card-note">{dmRankName(rank)}</span>
     </span>
   );
 }
@@ -233,15 +236,24 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
 
   // ---------- 문구 ----------
 
-  const bannerSub = isHandEnd
-    ? '핸드 종료 — 순위를 집계했습니다'
+  const bannerTitle = isHandEnd
+    ? '핸드 종료'
     : myTurn
-      ? isLead
-        ? '리드입니다 — 같은 숫자 세트를 자유롭게 내세요'
-        : `${tableSet?.count}장 · ${tableSet?.rank}보다 낮은 숫자만 낼 수 있습니다`
+      ? '내 차례입니다'
       : isPlaying
-        ? `${nameOf(game.currentSeat)}님이 고민하는 중…`
+        ? `${nameOf(game.currentSeat)}님 차례`
         : '';
+  // 지금 할 일 한 가지 — 내 차례에만
+  const bannerSub = myTurn
+    ? isLead
+      ? '같은 숫자 카드를 원하는 만큼 내세요'
+      : `${tableSet?.rank}보다 낮은 숫자 ${tableSet?.count}장을 내거나 패스하세요`
+    : '';
+  const selectionLabel = selection
+    ? selection.rank === DM_JOKER
+      ? '어릿광대'
+      : String(selection.rank)
+    : '';
 
   // 테이블 세트 무더기는 시각용으로 최대 8장까지만 겹쳐 그린다
   const tableStack = tableSet ? Math.min(tableSet.count, 8) : 0;
@@ -260,18 +272,21 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
         })}
       </div>
 
-      {/* 상단 단계 배너 */}
+      {/* 상단 상태 줄 — 누구 차례 · 핸드 · 남은 시간 */}
       <div className="dm-phase-banner">
-        <span className="dm-phase-title">
-          👑 위대한 달무티 · {game.handNo}/{DM_TOTAL_HANDS}핸드
-          {game.endsAt > 0 && !isHandEnd && (
-            <span
-              className={`dm-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {mmss(remaining)}
-            </span>
-          )}
-        </span>
+        <div className="dm-phase-row">
+          <span className="dm-phase-title">{bannerTitle}</span>
+          <span className="dm-phase-meta">
+            {game.handNo}/{DM_TOTAL_HANDS}핸드
+            {game.endsAt > 0 && !isHandEnd && (
+              <span
+                className={`dm-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
+              >
+                {mmss(remaining)}
+              </span>
+            )}
+          </span>
+        </div>
         {bannerSub && <span className="dm-phase-sub">{bannerSub}</span>}
       </div>
 
@@ -287,24 +302,20 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
             </div>
             <span className="dm-table-label">
               {nameOf(tableSet.seat)}님이 낸 <strong>{tableSet.rank}</strong>{' '}
-              {tableSet.count}장 — 더 낮은 숫자 {tableSet.count}장으로 이기세요
+              {tableSet.count}장
             </span>
           </div>
         ) : (
           <div className="dm-table-set">
-            <div className="dm-table-empty">
-              <span className="dm-table-empty-mark">👑</span>
-            </div>
+            <div className="dm-table-empty" />
             <span className="dm-table-label">
-              {isPlaying
-                ? `새 리드 — ${nameOf(game.currentSeat)}님이 자유롭게 냅니다`
-                : '테이블이 비어 있습니다'}
+              {isPlaying ? '새 리드입니다' : '테이블이 비어 있습니다'}
             </span>
           </div>
         )}
       </div>
 
-      {/* 좌석 타일 — 남은 장수·순위 뱃지·현재 차례 하이라이트 */}
+      {/* 좌석 타일 — 남은 장수·순위·현재 차례 테두리 */}
       <div className="dm-grid">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -325,9 +336,12 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
             >
               <div className="dm-tile-head">
                 <span className="dm-tile-name">
-                  {isCurrent && <span className="dm-tile-turn">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="dm-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {offline && <span className="ui-tag">끊김</span>}
                 </span>
                 <span className="dm-tile-points">누적 {p.points}점</span>
               </div>
@@ -335,30 +349,19 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                 {p.out ? (
                   <span className="dm-tile-out">완주</span>
                 ) : (
-                  <span className="dm-tile-count">🂠 남은 {p.handCount}장</span>
+                  <span className="dm-tile-count">남은 {p.handCount}장</span>
                 )}
-                {badge && (
-                  <span
-                    className={`dm-rank-badge ${p.rank === 1 ? 'first' : ''}`}
-                  >
-                    {badge}
-                  </span>
-                )}
-                {p.bot && <span className="dm-badge">🤖 봇</span>}
-                {offline && <span className="dm-badge off">끊김</span>}
+                {badge && <span className="ui-tag">{badge}</span>}
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* 내 손패 — 랭크별 그룹 (같은 숫자 스택 + 장수 뱃지) */}
+      {/* 내 손패 — 랭크별 그룹 (같은 숫자 스택 + 장수) */}
       {!isSpectator && (
         <div className="dm-hand-area">
-          <div className="dm-hand-head">
-            <span className="dm-hand-title">내 손패 {hand.length}장</span>
-            <span className="dm-hand-hint">낮을수록 강합니다 (1이 최강)</span>
-          </div>
+          <span className="dm-hand-title">내 손패 {hand.length}장</span>
 
           {hand.length > 0 ? (
             <div className="dm-hand">
@@ -372,7 +375,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                 const selected =
                   selection !== null &&
                   (selection.rank === g.rank ||
-                    // 조커가 섞여 나가는 선택이면 조커 그룹도 살짝 밝힌다
+                    // 조커가 섞여 나가는 선택이면 조커 그룹도 함께 선택 표시한다
                     (g.rank === DM_JOKER && jokersUsed > 0));
                 return (
                   <button
@@ -405,9 +408,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
             </div>
           ) : (
             <p className="dm-hand-empty">
-              {me?.out
-                ? '손을 모두 털었습니다 — 다른 참가자를 기다리는 중'
-                : '손패가 비어 있습니다'}
+              {me?.out ? '손을 모두 털었습니다' : '손패가 비어 있습니다'}
             </p>
           )}
 
@@ -415,7 +416,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
           {jokerPanelOpen && myTurn && (
             <div className="dm-joker-panel">
               <span className="dm-joker-title">
-                ★ 어릿광대 {jokerCount}장 — 어떤 숫자로 낼까요?
+                어릿광대 {jokerCount}장을 어떤 숫자로 낼지 고르세요
               </span>
               <div className="dm-joker-options">
                 {jokerTargets.map((rank) => (
@@ -432,7 +433,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                 {!tableSet && (
                   <button
                     type="button"
-                    className="dm-joker-option alone"
+                    className="dm-joker-option"
                     onClick={pickJokerAlone}
                   >
                     13
@@ -471,8 +472,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                       −
                     </button>
                     <span className="dm-step-count">
-                      {selection.rank === DM_JOKER ? '★' : selection.rank} ·{' '}
-                      {selection.count}장
+                      {selectionLabel} · {selection.count}장
                     </span>
                     <button
                       type="button"
@@ -489,7 +489,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                   </div>
                   {jokersUsed > 0 && (
                     <span className="dm-joker-note">
-                      ★ 어릿광대 {jokersUsed}장을{' '}
+                      어릿광대 {jokersUsed}장을{' '}
                       {selection.rank === DM_JOKER
                         ? '13 단독으로'
                         : `${selection.rank}(으)로`}{' '}
@@ -505,7 +505,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                   onClick={handlePass}
                   disabled={!canPass}
                 >
-                  {isLead ? '리드는 패스 불가' : '패스'}
+                  패스
                 </button>
                 <button
                   type="button"
@@ -514,10 +514,8 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
                   disabled={!canSubmit}
                 >
                   {selection
-                    ? `${
-                        selection.rank === DM_JOKER ? '어릿광대' : selection.rank
-                      } ${selection.count}장 내기`
-                    : '카드를 선택하세요'}
+                    ? `${selectionLabel} ${selection.count}장 내기`
+                    : '내기'}
                 </button>
               </div>
             </div>
@@ -526,7 +524,7 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
       )}
       {isSpectator && (
         <p className="dm-spectator-note">
-          👀 관전 중 — 손패는 각자 본인에게만 보입니다
+          관전 중입니다. 손패는 보이지 않습니다.
         </p>
       )}
 
@@ -534,16 +532,12 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
       {isHandEnd && handResult && (
         <div className="dm-hand-end-overlay">
           <div className="dm-hand-end-panel">
-            <span className="dm-hand-end-mark">🏁</span>
             <h2 className="dm-hand-end-title">
               {game.handNo}번째 핸드 종료
             </h2>
-            {handResult.message && (
-              <p className="dm-hand-end-message">{handResult.message}</p>
-            )}
             <ol className="dm-hand-end-order">
               {(handResult.order ?? []).map((seat, i) => (
-                <li key={seat} className={i === 0 ? 'first' : ''}>
+                <li key={seat}>
                   <span className="dm-hand-end-rank">
                     {dmRankBadge(i + 1)}
                   </span>
@@ -560,8 +554,8 @@ export function DalmutiBoard({ game, toasts, onPlay, onPass }: DalmutiBoardProps
             {game.endsAt > 0 && (
               <p className="dm-hand-end-countdown">
                 {game.handNo < DM_TOTAL_HANDS
-                  ? `다음 핸드까지 ⏱ ${mmss(remaining)}`
-                  : `최종 결과 집계까지 ⏱ ${mmss(remaining)}`}
+                  ? `다음 핸드까지 ${mmss(remaining)}`
+                  : `최종 결과까지 ${mmss(remaining)}`}
               </p>
             )}
           </div>

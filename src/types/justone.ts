@@ -135,54 +135,7 @@ export const JO_BOT_FILL_TARGET = 4;
 // 서버가 자르는 단서·답 길이 상한 — 입력창 maxLength 와 카운터에 함께 쓴다
 export const JO_TEXT_MAX_LEN = 12;
 
-// 총 라운드 수 = 인원 × 2 (서버 totalRounds 가 없을 때의 안내용 폴백)
-export const joTotalRounds = (playerCount: number): number =>
-  Math.max(0, playerCount) * 2;
-
 // 서버와 같은 정규화 — 앞뒤 공백 제거 → 내부 공백 제거 → 소문자화.
 // 클라에서는 "제시어와 같은 단어" 같은 사전 경고에만 쓰고, 판정은 서버가 한다.
 export const joNormalize = (text: string): string =>
   text.trim().replace(/\s+/g, '').toLowerCase();
-
-// 총점 등급 — 만점 / 우수 / 보통 / 재도전
-export interface JOGrade {
-  key: 'perfect' | 'great' | 'good' | 'retry';
-  mark: string;
-  label: string;
-  message: string;
-}
-
-export const joGrade = (score: number, totalRounds: number): JOGrade => {
-  const total = Math.max(1, totalRounds);
-  const ratio = Math.max(0, score) / total;
-  if (totalRounds > 0 && score >= totalRounds) {
-    return {
-      key: 'perfect',
-      mark: '🏆',
-      label: '만점',
-      message: '한 라운드도 놓치지 않았습니다 — 완벽한 호흡이었어요',
-    };
-  }
-  if (ratio >= 0.7) {
-    return {
-      key: 'great',
-      mark: '✨',
-      label: '우수',
-      message: '겹치지 않으면서도 통하는 단서를 잘 골랐습니다',
-    };
-  }
-  if (ratio >= 0.4) {
-    return {
-      key: 'good',
-      mark: '🙂',
-      label: '보통',
-      message: '나쁘지 않아요 — 조금만 더 색다른 단어를 노려 보세요',
-    };
-  }
-  return {
-    key: 'retry',
-    mark: '✏️',
-    label: '재도전',
-    message: '단서가 자꾸 겹쳤네요 — 다음 판에서 설욕해 보세요',
-  };
-};

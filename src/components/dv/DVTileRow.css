@@ -1,13 +1,15 @@
+/* 다빈치 코드 타일 줄 — 한 사람의 이름과 타일 */
+
 .dv-tile-row {
   padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--color-surface-soft);
-  border: 1px solid transparent;
-  transition: border-color 0.2s ease, opacity 0.2s ease;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  transition: opacity 0.2s ease;
 }
 
+/* 지금 차례인 줄 */
 .dv-tile-row.current {
-  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .dv-tile-row.eliminated {
@@ -17,38 +19,18 @@
 .dv-tile-row-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 8px;
 }
 
 .dv-player-name {
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: var(--text-body-sm);
   color: var(--color-ink);
-}
-
-.dv-turn-badge,
-.dv-out-badge,
-.dv-offline-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.dv-turn-badge {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.dv-out-badge {
-  background: var(--color-error);
-  color: var(--color-on-dark);
-}
-
-.dv-offline-badge {
-  background: var(--color-muted);
-  color: var(--color-on-dark);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dv-tiles {
@@ -64,92 +46,68 @@
   gap: 6px;
 }
 
-/* 실물 타일 — 티츄 카드와 같은 종이 결(그라데이션 몸통 + 이중 그림자) */
+/* 타일 — 검은 타일·흰 타일은 말 자체의 색이다 */
 .dv-tile {
   width: 44px;
   height: 62px;
-  border-radius: 8px;
-  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: default;
-  transition: transform 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
   padding: 0;
 }
 
 .dv-tile.black {
-  background: linear-gradient(
-    170deg,
-    var(--color-surface-dark-elevated) 0%,
-    var(--color-surface-dark) 100%
-  );
+  background: var(--color-surface-dark);
   color: var(--color-on-dark);
-  border-color: rgba(20, 20, 19, 0.4);
+  border-color: var(--color-surface-dark);
 }
 
 .dv-tile.white {
-  background: linear-gradient(170deg, var(--card-face) 0%, var(--card-face-edge) 100%);
+  background: var(--card-face);
   color: var(--color-ink);
-  border-color: rgba(20, 20, 19, 0.24);
+  border-color: var(--color-hairline);
 }
 
-/* 셋업 중 색까지 감춘 중립 뒷면 — 크림 스트라이프 */
+/* 셋업 중 색까지 감춘 뒷면 — 무늬 없는 단색 */
 .dv-tile.unknown {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-surface-cream-strong),
-    var(--color-surface-cream-strong) 6px,
-    var(--color-surface-soft) 6px,
-    var(--color-surface-soft) 12px
-  );
+  background: var(--color-surface-cream-strong);
   border-color: var(--color-hairline);
   color: transparent;
 }
 
-/* 공개된 타일은 눕힌 느낌으로 구분 */
+/* 공개된 타일은 눕혀서 구분한다 */
 .dv-tile.revealed {
   transform: rotate(-6deg) translateY(4px);
   opacity: 0.85;
-  box-shadow: none;
-}
-
-.dv-tile.hidden {
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.14),
-    0 2px 6px rgba(20, 20, 19, 0.1);
 }
 
 .dv-tile.clickable {
   cursor: pointer;
 }
 
-.dv-tile.clickable:hover {
-  transform: translateY(-4px);
-}
-
+/* 고른 타일 — 검은 타일 위에서도 보이게 바깥 테두리 */
 .dv-tile.selected {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring), var(--shadow-subtle);
+  box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-primary-focus);
   transform: translateY(-6px);
 }
 
+/* 조커를 끼울 자리 */
 .dv-insert-slot {
   width: 26px;
   height: 62px;
-  border-radius: 8px;
-  border: 2px dashed var(--color-primary);
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  font-size: 18px;
-  font-weight: 800;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-muted-soft);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
   cursor: pointer;
   padding: 0;
-}
-
-.dv-insert-slot:hover {
-  background: var(--color-primary-ring);
 }

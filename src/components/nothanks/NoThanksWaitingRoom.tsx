@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './NoThanksWaitingRoom.css';
 
 interface NoThanksWaitingRoomProps {
@@ -60,6 +61,12 @@ export function NoThanksWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, NT_MIN_PLAYERS - filled);
+  // 최대 7인이라 빈 좌석을 전부 그리면 목록이 길어진다 —
+  // 채워진 좌석 + 다음 한 자리(최소 5줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    NT_MAX_PLAYERS,
+    Math.max(filled + 1, NT_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="nt-waiting">
@@ -79,7 +86,9 @@ export function NoThanksWaitingRoom({
       )}
       <div className="nt-waiting-container">
         <h1 className="nt-title">노 땡스!</h1>
-        <p className="nt-subtitle">🪙 칩 아니면 카드 · 3~7인</p>
+        <p className="nt-subtitle">
+          {GAMES.nothanks.tag} · {GAMES.nothanks.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="nt-join-form">
@@ -113,21 +122,21 @@ export function NoThanksWaitingRoom({
           <div className="nt-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
             <ul className="nt-seat-list">
-              {Array.from({ length: NT_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="nt-seat-item">
                     <span className="nt-seat-item-name">
-                      {seat === hostSeat && <span className="nt-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`nt-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="nt-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,9 +157,7 @@ export function NoThanksWaitingRoom({
                   onClick={onStart}
                   disabled={filled < NT_MIN_PLAYERS}
                 >
-                  {filled < NT_MIN_PLAYERS
-                    ? `${NT_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < NT_BOT_FILL_TARGET && (
                   <button
@@ -158,14 +165,13 @@ export function NoThanksWaitingRoom({
                     className="nt-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="nt-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

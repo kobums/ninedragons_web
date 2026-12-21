@@ -1,129 +1,166 @@
+/* 가이스터 종료 화면 — 2인 게임 여덟 종이 같은 틀을 쓴다 */
+
 .gs-game-over {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .gs-game-over .gs-over-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
+  box-sizing: border-box;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: 16px;
-  padding: 32px 28px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .gs-game-over .gs-over-title {
   margin: 0;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
   color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.gs-game-over .gs-over-result {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
+}
+
+/* ---------- 버튼 ---------- */
+
+.gs-game-over .gs-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
+.gs-game-over .gs-action-button {
+  padding: 13px;
+  min-height: var(--control-height);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gs-game-over .gs-action-button:disabled {
+  background: var(--color-primary-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* 상대의 재대결 신청 알림 */
+.gs-game-over .gs-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
+.gs-game-over .gs-rematch-countdown {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-game-over .gs-secondary-button {
+  padding: 11px;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .gs-game-over {
+    padding: var(--space-sm);
+  }
+
+  .gs-game-over .gs-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }
 
 .gs-game-over .gs-over-reason {
-  margin: 0;
-  color: var(--color-body);
-  font-size: 15px;
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
 }
+
+/* ---------- 유령 정체 공개 ---------- */
 
 .gs-game-over .gs-over-summary {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-xxs);
+  margin-top: var(--space-lg);
 }
 
 .gs-game-over .gs-over-side {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-sm);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
 }
 
 .gs-game-over .gs-over-side-label {
-  font-size: 13px;
+  width: 32px;
+  flex-shrink: 0;
+  font-size: var(--text-caption);
   color: var(--color-muted);
-  width: 36px;
   text-align: left;
 }
 
 .gs-game-over .gs-over-ghosts {
   display: flex;
-  gap: 6px;
-  font-size: 22px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
+/* 유령 말 — 파랑은 좋은 유령, 빨강은 나쁜 유령 */
 .gs-game-over .gs-over-ghost {
-  position: relative;
-  line-height: 1;
+  width: 18px;
+  height: 22px;
+  border-radius: 50% 50% 16% 16% / 56% 56% 10% 10%;
 }
 
-.gs-game-over .gs-over-ghost::after {
-  content: '';
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.gs-game-over .gs-over-ghost.good::after {
+.gs-game-over .gs-over-ghost.good {
   background: var(--color-team-blue);
 }
 
-.gs-game-over .gs-over-ghost.evil::after {
+.gs-game-over .gs-over-ghost.evil {
   background: var(--color-team-red);
 }
 
+/* 잡힌 유령은 흐리게, 탈출한 유령은 테두리로 */
 .gs-game-over .gs-over-ghost.captured {
-  filter: grayscale(1) opacity(0.45);
+  opacity: 0.3;
 }
 
 .gs-game-over .gs-over-ghost.escaped {
-  filter: drop-shadow(0 0 4px var(--color-team-blue));
-}
-
-.gs-game-over .gs-action-button {
-  padding: 12px 28px;
-  border: none;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.gs-game-over .gs-rematch-offer {
-  margin: 0;
-  color: var(--color-primary-active);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.gs-game-over .gs-action-button:disabled {
-  background: var(--color-primary-disabled);
-  cursor: not-allowed;
-}
-
-/* 재대결 가능 시간 카운트다운 문구 */
-.gs-game-over .gs-rematch-countdown {
-  margin: -6px 0 0;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
-.gs-game-over .gs-secondary-button {
-  padding: 11px 28px;
-  border: 1px solid var(--color-hairline);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-body);
-  font-size: 14px;
-  cursor: pointer;
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 2px;
 }

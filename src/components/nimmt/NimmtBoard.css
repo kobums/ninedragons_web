@@ -1,5 +1,5 @@
-/* 6 님트! 보드 — 크림 캔버스 위 실물 카드 결 (tokens.css 토큰만 사용).
-   280px 까지 가로 오버플로 금지(행 카드는 겹침 렌더), 터치 타깃 44px 이상. */
+/* 6 님트! 보드 — 흰 캔버스 위 실물 카드 결 (tokens.css 토큰만 사용).
+   280px 까지 가로 오버플로 금지, 터치 타깃 44px 이상. */
 
 .nm-board {
   min-height: 100vh;
@@ -24,62 +24,60 @@
   z-index: 300;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
   width: min(92vw, 420px);
   pointer-events: none;
 }
 
 .nm-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
-/* ---------- 상단 단계 배너 ---------- */
+/* ---------- 상단 단계 배너 — 상자 없이 글자만 ---------- */
 
 .nm-phase-banner {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  gap: 2px;
+  padding: var(--space-xs) 0 var(--space-xxs);
   text-align: center;
 }
 
 .nm-phase-title {
   color: var(--color-ink);
-  font-weight: 700;
-  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-size: var(--text-title-md);
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .nm-deadline {
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
-  font-weight: 600;
-}
-
-.nm-deadline.urgent {
-  color: var(--color-error);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
 }
 
 .nm-phase-sub {
   color: var(--color-muted);
-  font-size: var(--text-caption);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
-/* ---------- 공용 카드 — 상아빛 종이 몸통 + 소머리 뱃지 ---------- */
+/* ---------- 공용 카드 — 흰 종이 몸통, 숫자가 얼굴 ---------- */
 
 .nm-card {
   position: relative;
@@ -87,20 +85,15 @@
   width: 42px;
   height: 60px;
   border-radius: var(--radius-xs);
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 2px solid currentColor;
+  background: var(--card-face);
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  box-sizing: border-box;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
   user-select: none;
-  box-shadow: -1px 1px 2px rgba(20, 20, 19, 0.1);
 }
 
 .nm-card-value {
@@ -108,29 +101,39 @@
   font-weight: 600;
   font-size: var(--text-title-sm);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
+/* 카드 벌점 — 소머리 수만큼 찍는 점 */
 .nm-bulls {
-  font-size: 10px;
-  line-height: 1;
-  color: var(--color-body);
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 3px;
 }
 
-/* 소머리 수 구간별 잉크 색 — 저채도 식별 토큰만 (CTA·서피스 금지) */
+.nm-bull-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+/* 벌점 구간별 잉크 색 — 1점은 잉크, 2~3점은 호박, 5·7점은 빨강 */
 .nm-card.tier-low,
 .nm-hand-card.tier-low {
-  color: var(--st-clan-2);
+  color: var(--color-ink);
 }
 
 .nm-card.tier-mid,
 .nm-hand-card.tier-mid {
-  color: var(--st-clan-3);
+  color: var(--color-warning-strong);
 }
 
 .nm-card.tier-high,
 .nm-hand-card.tier-high {
-  color: var(--st-clan-0);
+  color: var(--color-error);
 }
 
 /* ---------- 4개 행 ---------- */
@@ -146,105 +149,80 @@
   align-items: center;
   gap: 10px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
+  border: none;
   border-radius: var(--radius-lg);
-  padding: 8px 12px;
+  padding: 8px 14px;
   min-height: 44px;
   text-align: left;
   min-width: 0;
 }
 
-/* 5장 찬 행 — 다음 카드가 6번째 → 먹는다 */
-.nm-row.full {
-  border-color: var(--color-error);
-  background: var(--color-team-red-tint);
-}
-
-/* 내가 chooser 일 때 행은 버튼 — 탭 대상임을 드러낸다 */
+/* 내가 chooser 일 때 행은 버튼 — 흰 바탕 + 헤어라인 */
 .nm-row.choosable {
   cursor: pointer;
   font: inherit;
   color: inherit;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
-}
-
-.nm-row.choosable:active {
-  background: var(--color-surface-cream-strong);
-}
-
-/* 직전 카드가 놓인 행 — 잠깐 밝힌다 */
-.nm-row.placed {
-  border-color: var(--color-primary);
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
 
 .nm-row-label {
   color: var(--color-muted);
   font-size: var(--text-caption-uppercase);
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   width: 26px;
 }
 
-/* 카드 겹침 열 — 왼쪽(오래된 카드)이 아래 깔린다 */
+/* 카드 열 — 5장이 좁은 화면에도 들어가도록 폭이 모자라면 카드가 조금 줄어든다 */
 .nm-row-cards {
   display: flex;
   align-items: center;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
 
 .nm-row-cards .nm-card {
-  margin-left: -14px;
-  justify-content: flex-start;
-  padding-top: 8px;
-  box-sizing: border-box;
-}
-
-.nm-row-cards .nm-card:first-child {
-  margin-left: 0;
-}
-
-/* 겹쳐도 왼쪽 위 숫자·소머리가 보이도록 왼쪽 정렬 */
-.nm-row-cards .nm-card .nm-card-value,
-.nm-row-cards .nm-card .nm-bulls {
-  align-self: flex-start;
-  margin-left: 5px;
+  flex: 0 1 42px;
+  min-width: 0;
 }
 
 .nm-row-empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-size: var(--text-caption);
 }
 
+/* 방금 놓인 카드 — 들어올 때 한 번만 움직인다 */
 .nm-card.just-placed {
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
   animation: nm-pop 0.5s ease-out;
 }
 
 .nm-row-sum {
   flex-shrink: 0;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
-  color: var(--color-body);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
+/* 5장이 찬 행 — 다음 카드가 6번째라 가져가게 된다 */
 .nm-row-warn {
   color: var(--color-error);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--text-caption-uppercase);
+  font-weight: 600;
 }
 
-.nm-choose-hint {
-  margin: 0;
-  text-align: center;
-  color: var(--color-primary);
+/* "벌점 N" — 낱말은 회색, 숫자는 잉크 */
+.nm-penalty {
+  color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nm-penalty b {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 /* 직전 배치 안내 */
@@ -253,29 +231,24 @@
   text-align: center;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
-.nm-placement.ate {
-  color: var(--color-error);
-  font-weight: 700;
-}
-
-/* ---------- 일괄 공개 연출 — 낮은 순 순차 하이라이트 ---------- */
+/* ---------- 일괄 공개 — 낮은 순으로 하나씩 들어온다 ---------- */
 
 .nm-reveal {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
   border-radius: var(--radius-lg);
-  padding: 10px 12px;
+  padding: 12px 14px;
 }
 
 .nm-reveal-title {
   color: var(--color-muted);
   font-size: var(--text-caption-uppercase);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -292,12 +265,12 @@
   align-items: center;
   gap: 4px;
   opacity: 0;
-  animation: nm-reveal-in 0.45s ease-out forwards;
+  animation: nm-reveal-in 0.35s ease-out forwards;
 }
 
 .nm-reveal-item.me .nm-reveal-name {
-  color: var(--color-primary);
-  font-weight: 800;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .nm-card.reveal {
@@ -310,36 +283,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 @keyframes nm-reveal-in {
-  0% {
+  from {
     opacity: 0;
-    transform: translateY(6px) scale(0.9);
+    transform: translateY(6px);
   }
-  55% {
-    opacity: 1;
-    transform: translateY(0) scale(1.08);
-    filter: drop-shadow(0 0 6px var(--color-primary-ring));
-  }
-  100% {
+  to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
 @keyframes nm-pop {
-  0% {
+  from {
     transform: scale(0.85);
   }
-  60% {
-    transform: scale(1.08);
-  }
-  100% {
+  to {
     transform: scale(1);
   }
 }
@@ -358,24 +322,27 @@
   justify-content: space-between;
   gap: 8px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  padding: 7px 12px;
+  padding: 9px 14px;
   min-width: 0;
 }
 
-.nm-player.me {
-  border-color: var(--color-primary);
-}
-
+/* 지금 행을 고르는 사람 */
 .nm-player.chooser {
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .nm-player-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-body-sm);
+}
+
+.nm-player-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -384,51 +351,29 @@
 
 .nm-player-meta {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 12px;
   flex-shrink: 0;
 }
 
-.nm-badge {
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-soft);
-  color: var(--color-body);
-  border: 1px solid var(--color-hairline);
-}
-
-.nm-badge.off {
-  color: var(--color-muted-soft);
-}
-
-/* 제출 현황 — ✓ 완료 / … 고르는 중 */
+/* 제출 현황 — 제출 / 고르는 중 */
 .nm-pick-status {
-  min-width: 22px;
-  text-align: center;
   font-size: var(--text-caption);
-  font-weight: 800;
-  color: var(--color-muted-soft);
-}
-
-.nm-pick-status.done {
-  color: var(--color-success);
-}
-
-.nm-pick-status.choosing {
-  color: var(--color-primary);
-  font-size: 11px;
-}
-
-.nm-player-penalty {
-  color: var(--color-body);
-  font-size: var(--text-caption);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
   white-space: nowrap;
 }
 
-/* ---------- 내 손패 + 확인 바 ---------- */
+.nm-pick-status.done {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.nm-player-meta .nm-penalty {
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ---------- 내 손패 + 제출 바 ---------- */
 
 .nm-hand-wrap {
   display: flex;
@@ -444,10 +389,15 @@
 }
 
 .nm-hand {
-  display: flex;
-  flex-wrap: wrap;
+  /* 열을 맞춰 여러 줄로 놓는다. 가운데 정렬 줄바꿈은 줄마다 개수가 달라져(7+3) 어긋나 보인다 */
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, 44px);
   justify-content: center;
   gap: 6px;
+  /* 고른 카드가 위로 올라오는 자리 */
+  padding-top: 6px;
 }
 
 .nm-hand-card {
@@ -455,22 +405,17 @@
   width: 44px;
   height: 64px;
   border-radius: var(--radius-xs);
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 2px solid currentColor;
+  background: var(--card-face);
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  box-sizing: border-box;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 7px;
   padding: 0;
   cursor: pointer;
   user-select: none;
-  box-shadow: -1px 1px 2px rgba(20, 20, 19, 0.1);
   font: inherit;
   transition: transform 0.12s ease-out;
 }
@@ -480,56 +425,42 @@
 }
 
 .nm-hand-card:disabled {
-  cursor: not-allowed;
+  cursor: default;
   opacity: 0.55;
 }
 
 .nm-hand-card.selected {
   transform: translateY(-6px);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
-.nm-confirm-bar {
+.nm-submit-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--space-sm);
-  background: var(--color-surface-dark-elevated);
-  color: var(--color-on-dark);
+  background: var(--color-surface-card);
   border-radius: var(--radius-lg);
   padding: 8px 8px 8px 16px;
-  box-shadow: var(--shadow-subtle);
 }
 
-.nm-confirm-text {
+.nm-submit-text {
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.nm-confirm-button {
+.nm-submit-button {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 24px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-sm);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.nm-confirm-button:active {
-  background: var(--color-primary-active);
-}
-
-.nm-hand-hint {
-  margin: 0;
-  text-align: center;
-  color: var(--color-success);
-  font-size: var(--text-caption);
-  font-weight: 700;
 }
 
 .nm-spectator-note {
@@ -539,7 +470,7 @@
   font-size: var(--text-body-sm);
 }
 
-/* ---------- 좁은 화면 (280px 오버플로 금지 — 겹침 폭 축소) ---------- */
+/* ---------- 좁은 화면 (280px 오버플로 금지) ---------- */
 
 @media (max-width: 360px) {
   .nm-board {
@@ -564,13 +495,8 @@
     width: 22px;
   }
 
-  /* 행 카드 겹침 폭을 더 줄여 5장이 280px 안에 들어가게 한다 */
-  .nm-row-cards .nm-card {
-    margin-left: -20px;
-  }
-
-  .nm-row-cards .nm-card:first-child {
-    margin-left: 0;
+  .nm-hand {
+    grid-template-columns: repeat(auto-fit, 40px);
   }
 
   .nm-hand-card {
@@ -581,5 +507,34 @@
   .nm-card.reveal {
     width: 40px;
     height: 58px;
+  }
+
+  .nm-player-meta {
+    gap: 8px;
+  }
+}
+
+/* 300px 아래에서는 5장이 들어가도록 카드를 겹치고 숫자를 왼쪽에 붙인다 */
+@media (max-width: 300px) {
+  .nm-row-cards {
+    gap: 0;
+  }
+
+  .nm-row-cards .nm-card {
+    flex: 0 0 auto;
+    margin-left: -16px;
+    align-items: flex-start;
+    padding-left: 4px;
+  }
+
+  .nm-row-cards .nm-card:first-child {
+    margin-left: 0;
+  }
+
+  .nm-row-cards .nm-bulls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    max-width: 14px;
+    height: auto;
   }
 }

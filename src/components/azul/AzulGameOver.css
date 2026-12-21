@@ -1,4 +1,4 @@
-/* 아줄 게임 종료 — 크림 종이 결. 최종 보너스 내역 + 순위.
+/* 아줄 게임 종료 — 제목, 내 결과, 순위(벽 + 최종 보너스 내역), 버튼 둘.
    .az-scope 변수와 타일 프리미티브는 AzulWaitingRoom.css (같은 번들) 참조. */
 
 .az-game-over {
@@ -12,21 +12,15 @@
 
 .az-game-over-container {
   width: 100%;
-  max-width: 460px;
+  max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) var(--space-lg);
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-sm);
   box-sizing: border-box;
-}
-
-.az-over-mark {
-  font-size: 40px;
-  line-height: 1;
 }
 
 .az-over-title {
@@ -39,31 +33,17 @@
   word-break: keep-all;
 }
 
+.az-over-verdict {
+  margin: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-body-md);
+}
+
 .az-over-sub {
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-body-sm);
-  word-break: keep-all;
-}
-
-.az-over-verdict {
-  margin: 0;
-  font-weight: 800;
-  font-size: var(--text-body-md);
-}
-
-.az-over-verdict.win {
-  color: var(--color-primary);
-}
-
-.az-over-verdict.lose {
-  color: var(--color-muted);
-}
-
-.az-over-bonus-note {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 11px;
   word-break: keep-all;
 }
 
@@ -72,40 +52,38 @@
 .az-over-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-xxs);
 }
 
 .az-over-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
   text-align: left;
   box-sizing: border-box;
 }
 
-.az-over-card.winner {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-}
-
 .az-over-card-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
 .az-over-name {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.az-over-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -114,16 +92,16 @@
 
 .az-over-rank {
   color: var(--color-muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--text-caption-uppercase);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
 .az-over-score {
-  color: var(--color-primary);
-  font-size: var(--text-title-sm);
-  font-weight: 800;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
@@ -150,14 +128,14 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  color: var(--color-body);
-  font-size: 11px;
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
   white-space: nowrap;
 }
 
 .az-over-bonus li strong {
   color: var(--color-ink);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -165,7 +143,15 @@
   border-top: 1px solid var(--color-hairline);
   padding-top: 3px;
   color: var(--color-ink);
-  font-weight: 700;
+}
+
+/* ---------- 버튼 ---------- */
+
+.az-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-xxs);
 }
 
 @media (max-width: 340px) {

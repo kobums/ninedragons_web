@@ -20,7 +20,7 @@ interface TichuBoardProps {
   onReady: () => void;
 }
 
-// 좌석 명패 — 이름·손패 수·선언 배지·아웃 순위·봇/접속 표시
+// 좌석 명패 — 이름(팀 색 글자)·손패 수·선언·아웃 순위·봇/접속 태그
 function SeatPlate({
   player,
   isTurn,
@@ -47,22 +47,22 @@ function SeatPlate({
   return (
     <div className={classes}>
       <div className="tc-plate-name">
-        {player.bot && <span className="tc-plate-bot">🤖</span>}
-        <span>{player.name}</span>
+        <span className="tc-plate-name-text">{player.name}</span>
         {isYou && <span className="tc-plate-you">(나)</span>}
+        {player.bot && <span className="ui-tag">봇</span>}
       </div>
       <div className="tc-plate-badges">
         <span className="tc-plate-count">카드 {player.handCount}</span>
         {player.tichu !== '' && (
-          <span className={`tc-badge tc-badge-${player.tichu}`}>
+          <span className="ui-tag">
             {player.tichu === 'grand' ? '라지티츄' : '스몰티츄'}
           </span>
         )}
         {player.out && player.outRank > 0 && (
-          <span className="tc-badge tc-badge-out">{player.outRank}위</span>
+          <span className="ui-tag">{player.outRank}위</span>
         )}
-        {offline && <span className="tc-badge tc-badge-offline">연결 끊김</span>}
-        {dragonPending && <span className="tc-badge tc-badge-dragon">🐉 전달 대기</span>}
+        {offline && <span className="ui-tag">연결 끊김</span>}
+        {dragonPending && <span className="ui-tag">용 전달 대기</span>}
       </div>
     </div>
   );
@@ -188,7 +188,7 @@ export function TichuBoard({
   const dragonChoosing =
     !isSpectator && game.dragonPendingSeat === game.yourSeat;
   const readyCount = game.players.filter((p) => p.ready).length;
-  // 관전자는 어느 팀도 아니다 — 'mine' 강조 없음
+  // 관전자는 어느 팀도 아니다 — '우리' 태그 없음
   const myTeam = isSpectator ? null : teamOfSeat(game.yourSeat);
 
   const exchangeSlotDefs = [
@@ -210,8 +210,9 @@ export function TichuBoard({
 
       {/* 점수 헤더 */}
       <header className="tc-header">
-        <div className={`tc-score team02 ${myTeam === '02' ? 'mine' : ''}`}>
+        <div className="tc-score team02">
           <span className="tc-score-label">0·2 팀</span>
+          {myTeam === '02' && <span className="ui-tag">우리</span>}
           <strong>{game.scores.team02}</strong>
         </div>
         <div className="tc-header-mid">
@@ -221,8 +222,9 @@ export function TichuBoard({
             <span className="tc-wish-chip">소원 {rankLabel(game.wishRank)}</span>
           )}
         </div>
-        <div className={`tc-score team13 ${myTeam === '13' ? 'mine' : ''}`}>
+        <div className="tc-score team13">
           <span className="tc-score-label">1·3 팀</span>
+          {myTeam === '13' && <span className="ui-tag">우리</span>}
           <strong>{game.scores.team13}</strong>
         </div>
       </header>
@@ -247,14 +249,14 @@ export function TichuBoard({
         <div className="tc-pos-center">
           {game.phase === 'grand' && game.grandAnswered && (
             <div className="tc-center-note">
-              다른 플레이어의 라지티츄 선언을 기다리는 중...
+              다른 플레이어의 선언을 기다리고 있습니다
             </div>
           )}
 
           {game.phase === 'exchange' && (
             <div className="tc-center-note">
               {game.exchangeDone
-                ? '교환 완료 — 다른 플레이어를 기다리는 중...'
+                ? '다른 플레이어의 교환을 기다리고 있습니다'
                 : '줄 카드 3장을 고르세요'}
             </div>
           )}
@@ -263,8 +265,8 @@ export function TichuBoard({
             game.dragonPendingSeat >= 0 &&
             !dragonChoosing && (
               <div className="tc-center-note">
-                🐉 {nameOf(game.dragonPendingSeat)}님이 용 트릭을 전달할 상대를
-                고르는 중...
+                {nameOf(game.dragonPendingSeat)}님이 용 트릭을 줄 상대를 고르고
+                있습니다
               </div>
             )}
 
@@ -296,8 +298,8 @@ export function TichuBoard({
               <div className="tc-center-note">
                 {game.currentTurn >= 0
                   ? myTurn
-                    ? '내가 리드할 차례입니다'
-                    : `${nameOf(game.currentTurn)}님의 리드`
+                    ? '리드할 차례입니다'
+                    : `${nameOf(game.currentTurn)}님이 리드합니다`
                   : '새 트릭'}
               </div>
             )}
@@ -336,7 +338,7 @@ export function TichuBoard({
                     onClick={() => handleCardClick(exchangeSlots[idx]!)}
                   />
                 ) : (
-                  <div className="tc-exchange-empty">?</div>
+                  <div className="tc-exchange-empty" />
                 )}
               </div>
             ))}
@@ -374,7 +376,9 @@ export function TichuBoard({
           !isSpectator &&
           iAmOut && (
             <div className="tc-out-note">
-              아웃 — {me && me.outRank > 0 ? `${me.outRank}위` : '완주'}
+              {me && me.outRank > 0
+                ? `${me.outRank}위로 아웃했습니다`
+                : '아웃했습니다'}
             </div>
           )
         )}
@@ -385,9 +389,7 @@ export function TichuBoard({
         <div className="tc-action-bar">
           <span className="tc-turn-note">
             {myTurn
-              ? game.lastPlay
-                ? '내 차례입니다'
-                : '내가 리드합니다'
+              ? '내 차례입니다'
               : game.currentTurn >= 0
                 ? `${nameOf(game.currentTurn)}님 차례`
                 : ''}
@@ -422,7 +424,7 @@ export function TichuBoard({
             {canDeclareTichu && (
               <button
                 type="button"
-                className="tc-tichu-button"
+                className="tc-option-button"
                 onClick={onCallTichu}
               >
                 스몰티츄 선언
@@ -438,7 +440,7 @@ export function TichuBoard({
             </button>
             <button
               type="button"
-              className="tc-pass-button"
+              className="tc-option-button"
               disabled={!myTurn || !game.lastPlay}
               onClick={onPass}
             >
@@ -453,7 +455,7 @@ export function TichuBoard({
           <div className="tc-action-buttons">
             <button
               type="button"
-              className="tc-tichu-button"
+              className="tc-option-button"
               onClick={onCallTichu}
             >
               스몰티츄 선언
@@ -466,9 +468,9 @@ export function TichuBoard({
       {!isSpectator && game.phase === 'grand' && !game.grandAnswered && (
         <div className="tc-overlay">
           <div className="tc-overlay-panel">
-            <h2 className="tc-overlay-title">라지티츄?</h2>
+            <h2 className="tc-overlay-title">라지티츄를 선언할까요?</h2>
             <p className="tc-overlay-desc">
-              처음 8장을 보고 선언하세요 (성공 +200 / 실패 -200)
+              성공하면 +200점, 실패하면 -200점입니다
             </p>
             <div className="tc-overlay-cards">
               {yourHand.map((card) => (
@@ -481,11 +483,11 @@ export function TichuBoard({
                 className="tc-primary-button"
                 onClick={() => onCallGrand(true)}
               >
-                라지티츄 선언
+                선언
               </button>
               <button
                 type="button"
-                className="tc-pass-button"
+                className="tc-option-button"
                 onClick={() => onCallGrand(false)}
               >
                 패스
@@ -499,9 +501,9 @@ export function TichuBoard({
       {dragonChoosing && (
         <div className="tc-overlay">
           <div className="tc-overlay-panel">
-            <h2 className="tc-overlay-title">🐉 용 트릭 전달</h2>
+            <h2 className="tc-overlay-title">용 트릭 전달</h2>
             <p className="tc-overlay-desc">
-              용으로 트릭을 가져왔습니다. 상대팀 중 누구에게 줄까요?
+              상대 팀 중 누구에게 줄지 고르세요
             </p>
             <div className="tc-overlay-actions">
               {[leftPlayer, rightPlayer].map(
@@ -510,7 +512,7 @@ export function TichuBoard({
                     <button
                       key={p.seat}
                       type="button"
-                      className="tc-primary-button"
+                      className="tc-option-button"
                       onClick={() => onDragonGive(p.seat)}
                     >
                       {p.name}
@@ -530,24 +532,22 @@ export function TichuBoard({
             {game.handResult && (
               <>
                 <div className="tc-result-rows">
-                  <div
-                    className={`tc-result-row team02 ${
-                      myTeam === '02' ? 'mine' : ''
-                    }`}
-                  >
-                    <span>0·2 팀 {myTeam === '02' ? '(우리)' : ''}</span>
+                  <div className="tc-result-row team02">
+                    <span className="tc-result-team">
+                      0·2 팀
+                      {myTeam === '02' && <span className="ui-tag">우리</span>}
+                    </span>
                     <span className="tc-result-delta">
                       {game.handResult.team02Delta >= 0 ? '+' : ''}
                       {game.handResult.team02Delta}
                     </span>
                     <strong>{game.scores.team02}</strong>
                   </div>
-                  <div
-                    className={`tc-result-row team13 ${
-                      myTeam === '13' ? 'mine' : ''
-                    }`}
-                  >
-                    <span>1·3 팀 {myTeam === '13' ? '(우리)' : ''}</span>
+                  <div className="tc-result-row team13">
+                    <span className="tc-result-team">
+                      1·3 팀
+                      {myTeam === '13' && <span className="ui-tag">우리</span>}
+                    </span>
                     <span className="tc-result-delta">
                       {game.handResult.team13Delta >= 0 ? '+' : ''}
                       {game.handResult.team13Delta}
@@ -561,7 +561,7 @@ export function TichuBoard({
               </>
             )}
             <p className="tc-overlay-desc">
-              준비 {readyCount}/4 · 잠시 후 자동으로 다음 핸드가 시작됩니다
+              준비 {readyCount}/4
             </p>
             {!isSpectator && (
               <button
@@ -570,7 +570,7 @@ export function TichuBoard({
                 disabled={me?.ready ?? false}
                 onClick={onReady}
               >
-                {me?.ready ? '다른 플레이어 대기 중...' : '다음 핸드'}
+                {me?.ready ? '대기 중' : '다음 핸드'}
               </button>
             )}
           </div>

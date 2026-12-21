@@ -20,7 +20,6 @@ import {
   rfFactionMeta,
   rfIsAttack,
   rfRoleName,
-  rfTreasuryLevel,
 } from '../../types/reformation';
 import type { RFToast } from '../../hooks/useReformationGameState';
 import './ReformationBoard.css';
@@ -66,7 +65,7 @@ function toastText(event: RFEvent, game: RFGameState): string {
     case 'left':
       return `${name(event.seat)}님이 나갔습니다`;
     case 'started':
-      return '게임이 시작되었습니다 — 진영이 배정됐습니다';
+      return '게임이 시작되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -76,31 +75,16 @@ function toastText(event: RFEvent, game: RFGameState): string {
   }
 }
 
-// 진영 배지 — 색 + 아이콘 + 이름 3중 표기 (색만으로 구분되지 않게)
-function RFFactionBadge({
-  faction,
-  compact,
-}: {
-  faction?: string;
-  compact?: boolean;
-}) {
+// 진영 이름 — 바탕·테두리 없이 글자색으로만 구분한다
+function RFFactionName({ faction }: { faction?: string }) {
   const meta = rfFactionMeta(faction);
   if (!meta) {
-    return <span className="rf-faction unknown">· 진영 미정</span>;
+    return <span className="rf-faction unknown">진영 미정</span>;
   }
-  return (
-    <span
-      className={`rf-faction ${faction}`}
-      title={`${meta.name} 진영`}
-      aria-label={`${meta.name} 진영`}
-    >
-      <span aria-hidden="true">{meta.icon}</span>
-      {compact ? meta.short : meta.name}
-    </span>
-  );
+  return <span className={`rf-faction ${faction}`}>{meta.name}</span>;
 }
 
-// 내 비공개 카드 — 실물 결: 세리프 역할명 + 한 줄 능력 + 역할 색 리본
+// 내 비공개 카드 — 면 전체가 역할 색, 왼쪽 위 역할명, 왼쪽 아래 능력
 function RFHandCard({
   role,
   selectable,
@@ -117,13 +101,16 @@ function RFHandCard({
   const meta = RF_ROLES[role];
   const body = (
     <>
-      <span className="rf-hand-ribbon" />
-      <span className="rf-hand-en">{meta.en}</span>
-      <span className="rf-hand-name">{meta.name}</span>
-      <span className="rf-hand-ability">{meta.ability}</span>
+      <span className="play-card-name">{meta.name}</span>
+      <span className="play-card-note">
+        {meta.ability.split(' · ').map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
     </>
   );
   const classes = [
+    'play-card',
     'rf-hand-card',
     `role-${role}`,
     selected ? 'selected' : '',
@@ -156,7 +143,7 @@ function RFHandCard({
 function RFMiniCard({ role }: { role: RFRole }) {
   const meta = RF_ROLES[role];
   return (
-    <span className={`rf-mini-card face role-${role}`} title={meta.name}>
+    <span className={`play-card mini rf-mini-card role-${role}`} title={meta.name}>
       {meta.name}
     </span>
   );
@@ -181,7 +168,6 @@ export function ReformationBoard({
   const yourRoles = game.yourRoles ?? [];
   const yourExchange = game.yourExchange ?? [];
   const treasury = game.treasury ?? 0;
-  const treasuryLevel = rfTreasuryLevel(treasury);
 
   // 관전자(yourSeat -1)는 좌석·컨트롤 없이 판만 본다
   const isSpectator = game.yourSeat < 0;
@@ -289,7 +275,6 @@ export function ReformationBoard({
   const isAlly = (p: RFPlayerView) =>
     myFaction !== undefined && p.faction === myFaction;
   const attackTargets = aliveOpponents.filter((p) => !isAlly(p));
-  const allyNames = aliveOpponents.filter(isAlly).map((p) => p.name);
   const factionCount = (faction: RFFaction) =>
     players.filter((p) => p.alive && p.faction === faction).length;
 
@@ -353,49 +338,57 @@ export function ReformationBoard({
     );
   };
 
-  // ----- 배너 보조 문구 -----
+  // ----- 상단 상태 문구 -----
   const pendingLine = (() => {
     if (!pendingMeta) return '';
-    const target = targetSeat >= 0 ? ` → ${nameOf(targetSeat)}` : '';
-    return `${nameOf(actorSeat)}의 ${pendingMeta.label}${target}`;
+    const target = targetSeat >= 0 ? ` → ${nameOf(targetSeat)}님` : '';
+    return `${nameOf(actorSeat)}님의 ${pendingMeta.label}${target}`;
+  })();
+  const blockLine = `${nameOf(blockerSeat)}님의 저지(${rfRoleName(pending?.blockRole)})`;
+
+  // 제목: 액션 단계는 누구 차례인지, 그 밖에는 단계 이름
+  const statusTitle = (() => {
+    if (!isAction) return PHASE_LABEL[game.phase] ?? game.phase;
+    if (myTurn) return '내 차례입니다';
+    if (game.currentSeat >= 0) return `${nameOf(game.currentSeat)}님 차례입니다`;
+    return '진행 중입니다';
   })();
 
-  const bannerSub = (() => {
+  // 둘째 줄: 서버 안내 문구가 있으면 그대로, 없으면 지금 벌어진 일 한 줄
+  const statusSub = (() => {
     if (pending?.message) return pending.message;
-    if (isAction) {
-      if (myTurn)
-        return mustCoup
-          ? `은화 ${RF_FORCED_COUP_COINS}개 이상 — 이번 차례는 쿠데타만 가능합니다`
-          : '액션을 선택하세요';
-      if (game.currentSeat >= 0)
-        return `${nameOf(game.currentSeat)}님이 액션을 고르는 중…`;
-      return '진행 중…';
-    }
+    if (isAction)
+      return myTurn && mustCoup
+        ? `은화 ${RF_FORCED_COUP_COINS}개 이상이면 쿠데타만 할 수 있습니다`
+        : '';
     if (isChallengeWin)
       return isBlockClaim
-        ? `${nameOf(blockerSeat)}의 저지(${rfRoleName(pending?.blockRole)}) — 도전하거나 허용하세요`
-        : pendingLine
-          ? `${pendingLine} — 도전하거나 허용하세요`
-          : '역할 주장에 도전할 수 있습니다';
-    if (isBlockWin)
-      return pendingLine
-        ? `${pendingLine} — 저지하거나 허용하세요`
-        : '저지를 선언할 수 있습니다';
+        ? blockLine
+        : pendingLine || '역할 주장에 도전할 수 있습니다';
+    if (isBlockWin) return pendingLine || '저지를 선언할 수 있습니다';
     if (isLose)
       return loseSeat === game.yourSeat
         ? '잃을 카드를 선택하세요'
-        : `${nameOf(loseSeat)}님이 잃을 카드를 고르는 중…`;
+        : `${nameOf(loseSeat)}님이 잃을 카드를 고르는 중입니다`;
     if (isExchange)
       return inExchangePick
         ? `유지할 카드 ${keepCount}장을 선택하세요`
-        : `${nameOf(actorSeat)}님이 캐릭터 교환 중…`;
+        : `${nameOf(actorSeat)}님이 캐릭터를 교환하는 중입니다`;
+    return '';
+  })();
+
+  // 셋째 줄: 서버 문구가 없을 때만 붙는 할 일 한 줄
+  const statusHint = (() => {
+    if (pending?.message || !canRespond) return '';
+    if (isChallengeWin) return '도전하거나 허용하세요';
+    if (isBlockWin)
+      return myBlockRoles.length > 0 ? '저지하거나 허용하세요' : '허용하세요';
     return '';
   })();
 
   const showBar = isWindow && !isSpectator && canRespond;
   const showPassiveBar = isWindow && !showBar;
-  // 공격 대상 선택 중이면 같은 진영 좌석에 잠금 표시를 켠다
-  const attackArmed = targetKind !== null && rfIsAttack(targetKind);
+  const urgent = remaining < 6_000;
 
   return (
     <div className={`rf-board ${showBar || showPassiveBar ? 'with-bar' : ''}`}>
@@ -411,48 +404,35 @@ export function ReformationBoard({
         })}
       </div>
 
-      {/* ----- 상단 국고 + 진영 세력 ----- */}
-      <div className={`rf-treasury lv-${treasuryLevel}`}>
-        <span className="rf-treasury-main">
-          <span className="rf-treasury-label">🏦 피난처</span>
-          <span className="rf-treasury-amount">🪙 {treasury}</span>
+      {/* ----- 상단 상태: 누구 차례 · 남은 시간 · 피난처 · 진영 세력 ----- */}
+      <div className="rf-status">
+        <span className="rf-status-title">
+          {statusTitle}
+          {game.endsAt > 0 && (
+            <span className={`rf-deadline ${urgent ? 'urgent' : ''}`}>
+              {remainSec}초
+            </span>
+          )}
         </span>
-        <span className="rf-treasury-hint">
-          {treasury > 0
-            ? `횡령하면 은화 ${treasury}개를 통째로 가져갑니다`
-            : '아직 비어 있습니다 — 진영을 바꿀 때마다 쌓입니다'}
-        </span>
-        <span className="rf-tally">
+        {statusSub && <span className="rf-status-sub">{statusSub}</span>}
+        {statusHint && <span className="rf-status-sub">{statusHint}</span>}
+        {!statusSub && game.lastAction?.message && (
+          <span className="rf-status-sub">{game.lastAction.message}</span>
+        )}
+        <span className="rf-status-meta">
+          <span>
+            피난처 <b>은화 {treasury}</b>
+          </span>
           <span className="rf-faction loyalist">
-            <span aria-hidden="true">{RF_FACTIONS.loyalist.icon}</span>
             {RF_FACTIONS.loyalist.name} {factionCount('loyalist')}
           </span>
           <span className="rf-faction reformist">
-            <span aria-hidden="true">{RF_FACTIONS.reformist.icon}</span>
             {RF_FACTIONS.reformist.name} {factionCount('reformist')}
           </span>
         </span>
       </div>
 
-      {/* 상단 단계 배너 */}
-      <div className="rf-phase-banner">
-        <span className="rf-phase-title">
-          ⚖️ 리포메이션 · {PHASE_LABEL[game.phase] ?? game.phase}
-          {game.endsAt > 0 && (
-            <span
-              className={`rf-deadline ${remaining < 6_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {remainSec}초
-            </span>
-          )}
-        </span>
-        {bannerSub && <span className="rf-phase-sub">{bannerSub}</span>}
-        {game.lastAction?.message && (
-          <span className="rf-last-action">🕘 {game.lastAction.message}</span>
-        )}
-      </div>
-
-      {/* 좌석 타일 그리드 — 진영 배지·공개 카드·카드 수·칩 */}
+      {/* 좌석 타일 그리드 — 진영·공개 카드·카드 수·은화 */}
       <div className="rf-grid">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -465,43 +445,28 @@ export function ReformationBoard({
           const isBlocker =
             isBlockClaim && blockerSeat >= 0 && p.seat === blockerSeat;
           const isChoosing = isLose && p.seat === loseSeat;
-          const ally = !isMe && p.alive && isAlly(p);
-          // 같은 진영은 공격 대상이 될 수 없다 — 대상 고르는 중엔 못 박아 보여준다
-          const locked = attackArmed && ally;
           return (
             <div
               key={p.seat}
               className={[
                 'rf-tile',
-                `f-${p.faction}`,
                 isTurnSeat ? 'turn' : '',
-                isMe ? 'me' : '',
                 !p.alive ? 'dead' : '',
-                isTarget ? 'target' : '',
-                locked ? 'locked' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <span className="rf-tile-head">
                 <span className="rf-tile-name">
-                  {isTurnSeat && <span className="rf-turn-mark">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="rf-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </span>
                 <span className="rf-tile-coins" title="보유 은화">
-                  🪙 {p.coins}
+                  은화 {p.coins}
                 </span>
-              </span>
-
-              {/* 진영 배지 — 아이콘 + 이름 (색만으로 구분되지 않게) */}
-              <span className="rf-tile-faction">
-                <RFFactionBadge faction={p.faction} />
-                {ally && (
-                  <span className="rf-badge ally" title={RF_SAME_FACTION_REASON}>
-                    🤝 동맹
-                  </span>
-                )}
               </span>
 
               {/* 카드 줄 — 비공개는 뒷면 수, 잃은 카드는 공개로 */}
@@ -512,9 +477,7 @@ export function ReformationBoard({
                       key={`b${i}`}
                       className="rf-mini-card back"
                       title="비공개 카드"
-                    >
-                      ✦
-                    </span>
+                    />
                   ),
                 )}
                 {lostRoles.map((role, i) => (
@@ -522,21 +485,16 @@ export function ReformationBoard({
                 ))}
               </span>
 
-              <span className="rf-tile-badges">
-                {isActor && <span className="rf-badge act">⚡ 액션</span>}
-                {isTarget && <span className="rf-badge tgt">🎯 대상</span>}
-                {isBlocker && <span className="rf-badge blk">🛡 저지</span>}
-                {isChoosing && (
-                  <span className="rf-badge lose">카드 선택 중…</span>
-                )}
-                {p.bot && <span className="rf-badge">🤖</span>}
-                {offline && <span className="rf-badge off">끊김</span>}
+              {/* 진영(글자색) + 지금 이 좌석의 상태 */}
+              <span className="rf-tile-state">
+                <RFFactionName faction={p.faction} />
+                {isActor && <span className="ui-tag">액션</span>}
+                {isTarget && <span className="ui-tag">대상</span>}
+                {isBlocker && <span className="ui-tag">저지</span>}
+                {isChoosing && <span className="ui-tag">카드 선택 중</span>}
+                {offline && <span className="ui-tag">끊김</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-
-              {locked && (
-                <span className="rf-tile-locked">🚫 {RF_SAME_FACTION_REASON}</span>
-              )}
-              {!p.alive && <span className="rf-tile-out">☠️ 탈락</span>}
             </div>
           );
         })}
@@ -545,10 +503,11 @@ export function ReformationBoard({
       {/* 내 비공개 카드 + 내 진영 */}
       {!isSpectator && (
         <div className="rf-hand">
-          <span className="rf-hand-title">
-            내 카드 · 🪙 {myCoins}
-            <span className="rf-hand-faction">
-              <RFFactionBadge faction={myFaction} />
+          <span className="rf-panel-head">
+            <span className="rf-panel-title">내 카드</span>
+            <span className="rf-panel-meta">
+              은화 {myCoins}
+              <RFFactionName faction={myFaction} />
             </span>
           </span>
           {yourRoles.length > 0 ? (
@@ -559,28 +518,18 @@ export function ReformationBoard({
             </div>
           ) : (
             <p className="rf-observer-note">
-              {alive
-                ? '카드 정보를 기다리는 중…'
-                : '☠️ 카드를 모두 잃어 탈락했습니다 — 남은 개혁의 향방을 지켜보세요'}
+              {alive ? '카드 정보를 기다리는 중입니다' : '탈락했습니다'}
             </p>
           )}
         </div>
       )}
 
-      {/* 액션 그리드 (기본 7종 + 확장 3종) — 내 차례에만 */}
+      {/* 액션 (기본 7종 + 확장 3종) — 내 차례에만 */}
       {myTurn && (
         <div className="rf-actions">
-          <span className="rf-actions-title">
-            {mustCoup
-              ? `💥 은화 ${RF_FORCED_COUP_COINS}개 이상 — 쿠데타 강제`
-              : '내 차례 — 액션 선택'}
+          <span className="rf-panel-head">
+            <span className="rf-panel-title">액션</span>
           </span>
-          {allyNames.length > 0 && (
-            <span className="rf-actions-warn">
-              🚫 {RF_SAME_FACTION_REASON} — 같은 진영:{' '}
-              {allyNames.join(', ')}
-            </span>
-          )}
           <div className="rf-actions-grid">
             {RF_ACTION_ORDER.map((kind) => {
               const meta = RF_ACTIONS[kind];
@@ -590,36 +539,29 @@ export function ReformationBoard({
                 <button
                   key={kind}
                   type="button"
-                  className={[
-                    'rf-action-button',
-                    claim || meta.claimText ? 'claim' : '',
-                    meta.extra ? 'extra' : '',
-                    reason === RF_SAME_FACTION_REASON ? 'ally-locked' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className="rf-action-button"
                   onClick={() => handleActionTap(kind)}
                   disabled={submitted || reason !== null}
-                  title={reason ?? meta.effect}
+                  title={reason ?? meta.counter}
                 >
                   <span className="rf-action-label">
-                    {meta.icon} {meta.label}
+                    {meta.label}
                     {meta.cost > 0 && (
-                      <span className="rf-action-cost"> −은화 {meta.cost}</span>
+                      <span className="rf-action-cost">은화 {meta.cost}</span>
                     )}
                   </span>
                   <span className="rf-action-sub">
                     {kind === 'embezzle'
                       ? `피난처 은화 ${treasury}개 획득`
                       : meta.effect}
-                    {claim ? ` · ${claim.name} 주장` : ''}
-                    {meta.claimText ? ` · "${meta.claimText}"` : ''}
                   </span>
-                  <span
-                    className={`rf-action-note ${reason ? 'reason' : ''}`}
-                  >
-                    {reason ?? meta.counter}
-                  </span>
+                  {claim && (
+                    <span className="rf-action-sub">{claim.name} 주장</span>
+                  )}
+                  {meta.claimText && (
+                    <span className="rf-action-sub">{`"${meta.claimText}"`}</span>
+                  )}
+                  {reason && <span className="rf-action-reason">{reason}</span>}
                 </button>
               );
             })}
@@ -627,29 +569,24 @@ export function ReformationBoard({
         </div>
       )}
 
-      {/* 관전·대기 안내 */}
+      {/* 관전 안내 */}
       {isSpectator && (
         <p className="rf-observer-note">
-          👁 관전 중 — 좌석이 없어 비공개 카드는 보이지 않습니다 (진영은 전원
-          공개)
+          관전 중입니다. 비공개 카드는 보이지 않습니다.
         </p>
       )}
 
-      {/* ----- 하단 고정 응답 바 (도전/차단/허용 + 카운트다운) ----- */}
+      {/* ----- 하단 고정 응답 바 (도전/저지/허용 + 카운트다운) ----- */}
       {showBar && (
         <div className="rf-response-bar">
           <span className="rf-bar-prompt">
-            {isBlockClaim
-              ? `🛡 ${nameOf(blockerSeat)}의 저지(${rfRoleName(pending?.blockRole)})`
-              : pendingLine || '응답을 선택하세요'}
+            {isBlockClaim ? blockLine : pendingLine || '응답을 선택하세요'}
             {passed.length > 0 && (
               <span className="rf-bar-passed"> · {passed.length}명 허용</span>
             )}
             {game.endsAt > 0 && (
-              <span
-                className={`rf-bar-timer ${remaining < 6_000 ? 'urgent' : ''}`}
-              >
-                ⏱ {remainSec}초
+              <span className={`rf-bar-timer ${urgent ? 'urgent' : ''}`}>
+                {remainSec}초
               </span>
             )}
           </span>
@@ -657,22 +594,22 @@ export function ReformationBoard({
             {canChallenge && (
               <button
                 type="button"
-                className="rf-challenge-button"
+                className="rf-choice-button danger"
                 onClick={() => respond(onChallenge)}
                 disabled={submitted}
               >
-                ⚔ 도전
+                도전
               </button>
             )}
             {myBlockRoles.map((role) => (
               <button
                 key={role}
                 type="button"
-                className="rf-block-button"
+                className="rf-choice-button"
                 onClick={() => respond(() => onBlock(role))}
                 disabled={submitted}
               >
-                🛡 저지: {RF_ROLES[role].name}
+                저지: {RF_ROLES[role].name}
               </button>
             ))}
             <button
@@ -681,7 +618,7 @@ export function ReformationBoard({
               onClick={() => respond(onPass)}
               disabled={submitted}
             >
-              ✓ 허용
+              허용
             </button>
           </div>
         </div>
@@ -691,16 +628,13 @@ export function ReformationBoard({
       {showPassiveBar && (
         <div className="rf-response-bar passive">
           <span className="rf-bar-prompt">
-            {pendingLine || '응답 대기 중'} — 다른 플레이어의 응답을 기다리는
-            중…
+            다른 플레이어의 응답을 기다리는 중입니다
             {passed.length > 0 && (
               <span className="rf-bar-passed"> · {passed.length}명 허용</span>
             )}
             {game.endsAt > 0 && (
-              <span
-                className={`rf-bar-timer ${remaining < 6_000 ? 'urgent' : ''}`}
-              >
-                ⏱ {remainSec}초
+              <span className={`rf-bar-timer ${urgent ? 'urgent' : ''}`}>
+                {remainSec}초
               </span>
             )}
           </span>
@@ -712,13 +646,9 @@ export function ReformationBoard({
         <div className="rf-overlay" onClick={() => setTargetKind(null)}>
           <div className="rf-overlay-panel" onClick={(e) => e.stopPropagation()}>
             <h2 className="rf-overlay-title">
-              {RF_ACTIONS[targetKind].icon} {RF_ACTIONS[targetKind].label} — 대상
-              선택
+              {RF_ACTIONS[targetKind].label} 대상 선택
             </h2>
             <p className="rf-overlay-sub">{RF_ACTIONS[targetKind].effect}</p>
-            {attackArmed && allyNames.length > 0 && (
-              <p className="rf-overlay-warn">🚫 {RF_SAME_FACTION_REASON}</p>
-            )}
             <div className="rf-target-list">
               {aliveOpponents.map((p) => {
                 // 공격 액션에서 같은 진영은 비활성 + 사유를 그 자리에 적는다
@@ -729,27 +659,26 @@ export function ReformationBoard({
                   <button
                     key={p.seat}
                     type="button"
-                    className={`rf-target-button ${blocked ? 'blocked' : ''}`}
+                    className="rf-target-button"
                     onClick={() => handleTargetTap(p.seat)}
                     disabled={submitted || blocked}
                     title={blocked ? RF_SAME_FACTION_REASON : undefined}
                   >
                     <span className="rf-target-name">
-                      {p.name}
-                      <RFFactionBadge faction={p.faction} compact />
+                      <span className="rf-target-name-text">{p.name}</span>
+                      <RFFactionName faction={p.faction} />
                     </span>
                     <span className="rf-target-info">
                       {blocked ? (
                         <span className="rf-target-blocked">
-                          🚫 {RF_SAME_FACTION_REASON}
+                          {RF_SAME_FACTION_REASON}
                         </span>
                       ) : targetKind === 'convert_other' ? (
-                        <span className="rf-target-flip">
-                          → {RF_FACTIONS[flipTo].icon}{' '}
-                          {RF_FACTIONS[flipTo].name}
+                        <span className={`rf-faction ${flipTo}`}>
+                          → {RF_FACTIONS[flipTo].name}
                         </span>
                       ) : (
-                        `🂠 ${p.cardCount}장 · 🪙 ${p.coins}`
+                        `카드 ${p.cardCount}장 · 은화 ${p.coins}`
                       )}
                     </span>
                   </button>
@@ -771,10 +700,11 @@ export function ReformationBoard({
       {mustLose && (
         <div className="rf-overlay">
           <div className="rf-overlay-panel">
-            <h2 className="rf-overlay-title">💔 잃을 카드 선택</h2>
+            <h2 className="rf-overlay-title">잃을 카드 선택</h2>
             <p className="rf-overlay-sub">
-              선택한 카드는 공개로 뒤집힙니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초 (미선택 시 무작위)`}
+              {game.endsAt > 0
+                ? `${remainSec}초 안에 고르지 않으면 무작위로 정해집니다`
+                : '선택한 카드는 공개됩니다'}
             </p>
             <div className="rf-overlay-cards">
               {yourRoles.map((role, i) => (
@@ -798,11 +728,10 @@ export function ReformationBoard({
       {inExchangePick && (
         <div className="rf-overlay">
           <div className="rf-overlay-panel">
-            <h2 className="rf-overlay-title">🔄 캐릭터 교환 — 유지할 카드 선택</h2>
+            <h2 className="rf-overlay-title">캐릭터 교환</h2>
             <p className="rf-overlay-sub">
-              {yourExchange.length}장 중 {keepCount}장을 남기고 나머지는 덱으로
-              반납합니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초`}
+              유지할 카드 {keepCount}장을 선택하세요
+              {game.endsAt > 0 && ` · ${remainSec}초`}
             </p>
             <div className="rf-overlay-cards wrap">
               {yourExchange.map((role, i) => (
@@ -826,7 +755,7 @@ export function ReformationBoard({
               }}
               disabled={submitted || keepIdx.length !== keepCount}
             >
-              {keepIdx.length}/{keepCount}장 선택 — 확정
+              확정
             </button>
           </div>
         </div>

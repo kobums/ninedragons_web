@@ -11,10 +11,10 @@
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .tc-waiting-title {
@@ -24,12 +24,14 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .tc-waiting-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .tc-join-form,
@@ -45,7 +47,7 @@
 
 .tc-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -53,18 +55,19 @@
 .tc-form-group input {
   width: 100%;
   box-sizing: border-box;
-  padding: var(--space-sm) 14px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
   color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
-.tc-primary-button {
+.tc-waiting-room .tc-primary-button {
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
@@ -72,17 +75,19 @@
   cursor: pointer;
 }
 
-.tc-primary-button:disabled {
-  background: var(--color-primary-disabled);
+.tc-waiting-room .tc-primary-button:disabled {
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .tc-ghost-button {
   padding: 11px;
-  border: 1px solid var(--color-hairline);
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -93,7 +98,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .tc-seat-item {
@@ -101,65 +106,59 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs);
-  padding: var(--space-sm) 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
   background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-  border-left-width: 4px;
   color: var(--color-ink);
   font-weight: 600;
-}
-
-.tc-seat-item.team02 {
-  border-left-color: var(--color-team-blue);
-}
-
-.tc-seat-item.team13 {
-  border-left-color: var(--color-team-red);
+  font-size: var(--text-body-sm);
 }
 
 .tc-seat-item.empty {
-  background: transparent;
-  border-style: dashed;
-  border-left-style: solid;
-}
-
-.tc-seat-team {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 700;
   color: var(--color-muted);
-  flex-shrink: 0;
-}
-
-.tc-seat-item.team02 .tc-seat-team {
-  color: var(--color-team-blue);
-}
-
-.tc-seat-item.team13 .tc-seat-team {
-  color: var(--color-team-red);
+  font-weight: 400;
+  border: 1px dashed var(--color-hairline);
+  background: transparent;
+  padding: 8px 14px;
+  font-size: var(--text-caption);
 }
 
 .tc-seat-name {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.tc-seat-empty-label {
-  color: var(--color-muted-soft);
-  font-weight: 400;
-  font-size: var(--text-body-sm);
+.tc-seat-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
 }
 
-.tc-crown,
-.tc-bot-mark {
-  font-size: var(--text-body-sm);
+/* 팀은 글자색으로만 구분한다 */
+.tc-seat-team {
+  font-size: var(--text-caption-uppercase);
+  font-weight: 600;
+}
+
+.tc-seat-item.team02 .tc-seat-team {
+  color: var(--color-team-blue-strong);
+}
+
+.tc-seat-item.team13 .tc-seat-team {
+  color: var(--color-team-red-strong);
 }
 
 .tc-dot {
   width: 9px;
   height: 9px;
   border-radius: var(--radius-full);
+  flex-shrink: 0;
 }
 
 .tc-dot.on {
@@ -174,6 +173,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 .tc-target-row {
@@ -185,7 +185,7 @@
 
 .tc-target-label {
   font-size: var(--text-body-sm);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-weight: 600;
 }
 
@@ -194,14 +194,17 @@
   gap: var(--space-xxs);
 }
 
+/* 목표 점수 선택지 — 흰 바탕 + 헤어라인, 고른 쪽은 파란 테두리 */
 .tc-target-option {
-  padding: var(--space-xs) var(--space-md);
+  min-height: 36px;
+  padding: 0 var(--space-md);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -209,21 +212,22 @@
   cursor: default;
 }
 
-.tc-target-option.active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+.tc-target-option:disabled:not(.active) {
+  opacity: 0.4;
 }
 
-.tc-bot-button {
-  padding: var(--space-sm);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+.tc-target-option.active {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
+}
+
+@media (max-width: 360px) {
+  .tc-waiting-room {
+    padding: var(--space-sm);
+  }
+
+  .tc-waiting-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }
 
 /* 입장·퇴장 토스트 (대기실 상단) */
@@ -241,9 +245,8 @@
 }
 
 .tc-waiting-toast {
-  background: var(--color-surface-dark);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);

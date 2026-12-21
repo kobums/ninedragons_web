@@ -161,11 +161,10 @@ export const EK_BOT_FILL_TARGET = 4;
 // 미리보기로 보는 장수
 export const EK_FUTURE_COUNT = 3;
 
-// 카드 표현 — 외부 에셋 없이 이모지 + 색 블록으로 그린다.
-// 이모지만으로는 구분이 어려우므로 한글 이름을 반드시 함께 보여주고,
-// 색은 CSS 의 .kind-* 클래스가 --ek-card-color 로 주입한다.
+// 카드 표현 — 그림 없이 이름 글자가 카드 얼굴이 된다.
+// 종류는 카드 면의 색으로 구분하고, 색은 CSS 의 .kind-* 클래스가
+// --card-color 로 넣는다.
 export interface EKCardMeta {
-  emoji: string;
   // 카드 앞면에 크게 쓰는 짧은 이름
   short: string;
   // 문장에 쓰는 정식 이름
@@ -176,82 +175,69 @@ export interface EKCardMeta {
 
 export const EK_CARDS: Record<EKCard, EKCardMeta> = {
   bomb: {
-    emoji: '💣',
     short: '폭탄',
     name: '폭탄 고양이',
-    effect: '해체 카드가 없으면 즉시 탈락',
+    effect: '해체가 없으면 탈락합니다',
   },
   defuse: {
-    emoji: '🛡',
     short: '해체',
     name: '해체',
-    effect: '폭탄을 막고 덱 아무 곳에 되꽂는다',
+    effect: '폭탄을 막고 덱에 되꽂습니다',
   },
   attack: {
-    emoji: '⚔️',
     short: '공격',
     name: '공격',
-    effect: '내 차례를 끝내고 다음 사람이 2번 (누적)',
+    effect: '차례를 끝내고 다음 사람이 2번 합니다',
   },
   skip: {
-    emoji: '⏭',
     short: '건너뛰기',
     name: '건너뛰기',
-    effect: '뽑지 않고 차례를 끝낸다',
+    effect: '뽑지 않고 차례를 끝냅니다',
   },
   favor: {
-    emoji: '🙏',
     short: '호의',
     name: '호의',
-    effect: '고른 상대가 카드 1장을 골라 준다',
+    effect: '고른 상대가 카드 1장을 골라 줍니다',
   },
   shuffle: {
-    emoji: '🔀',
     short: '섞기',
     name: '섞기',
-    effect: '덱을 섞는다',
+    effect: '덱을 섞습니다',
   },
   future: {
-    emoji: '🔮',
     short: '미리보기',
     name: '미리보기',
-    effect: '덱 맨 위 3장을 나만 본다',
+    effect: '덱 맨 위 3장을 나만 봅니다',
   },
   nope: {
-    emoji: '🚫',
     short: '안돼',
     name: '안돼',
-    effect: '남이 낸 기능 카드를 무효화한다',
+    effect: '남이 낸 기능 카드를 무효로 만듭니다',
   },
   taco: {
-    emoji: '🌮',
     short: '타코',
     name: '타코냥이',
-    effect: '같은 고양이 2장으로 카드 훔치기',
+    effect: '같은 고양이 2장으로 카드를 훔칩니다',
   },
   rainbow: {
-    emoji: '🌈',
     short: '무지개',
     name: '무지개냥이',
-    effect: '같은 고양이 2장으로 카드 훔치기',
+    effect: '같은 고양이 2장으로 카드를 훔칩니다',
   },
   beard: {
-    emoji: '😼',
     short: '수염',
     name: '수염냥이',
-    effect: '같은 고양이 2장으로 카드 훔치기',
+    effect: '같은 고양이 2장으로 카드를 훔칩니다',
   },
   potato: {
-    emoji: '🥔',
     short: '털감자',
     name: '털감자냥이',
-    effect: '같은 고양이 2장으로 카드 훔치기',
+    effect: '같은 고양이 2장으로 카드를 훔칩니다',
   },
   melon: {
-    emoji: '🍉',
     short: '수박',
     name: '수박냥이',
-    effect: '같은 고양이 2장으로 카드 훔치기',
+    effect: '같은 고양이 2장으로 카드를 훔칩니다',
   },
 };
 
@@ -277,10 +263,18 @@ export const EK_SOLO_PLAYABLE: readonly EKCard[] = [
 // 서버가 모르는 문자열을 보내도 화면이 깨지지 않게 한다
 export const ekIsCard = (kind: string): kind is EKCard => kind in EK_CARDS;
 
-export const ekCardMeta = (kind: string): EKCardMeta =>
-  ekIsCard(kind)
-    ? EK_CARDS[kind]
-    : { emoji: '❔', short: '카드', name: '카드', effect: '' };
+// 안돼 창의 pending.kind 는 카드가 아닌 행동명('pair')일 수도 있다
+const EK_PAIR_META: EKCardMeta = {
+  short: '훔치기',
+  name: '고양이 짝 훔치기',
+  effect: '대상 손패에서 무작위 1장을 가져옵니다',
+};
+
+export const ekCardMeta = (kind: string): EKCardMeta => {
+  if (ekIsCard(kind)) return EK_CARDS[kind];
+  if (kind === 'pair') return EK_PAIR_META;
+  return { short: '카드', name: '카드', effect: '' };
+};
 
 export const ekIsCat = (kind: string): boolean =>
   EK_CAT_KINDS.includes(kind as EKCard);

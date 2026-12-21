@@ -1,45 +1,22 @@
-/* 더 크루 대기실 — 우주선 콕핏 다크 셸 (tokens.css 토큰만 사용).
-   .cw-scope: 더 크루 전용 변수 오버라이드 — 값은 대부분 tokens.css 토큰 참조.
-   아발론의 카멜롯 밤 네이비를 선체 조명 결로 재매핑했다
-   (배경 = 깊은 우주 네이비, 무늬 4색 + 로켓 트럼프).
-
-   신규 hex 2개만 정의한다 — 4색 무늬가 다크 배경에서 서로 구분돼야 하는데
-   기존 토큰에 "분홍"과 "밝은 보라"에 해당하는 슬롯이 없다.
-   둘 다 기존 저채도 토큰(--sp-danger / --tc-special)의 다크 배경 밝힘 변주이며
-   CTA·라이트 서피스에는 쓰지 않는다. */
+/* 더 크루 대기실 (tokens.css 토큰만 사용).
+   .cw-scope: 더 크루 전용 변수 — 카드 무늬 4색 + 로켓 트럼프.
+   무늬 색은 카드 면에만 쓰고 틀(패널·버튼·배지)에는 쓰지 않는다.
+   흰 글자가 읽히도록 진한 값을 고른다 (대비 4.5:1 이상). */
 
 .cw-scope {
-  --cw-bg: var(--av-night);
-  --cw-bg-elevated: var(--av-night-elevated);
-  --cw-bg-soft: var(--av-night-soft);
-  --cw-fog: var(--av-mist);
+  --cw-bg: var(--color-canvas);
+  --cw-fog: var(--color-muted);
 
-  /* 무늬 4색 — 다크 배경 위 카드 식별용 */
-  --cw-blue: var(--sp-citizen);
-  --cw-blue-tint: var(--sp-citizen-tint);
-  --cw-green: var(--color-accent-teal);
-  --cw-green-tint: rgba(93, 184, 166, 0.16);
-  --cw-pink: #e08ab5; /* --sp-danger 계열의 분홍 변주 (신규) */
-  --cw-pink-tint: rgba(224, 138, 181, 0.16);
-  --cw-yellow: var(--sp-amber-strong);
-  --cw-yellow-tint: var(--sp-amber-tint);
-  /* 로켓 — 상시 트럼프. --tc-special 의 다크 배경 밝힘 (신규) */
-  --cw-rocket: #a98ad6;
-  --cw-rocket-tint: rgba(169, 138, 214, 0.18);
-
-  /* 상태 색 */
-  --cw-ok: var(--color-success);
-  --cw-ok-tint: rgba(93, 184, 114, 0.16);
-  --cw-danger: var(--sp-danger);
-  --cw-danger-tint: var(--sp-danger-tint);
-  --cw-gold: var(--av-gold-strong);
-  --cw-gold-tint: var(--av-gold-tint);
-
-  /* 패널 공통 */
-  --cw-panel: rgba(255, 255, 255, 0.05);
-  --cw-line: rgba(255, 255, 255, 0.12);
-  --cw-line-strong: rgba(255, 255, 255, 0.24);
-  --cw-well: rgba(0, 0, 0, 0.35);
+  /* 무늬 4색 — 카드 면 색 (흰 글자). 리드 무늬를 알리는 글자색으로도 쓴다 */
+  --cw-blue: var(--color-team-blue-strong);
+  --cw-green: var(--color-success-strong);
+  --cw-pink: #c2477f;
+  /* 노랑은 진하게 만들면 황토색이 돼서 밝은 면에 잉크 글자를 쓴다.
+     --cw-yellow 는 흰 바탕의 글자용이다 */
+  --cw-yellow-face: var(--st-clan-3);
+  --cw-yellow: var(--color-accent-amber-strong);
+  /* 로켓 — 상시 트럼프. 검은 면 */
+  --cw-rocket: var(--color-ink);
 }
 
 .cw-waiting {
@@ -47,19 +24,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--cw-bg-elevated) 0%,
-    var(--cw-bg) 100%
-  );
+  background: var(--cw-bg);
   padding: var(--space-lg);
 }
 
 .cw-waiting-container {
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
@@ -72,12 +44,12 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   word-break: keep-all;
 }
 
 .cw-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--cw-fog);
   font-size: var(--text-body-sm);
   word-break: keep-all;
@@ -106,21 +78,22 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--color-on-dark);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
+/* 주 버튼 — 대기실·통신 공개·결과 화면이 함께 쓴다 */
 .cw-primary-button {
   min-height: 44px;
   padding: 13px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -129,7 +102,7 @@
 }
 
 .cw-primary-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.03);
   color: var(--cw-fog);
   cursor: not-allowed;
 }
@@ -137,7 +110,7 @@
 .cw-ghost-button {
   min-height: 44px;
   padding: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--cw-fog);
@@ -166,8 +139,8 @@
   justify-content: space-between;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
@@ -175,7 +148,7 @@
 .cw-seat-item.empty {
   color: var(--cw-fog);
   font-weight: 400;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
   padding: 8px 14px;
@@ -190,10 +163,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cw-crown {
-  font-size: var(--text-body-sm);
 }
 
 .cw-dot {
@@ -218,24 +187,6 @@
   word-break: keep-all;
 }
 
-/* 임무 브리핑 — 협력 게임의 규칙 요약 */
-.cw-brief {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--cw-well);
-  border: 1px dashed var(--cw-blue);
-  color: var(--cw-fog);
-  font-size: var(--text-caption);
-  line-height: 1.6;
-  text-align: left;
-  word-break: keep-all;
-}
-
-.cw-brief strong {
-  color: var(--cw-gold);
-}
-
 @media (max-width: 360px) {
   .cw-waiting {
     padding: var(--space-sm);
@@ -246,7 +197,7 @@
   }
 }
 
-/* 탑승·퇴장 토스트 (대기실 상단) */
+/* 입장·퇴장 토스트 (대기실 상단) */
 .cw-waiting-toasts {
   position: fixed;
   top: 14px;
@@ -261,9 +212,8 @@
 }
 
 .cw-waiting-toast {
-  background: var(--cw-bg-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);

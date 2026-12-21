@@ -2,7 +2,6 @@ import type {
   KGGameOverPayload,
   KGGameState,
 } from '../../types/skullking';
-import { kgMaxRound } from '../../types/skullking';
 import './SkullKingGameOver.css';
 
 interface SkullKingGameOverProps {
@@ -23,7 +22,6 @@ export function SkullKingGameOver({
   onFindNewGame,
 }: SkullKingGameOverProps) {
   const players = game.players ?? [];
-  const maxRound = game.maxRound > 0 ? game.maxRound : kgMaxRound(players.length);
 
   // 총점 내림차순. 동점은 공동 순위로 묶는다.
   const ranked = [...players].sort((a, b) => b.score - a.score);
@@ -47,25 +45,18 @@ export function SkullKingGameOver({
 
   const title =
     winnerSeats.length > 1
-      ? '🏴‍☠️ 공동 우승'
+      ? `${winnerNames} 공동 승리`
       : winnerSeats.length === 1
-        ? `🏴‍☠️ ${winnerNames} 승리`
+        ? `${winnerNames} 승리`
         : '게임 종료';
 
   return (
     <div className="kg-scope kg-game-over">
       <div className="kg-game-over-container">
         <h1 className="kg-over-title">{title}</h1>
-        <p className="kg-over-message">
-          {result?.message ??
-            `${maxRound}라운드를 모두 마쳤습니다 — 총점 ${best}점`}
-        </p>
-        {winnerSeats.length > 1 && (
-          <p className="kg-over-reason">{winnerNames}님이 동점입니다</p>
-        )}
         {game.yourSeat >= 0 && (
-          <p className={`kg-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신이 이겼습니다' : '아쉽지만 다음 항해에…'}
+          <p className="kg-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -74,15 +65,15 @@ export function SkullKingGameOver({
           {ranked.map((p) => {
             const rank = rankOf(p.score);
             return (
-              <li
-                key={p.seat}
-                className={`kg-over-row ${winnerSet.has(p.seat) ? 'winner' : ''}`}
-              >
+              <li key={p.seat} className="kg-over-row">
                 <span className="kg-over-rank">{rank}위</span>
                 <span className="kg-over-name">
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="kg-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {winnerSet.has(p.seat) && <span className="ui-tag">승리</span>}
                 </span>
                 <span className="kg-over-score">{p.score}점</span>
               </li>
@@ -100,12 +91,12 @@ export function SkullKingGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="kg-primary-button"
+          className={roomCode ? 'kg-ghost-button' : 'kg-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

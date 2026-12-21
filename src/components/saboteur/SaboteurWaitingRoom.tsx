@@ -4,7 +4,6 @@ import {
   SB_BOT_FILL_TARGET,
   SB_MAX_PLAYERS,
   SB_MIN_PLAYERS,
-  SB_SABOTEUR_COUNT,
 } from '../../types/saboteur';
 import type { SBToast } from '../../hooks/useSaboteurGameState';
 import {
@@ -13,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SaboteurWaitingRoom.css';
 
 interface SaboteurWaitingRoomProps {
@@ -61,8 +61,12 @@ export function SaboteurWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, SB_MIN_PLAYERS - filled);
-  // 지금 인원으로 시작하면 파괴꾼이 몇 명인지 (전원 공개 정보)
-  const saboteurs = SB_SABOTEUR_COUNT[filled] ?? 0;
+  // 최대 10인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 5줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    SB_MAX_PLAYERS,
+    Math.max(filled + 1, SB_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="sb-scope sb-waiting">
@@ -83,7 +87,7 @@ export function SaboteurWaitingRoom({
       <div className="sb-waiting-container">
         <h1 className="sb-title">사보타지</h1>
         <p className="sb-subtitle">
-          ⛏ 갱도 정체 은닉 길 잇기 · 3~10인
+          {GAMES.saboteur.tag} · {GAMES.saboteur.players}
         </p>
 
         {!hasJoined ? (
@@ -100,7 +104,7 @@ export function SaboteurWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="sb" />
+            <RoomJoinControls join={roomJoin} idPrefix="sb" />
             <button
               type="submit"
               className="sb-primary-button"
@@ -116,23 +120,23 @@ export function SaboteurWaitingRoom({
           <p className="sb-waiting-hint">입장 중...</p>
         ) : (
           <div className="sb-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="sb-seat-list">
-              {Array.from({ length: SB_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="sb-seat-item">
                     <span className="sb-seat-item-name">
-                      {seat === hostSeat && <span className="sb-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`sb-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="sb-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -145,14 +149,6 @@ export function SaboteurWaitingRoom({
                 : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
-            {filled >= SB_MIN_PLAYERS && saboteurs > 0 && (
-              <p className="sb-pool-hint">
-                {filled}인 구성 — 💣 방해꾼 {saboteurs}명 · ⛏ 광부{' '}
-                {filled - saboteurs}명 (역할 풀에서 인원수만큼만 뽑으므로 실제
-                구성은 아무도 모릅니다)
-              </p>
-            )}
-
             {isHost ? (
               <div className="sb-host-actions">
                 <button
@@ -161,9 +157,7 @@ export function SaboteurWaitingRoom({
                   onClick={onStart}
                   disabled={filled < SB_MIN_PLAYERS}
                 >
-                  {filled < SB_MIN_PLAYERS
-                    ? `${SB_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < SB_BOT_FILL_TARGET && (
                   <button
@@ -171,14 +165,13 @@ export function SaboteurWaitingRoom({
                     className="sb-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({SB_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="sb-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

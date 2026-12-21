@@ -1,73 +1,103 @@
+/* 쿼리도 종료 화면 — 2인 게임 여덟 종이 같은 틀을 쓴다 */
+
 .qd-game-over {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 24px;
+  padding: var(--space-lg);
 }
 
 .qd-game-over .qd-over-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
+  box-sizing: border-box;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: 16px;
-  padding: 32px 28px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .qd-game-over .qd-over-title {
   margin: 0;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.qd-game-over .qd-over-reason {
-  margin: 0;
-  color: var(--color-body);
-  font-size: 15px;
+.qd-game-over .qd-over-result {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
+/* ---------- 버튼 ---------- */
+
+.qd-game-over .qd-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
 .qd-game-over .qd-action-button {
-  padding: 12px 28px;
+  padding: 13px;
+  min-height: var(--control-height);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: 16px;
+  font-size: var(--text-body-md);
   font-weight: 700;
   cursor: pointer;
-}
-
-.qd-game-over .qd-rematch-offer {
-  margin: 0;
-  color: var(--color-primary-active);
-  font-size: 14px;
-  font-weight: 700;
 }
 
 .qd-game-over .qd-action-button:disabled {
   background: var(--color-primary-disabled);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
-/* 재대결 가능 시간 카운트다운 문구 */
+/* 상대의 재대결 신청 알림 */
+.qd-game-over .qd-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
 .qd-game-over .qd-rematch-countdown {
-  margin: -6px 0 0;
+  margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .qd-game-over .qd-secondary-button {
-  padding: 11px 28px;
+  padding: 11px;
+  min-height: var(--control-height);
   border: 1px solid var(--color-hairline);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-body);
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
   cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .qd-game-over {
+    padding: var(--space-sm);
+  }
+
+  .qd-game-over .qd-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
 }

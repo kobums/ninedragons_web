@@ -237,20 +237,6 @@ export const BG_ROLE_NAME: Record<BGRole, string> = {
   renegade: '배신자',
 };
 
-export const BG_ROLE_ICON: Record<BGRole, string> = {
-  sheriff: '⭐',
-  deputy: '🎖️',
-  outlaw: '🐺',
-  renegade: '🃏',
-};
-
-export const BG_ROLE_GOAL: Record<BGRole, string> = {
-  sheriff: '무법자 전원과 배신자를 모두 제거하세요 (정체 공개 · 체력 +1)',
-  deputy: '보안관을 지켜 보안관이 이기게 하세요 (정체 비공개)',
-  outlaw: '보안관을 제거하세요 (정체 비공개)',
-  renegade: '마지막까지 혼자 살아남으세요 (정체 비공개)',
-};
-
 // 같은 편끼리 색을 묶는다 — 보안관·부관 / 무법자 / 배신자
 export const BG_ROLE_SIDE: Record<BGRole, 'law' | 'outlaw' | 'renegade'> = {
   sheriff: 'law',
@@ -264,29 +250,16 @@ export function bgRoleName(role: BGRole | string | undefined): string {
   return BG_ROLE_NAME[role as BGRole] ?? '비공개';
 }
 
-export function bgRoleIcon(role: BGRole | string | undefined): string {
-  if (!role) return '🎴';
-  return BG_ROLE_ICON[role as BGRole] ?? '🎴';
-}
-
-// 인원별 역할 구성 (대기실 안내용)
-export const BG_ROLE_SETUP: Record<number, string> = {
-  4: '보안관 1 · 무법자 2 · 배신자 1',
-  5: '보안관 1 · 부관 1 · 무법자 2 · 배신자 1',
-  6: '보안관 1 · 부관 1 · 무법자 3 · 배신자 1',
-  7: '보안관 1 · 부관 2 · 무법자 3 · 배신자 1',
-};
-
 // 승리 진영 문구
 export const BG_WINNER_LABEL: Record<string, string> = {
-  sheriff: '⭐ 보안관·부관 승리',
-  outlaw: '🐺 무법자 승리',
-  renegade: '🃏 배신자 승리',
+  sheriff: '보안관·부관 승리',
+  outlaw: '무법자 승리',
+  renegade: '배신자 승리',
 };
 
 // ---------- 카드 효과 표 ----------
-// 카드 종류가 많은 게임이라 이름·아이콘·색·효과·대상 규칙을 한 표에 모은다.
-// 화면(손패·장비·대응 창·잡화점·범례)은 전부 이 표만 읽는다.
+// 카드 종류가 많은 게임이라 이름·색·효과·대상 규칙을 한 표에 모은다.
+// 화면(손패·장비·대응 창·잡화점)은 전부 이 표만 읽는다.
 
 // 대상 선택 규칙
 export type BGTargetRule =
@@ -301,7 +274,6 @@ export type BGTargetRule =
 
 export interface BGCardInfo {
   name: string;
-  icon: string;
   color: BGCardColor;
   // 기본판 장수
   count: number;
@@ -317,7 +289,6 @@ export interface BGCardInfo {
 export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   bang: {
     name: '뱅!',
-    icon: '💥',
     color: 'brown',
     count: 25,
     desc: '사거리 안 1명을 쏩니다. 상대가 빗나감!을 내지 못하면 체력 −1. 한 차례에 1장(볼캐닉은 무제한)',
@@ -325,7 +296,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   miss: {
     name: '빗나감!',
-    icon: '💨',
     color: 'brown',
     count: 12,
     desc: '나를 향한 뱅!을 무효로 만듭니다 (대응 창에서만 냅니다)',
@@ -333,7 +303,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   beer: {
     name: '맥주',
-    icon: '🍺',
     color: 'brown',
     count: 6,
     desc: '체력 +1 (최대치까지). 2명만 남으면 효과가 없습니다',
@@ -341,7 +310,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   saloon: {
     name: '주점',
-    icon: '🍻',
     color: 'brown',
     count: 1,
     desc: '자신을 제외한 전원의 체력 +1',
@@ -349,7 +317,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   duel: {
     name: '결투',
-    icon: '⚔️',
     color: 'brown',
     count: 3,
     desc: '거리 무관 1명과 뱅!을 번갈아 냅니다. 먼저 못 내는 쪽이 체력 −1',
@@ -357,7 +324,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   gatling: {
     name: '기관총',
-    icon: '🔥',
     color: 'brown',
     count: 1,
     desc: '나머지 전원에게 뱅! (각자 빗나감!으로 막습니다)',
@@ -365,7 +331,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   indians: {
     name: '인디언!',
-    icon: '🏹',
     color: 'brown',
     count: 2,
     desc: '나머지 전원이 뱅! 1장을 버리거나 체력 −1',
@@ -373,7 +338,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   stagecoach: {
     name: '역마차',
-    icon: '🚚',
     color: 'brown',
     count: 2,
     desc: '카드 2장을 뽑습니다',
@@ -381,7 +345,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   wellsfargo: {
     name: '웰스파고',
-    icon: '📮',
     color: 'brown',
     count: 1,
     desc: '카드 3장을 뽑습니다',
@@ -389,7 +352,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   store: {
     name: '잡화점',
-    icon: '🏪',
     color: 'brown',
     count: 2,
     desc: '인원수만큼 카드를 공개해 차례로 1장씩 가져갑니다',
@@ -397,7 +359,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   catbalou: {
     name: '캣 벌로우',
-    icon: '🐈',
     color: 'brown',
     count: 4,
     desc: '거리 무관 1명의 카드 1장을 버리게 합니다',
@@ -406,7 +367,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   panic: {
     name: '강탈!',
-    icon: '✋',
     color: 'brown',
     count: 4,
     desc: '거리 1 이내 1명의 카드 1장을 뺏습니다',
@@ -415,7 +375,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   barrel: {
     name: '술통',
-    icon: '🛢️',
     color: 'blue',
     count: 2,
     desc: '뱅!을 받을 때 카드 1장을 뒤집어 ♥면 회피합니다',
@@ -423,7 +382,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   jail: {
     name: '감옥',
-    icon: '⛓️',
     color: 'blue',
     count: 3,
     desc: '남에게 걸어 둡니다. 그 사람 차례에 뒤집어 ♥면 탈출, 아니면 차례를 통째로 건너뜁니다',
@@ -431,7 +389,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   dynamite: {
     name: '다이너마이트',
-    icon: '🧨',
     color: 'blue',
     count: 1,
     desc: '내 차례 시작에 뒤집어 ♠2~9면 체력 −3, 아니면 왼쪽 사람에게 넘어갑니다',
@@ -439,7 +396,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   mustang: {
     name: '야생마',
-    icon: '🐎',
     color: 'blue',
     count: 2,
     desc: '남이 나를 볼 때 거리 +1',
@@ -447,7 +403,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   scope: {
     name: '조준경',
-    icon: '🔭',
     color: 'blue',
     count: 1,
     desc: '내가 남을 볼 때 거리 −1',
@@ -455,7 +410,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   schofield: {
     name: '스코필드',
-    icon: '🔫',
     color: 'blue',
     count: 3,
     desc: '무기 · 사거리 2',
@@ -464,7 +418,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   remington: {
     name: '레밍턴',
-    icon: '🔫',
     color: 'blue',
     count: 1,
     desc: '무기 · 사거리 3',
@@ -473,7 +426,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   carabine: {
     name: '카빈',
-    icon: '🔫',
     color: 'blue',
     count: 1,
     desc: '무기 · 사거리 4',
@@ -482,7 +434,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   winchester: {
     name: '윈체스터',
-    icon: '🔫',
     color: 'blue',
     count: 1,
     desc: '무기 · 사거리 5',
@@ -491,7 +442,6 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
   volcanic: {
     name: '볼캐닉',
-    icon: '🌋',
     color: 'blue',
     count: 2,
     desc: '무기 · 사거리 1 · 한 차례에 뱅!을 무제한으로 낼 수 있습니다',
@@ -500,39 +450,9 @@ export const BG_CARD_INFO: Record<BGCardKind, BGCardInfo> = {
   },
 };
 
-// 갈색 12종 · 파란색 10종 (대기실 범례 순서)
-export const BG_BROWN_KINDS: readonly BGCardKind[] = [
-  'bang',
-  'miss',
-  'beer',
-  'saloon',
-  'duel',
-  'gatling',
-  'indians',
-  'stagecoach',
-  'wellsfargo',
-  'store',
-  'catbalou',
-  'panic',
-];
-
-export const BG_BLUE_KINDS: readonly BGCardKind[] = [
-  'barrel',
-  'jail',
-  'dynamite',
-  'mustang',
-  'scope',
-  'schofield',
-  'remington',
-  'carabine',
-  'winchester',
-  'volcanic',
-];
-
 // 알 수 없는 kind 가 와도 화면이 깨지지 않게 방어한다
 const BG_UNKNOWN_CARD: BGCardInfo = {
   name: '알 수 없는 카드',
-  icon: '🎴',
   color: 'brown',
   count: 0,
   desc: '',
@@ -547,17 +467,13 @@ export function bgCardName(kind: BGCardKind | string): string {
   return bgCardInfo(kind).name;
 }
 
-export function bgCardIcon(kind: BGCardKind | string): string {
-  return bgCardInfo(kind).icon;
-}
-
 export function bgCardColor(kind: BGCardKind | string): BGCardColor {
   return bgCardInfo(kind).color;
 }
 
 export const BG_COLOR_LABEL: Record<BGCardColor, string> = {
-  brown: '갈색 · 즉시 사용',
-  blue: '파란색 · 장비',
+  brown: '즉시 사용',
+  blue: '장비',
 };
 
 // ---------- 무늬·숫자 ----------
@@ -673,7 +589,7 @@ export interface BGTargetCheck {
   reason: string;
 }
 
-// 거리 표시 문구 — 관전자·나 자신·탈락자는 숫자가 없다
+// 거리 표시 문구 — 나 자신·탈락자는 숫자가 없고, 관전자는 빈 문자열이다
 export function bgDistanceLabel(
   target: BGPlayerView,
   mySeat: number,
@@ -681,7 +597,7 @@ export function bgDistanceLabel(
   if (target.seat === mySeat) return '나';
   if (!target.alive) return '탈락';
   const d = target.distanceFromYou;
-  if (d === undefined || d < 0) return '—';
+  if (d === undefined || d < 0) return '';
   return `거리 ${d}`;
 }
 
@@ -704,7 +620,7 @@ export function bgBangCheck(
   ctx: BGShootContext,
 ): BGTargetCheck {
   if (ctx.mySeat < 0) {
-    return { ok: false, reason: '관전 중 — 행동할 수 없습니다' };
+    return { ok: false, reason: '관전 중에는 행동할 수 없습니다' };
   }
   if (target.seat === ctx.mySeat) {
     return { ok: false, reason: '자기 자신은 쏠 수 없습니다' };
@@ -723,12 +639,9 @@ export function bgBangCheck(
     return { ok: false, reason: '거리를 알 수 없습니다' };
   }
   if (d > ctx.range) {
-    return {
-      ok: false,
-      reason: `거리 ${d} — 내 무기 사거리 ${ctx.range} 밖`,
-    };
+    return { ok: false, reason: `사거리 ${ctx.range} 밖입니다` };
   }
-  return { ok: true, reason: `거리 ${d} ≤ 사거리 ${ctx.range} — 쏠 수 있습니다` };
+  return { ok: true, reason: '쏠 수 있습니다' };
 }
 
 // 강탈!·캣 벌로우·결투·감옥의 대상 판정
@@ -739,7 +652,7 @@ export function bgTargetCheck(
 ): BGTargetCheck {
   const info = bgCardInfo(kind);
   if (mySeat < 0) {
-    return { ok: false, reason: '관전 중 — 행동할 수 없습니다' };
+    return { ok: false, reason: '관전 중에는 행동할 수 없습니다' };
   }
   if (!target.alive) {
     return { ok: false, reason: '이미 탈락한 사람입니다' };
@@ -755,7 +668,7 @@ export function bgTargetCheck(
     if (d > BG_PANIC_RANGE) {
       return {
         ok: false,
-        reason: `거리 ${d} — 강탈!은 거리 ${BG_PANIC_RANGE} 이내만 노릴 수 있습니다`,
+        reason: `거리 ${BG_PANIC_RANGE} 이내만 노릴 수 있습니다`,
       };
     }
   }
@@ -775,14 +688,14 @@ export function bgTargetCheck(
   }
 
   if (kind === 'duel') {
-    return { ok: true, reason: '거리 무관 — 뱅!을 번갈아 냅니다' };
+    return { ok: true, reason: '뱅!을 번갈아 냅니다' };
   }
 
   if (info.rule === 'near') {
-    return { ok: true, reason: `거리 ${d} — 카드 1장을 뺏습니다` };
+    return { ok: true, reason: '카드 1장을 뺏습니다' };
   }
 
-  return { ok: true, reason: '거리 무관 — 카드 1장을 버리게 합니다' };
+  return { ok: true, reason: '카드 1장을 버리게 합니다' };
 }
 
 // 손패의 이 카드를 지금 낼 수 있는가 (차례 중 판정)
@@ -863,10 +776,7 @@ export function bgPlayCheck(
     }
     if (info.range !== undefined) {
       const now = bgWeaponRange(ctx.equipment);
-      return {
-        ok: true,
-        reason: `무기 교체 — 사거리 ${now} → ${info.range}`,
-      };
+      return { ok: true, reason: `사거리 ${now} → ${info.range}` };
     }
     return { ok: true, reason: '내 앞에 깔아 둡니다' };
   }
@@ -891,21 +801,18 @@ export function bgMustRespond(
   return pending.bySeat !== mySeat;
 }
 
-// 대응 창 제목 — "누가 무엇을 했는지"
+// 대응 창 제목 — "누가 무엇을 누구에게"
 export function bgPendingTitle(
   pending: BGPending,
   byName: string,
   targetName: string,
 ): string {
   const card = bgCardName(pending.kind);
-  const icon = bgCardIcon(pending.kind);
+  // 기관총·인디언!은 나머지 전원이 대상이라 대상 이름을 붙이지 않는다
   if (pending.kind === 'gatling' || pending.kind === 'indians') {
-    return `${icon} ${byName}님이 ${card}을(를) 썼습니다 — 나머지 전원 대응`;
+    return `${byName}님의 ${card}`;
   }
-  if (pending.kind === 'duel') {
-    return `${icon} ${byName}님이 ${targetName}님에게 ${card}을(를) 걸었습니다`;
-  }
-  return `${icon} ${byName}님이 ${targetName}님에게 ${card}을(를) 쐈습니다`;
+  return `${byName}님의 ${card} → ${targetName}님`;
 }
 
 // 대응 창 안내 — "무엇을 내야 하고, 못 내면 어떻게 되는지"

@@ -1,27 +1,23 @@
-/* 코드네임 대기실 — 첩보 차콜 다크 셸 + 적/청 팀 미리보기.
-   cn 스코프 변수는 CodenamesApp.css 의 .cn-app 에서 내려온다. */
+/* 코드네임 대기실 — 아발론 대기실과 같은 모양에 팀 미리보기를 이어 붙였다.
+   버튼·토스트·팀 글자(.cn-team)는 CodenamesApp.css 것을 쓴다. */
 
 .cn-waiting {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--cn-dark-elevated) 0%,
-    var(--cn-dark) 100%
-  );
+  background: var(--color-canvas);
   padding: var(--space-lg);
 }
 
 .cn-waiting-container {
   width: 100%;
-  max-width: 460px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  max-width: 420px;
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .cn-title {
@@ -30,17 +26,19 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .cn-subtitle {
-  margin: 0 0 var(--space-lg);
-  color: var(--cn-fog);
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .cn-join-form,
-.cn-lobby {
+.cn-seat-list-wrap {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -52,7 +50,7 @@
 
 .cn-form-group label {
   display: block;
-  color: var(--cn-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -62,51 +60,41 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--color-on-dark);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
-/* ---------- 팀·역할 미리보기 ---------- */
-
-.cn-team-preview {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.cn-host-actions {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-xs);
 }
 
+/* ---------- 팀 미리보기 (팀 제목 + 좌석 목록, 패널 바탕 없음) ---------- */
+
+.cn-team-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 .cn-team-panel {
-  border-radius: var(--radius-lg);
-  padding: 10px;
-  text-align: left;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.cn-team-panel.red {
-  background: var(--cn-red-tint);
-  border-color: var(--cn-red);
-}
-
-.cn-team-panel.blue {
-  background: var(--cn-blue-tint);
-  border-color: var(--cn-blue);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .cn-team-panel-title {
-  margin: 0 0 8px;
-  font-size: var(--text-body-sm);
-  font-weight: 800;
-  color: var(--color-on-dark);
-}
-
-.cn-team-empty {
   margin: 0;
-  color: var(--cn-fog);
-  font-size: var(--text-caption);
+  padding: 0 2px;
+  text-align: left;
+  font-size: var(--text-body-sm);
 }
 
-.cn-team-list {
+.cn-seat-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -115,54 +103,47 @@
   gap: var(--space-xxs);
 }
 
-.cn-team-member {
+.cn-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: var(--space-xs);
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
+  font-size: var(--text-body-sm);
+}
+
+.cn-seat-item.empty {
+  color: var(--color-muted);
+  font-weight: 400;
+  border: 1px dashed var(--color-hairline);
+  background: transparent;
+  justify-content: center;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
-.cn-member-name {
+.cn-seat-item-name {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 이름이 길면 이름만 줄이고 태그는 남긴다 */
+.cn-seat-item-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cn-member-side {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.cn-crown {
-  font-size: var(--text-caption);
-}
-
-.cn-role-chip {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--cn-fog);
-}
-
-.cn-role-chip.spymaster {
-  font-weight: 700;
-  color: var(--color-on-dark);
-}
-
 .cn-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: var(--radius-full);
   flex-shrink: 0;
 }
@@ -175,35 +156,19 @@
   background: var(--color-muted-soft);
 }
 
-.cn-preview-note {
-  margin: 0;
-  color: var(--cn-fog);
-  font-size: var(--text-caption);
-}
-
-.cn-host-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
 .cn-waiting-hint {
   margin: 0;
-  color: var(--cn-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 360px) {
   .cn-waiting {
     padding: var(--space-sm);
   }
 
   .cn-waiting-container {
     padding: var(--space-lg) var(--space-md);
-  }
-
-  /* 좁은 화면에서는 팀 패널을 위아래로 */
-  .cn-team-preview {
-    grid-template-columns: 1fr;
   }
 }

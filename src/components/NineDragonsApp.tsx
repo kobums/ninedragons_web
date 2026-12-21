@@ -101,6 +101,7 @@ export function NineDragonsApp({ onBack }: NineDragonsAppProps) {
           onJoinGame={handleJoinGame}
           isWaiting={gameState.isWaiting}
           hasJoined={gameState.yourColor !== null}
+          onBack={onBack}
         />
       )}
 

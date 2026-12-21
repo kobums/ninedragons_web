@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SetWaitingRoom.css';
 
 interface SetWaitingRoomProps {
@@ -59,6 +60,12 @@ export function SetWaitingRoom({
     : 0;
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
+  // 최대 8인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 4줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    SE_MAX_PLAYERS,
+    Math.max(filled + 1, SE_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="se-scope se-waiting">
@@ -79,7 +86,7 @@ export function SetWaitingRoom({
       <div className="se-waiting-container">
         <h1 className="se-title">세트</h1>
         <p className="se-subtitle">
-          🔺 차례 없는 선착순 패턴 찾기 · 1~{SE_MAX_PLAYERS}인
+          {GAMES.set.tag} · {GAMES.set.players}
         </p>
 
         {!hasJoined ? (
@@ -113,35 +120,22 @@ export function SetWaitingRoom({
         ) : (
           <div className="se-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
-
-            {/* 규칙 요약 — 차례가 없다는 점을 먼저 못 박는다 */}
-            <div className="se-rule-card">
-              <p className="se-rule-line">
-                네 속성(모양·색깔·개수·음영)이 각각 <strong>전부 같거나 전부
-                다른</strong> 카드 3장이 세트입니다
-              </p>
-              <p className="se-rule-line muted">
-                차례가 없습니다 — 먼저 찾아 탭한 사람이 가져갑니다.
-                성공 +1점, 헛짚으면 −1점에 5초 잠금.
-              </p>
-            </div>
-
             <ul className="se-seat-list">
-              {Array.from({ length: SE_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="se-seat-item">
                     <span className="se-seat-item-name">
-                      {seat === hostSeat && <span className="se-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`se-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="se-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -150,8 +144,8 @@ export function SetWaitingRoom({
             <p className="se-waiting-hint">
               {filled}/{SE_MAX_PLAYERS}명
               {filled < SE_MIN_PLAYERS
-                ? ' · 시작을 기다리는 중입니다'
-                : ' · 혼자서도 연습으로 시작할 수 있습니다'}
+                ? ' · 참가자를 기다리고 있습니다'
+                : ' · 호스트가 시작할 수 있습니다'}
             </p>
 
             {isHost ? (
@@ -170,14 +164,13 @@ export function SetWaitingRoom({
                     className="se-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="se-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

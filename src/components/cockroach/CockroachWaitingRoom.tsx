@@ -12,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './CockroachWaitingRoom.css';
 
 interface CockroachWaitingRoomProps {
@@ -79,7 +80,9 @@ export function CockroachWaitingRoom({
       )}
       <div className="cr-waiting-container">
         <h1 className="cr-title">바퀴벌레 포커</h1>
-        <p className="cr-subtitle">🪳 블러핑 카드 전달 · 3~6인</p>
+        <p className="cr-subtitle">
+          {GAMES.cockroach.tag} · {GAMES.cockroach.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="cr-join-form">
@@ -118,16 +121,16 @@ export function CockroachWaitingRoom({
                 return p ? (
                   <li key={seat} className="cr-seat-item">
                     <span className="cr-seat-item-name">
-                      {seat === hostSeat && <span className="cr-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`cr-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="cr-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,9 +151,7 @@ export function CockroachWaitingRoom({
                   onClick={onStart}
                   disabled={filled < CR_MIN_PLAYERS}
                 >
-                  {filled < CR_MIN_PLAYERS
-                    ? `${CR_MIN_PLAYERS}명 이상 모여야 합니다`
-                    : '게임 시작'}
+                  게임 시작
                 </button>
                 {filled < CR_BOT_FILL_TARGET && (
                   <button
@@ -158,14 +159,13 @@ export function CockroachWaitingRoom({
                     className="cr-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="cr-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

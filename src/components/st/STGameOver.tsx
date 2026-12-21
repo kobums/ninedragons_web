@@ -13,9 +13,9 @@ interface STGameOverProps {
 
 const REASON_LABELS: Record<STGameOverResult['reason'], string> = {
   five_stones: '돌 5개 획득',
-  three_adjacent: '나란히 붙은 돌 3개 획득',
+  three_adjacent: '이웃한 돌 3개 획득',
   stalemate: '더 둘 수 없어 돌 개수로 승부',
-  forfeit: '상대 몰수',
+  forfeit: '상대 이탈',
 };
 
 export function STGameOver({
@@ -34,59 +34,65 @@ export function STGameOver({
   const winnerName =
     result.winner === 'south' ? result.southName : result.northName;
 
-  const yourCount =
-    yourSide === 'north' ? result.northCount : result.southCount;
-  const oppCount = yourSide === 'north' ? result.southCount : result.northCount;
+  const sides: { side: STSide; name: string; count: number }[] = [
+    { side: 'south', name: result.southName, count: result.southCount },
+    { side: 'north', name: result.northName, count: result.northCount },
+  ];
+  // 내 줄을 위에 둔다
+  if (yourSide === 'north') sides.reverse();
 
   return (
     <div className="st-game-over">
-      <div className="st-game-over-container">
-        <span className="st-game-over-eyebrow">게임 종료</span>
-        <h1 className={`st-game-over-title${youWon ? ' win' : ''}`}>
-          {isDraw ? '무승부' : youWon ? '승리!' : '패배'}
-        </h1>
-        <p className="st-game-over-reason">
-          {isDraw ? REASON_LABELS[result.reason] : `${winnerName}님이 이겼습니다 — ${REASON_LABELS[result.reason]}`}
-        </p>
+      <div className="st-over-container">
+        <h1 className="st-over-title">{isDraw ? '무승부' : `${winnerName}님 승리`}</h1>
+        {!isDraw && yourSide !== null && (
+          <p className="st-over-result">{youWon ? '승리했습니다' : '패배했습니다'}</p>
+        )}
+        <p className="st-over-reason">{REASON_LABELS[result.reason]}</p>
 
-        <div className="st-game-over-score">
-          <div className="st-score-cell">
-            <span className="st-score-label">내 돌</span>
-            <span className="st-score-value">{yourCount}</span>
-          </div>
-          <span className="st-score-divider">:</span>
-          <div className="st-score-cell">
-            <span className="st-score-label">상대 돌</span>
-            <span className="st-score-value">{oppCount}</span>
-          </div>
+        <ul className="st-over-scores">
+          {sides.map((s) => (
+            <li key={s.side} className="st-over-score-row">
+              <span className="st-over-score-name">
+                <span className="st-over-score-name-text">
+                  {s.name}
+                  {yourSide === s.side && ' (나)'}
+                </span>
+                {result.winner === s.side && <span className="ui-tag">승리</span>}
+              </span>
+              <span className="st-over-score-value">돌 {s.count}개</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="st-over-actions">
+          {rematchOffered && !requested && !expired && (
+            <p className="st-rematch-offer">상대가 재대결을 신청했습니다</p>
+          )}
+          <button
+            type="button"
+            className="st-action-button"
+            disabled={requested || expired}
+            onClick={() => {
+              setRequested(true);
+              onRematch();
+            }}
+          >
+            {expired
+              ? '재대결 시간 만료'
+              : requested
+                ? '상대 수락 대기 중...'
+                : rematchOffered
+                  ? '재대결 수락'
+                  : '재대결 신청'}
+          </button>
+          {!expired && (
+            <p className="st-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
+          )}
+          <button type="button" className="st-secondary-button" onClick={onPlayAgain}>
+            새 게임 찾기
+          </button>
         </div>
-
-        {rematchOffered && !requested && !expired && (
-          <p className="st-rematch-offer">상대가 재대결을 원합니다!</p>
-        )}
-        <button
-          type="button"
-          className="st-action-button"
-          disabled={requested || expired}
-          onClick={() => {
-            setRequested(true);
-            onRematch();
-          }}
-        >
-          {expired
-            ? '재대결 시간 만료'
-            : requested
-              ? '상대 수락 대기 중...'
-              : rematchOffered
-                ? '🔁 재대결 수락'
-                : '🔁 재대결 신청'}
-        </button>
-        {!expired && (
-          <p className="st-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
-        )}
-        <button type="button" className="st-secondary-button" onClick={onPlayAgain}>
-          새 게임 찾기
-        </button>
       </div>
     </div>
   );

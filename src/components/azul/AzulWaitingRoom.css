@@ -1,7 +1,7 @@
-/* 아줄 대기실 — 크림 종이 결 (se-waiting 결, tokens.css 토큰만 사용).
+/* 아줄 대기실 (tokens.css 토큰만 사용).
    .az-scope: 아줄 전용 변수 오버라이드 — 값은 전부 tokens.css 토큰 참조.
-   타일 5색은 저채도 팔레트를 재매핑한다 (크림 캔버스 위 식별용이지
-   CTA·서피스로는 쓰지 않는다). 색약 대비는 색이 아니라 무늬 기호가 진다.
+   타일 5색은 저채도 팔레트를 재매핑한다 (흰 캔버스 위 식별용이지
+   CTA·서피스로는 쓰지 않는다). 색약 대비는 색이 아니라 무늬 도형이 진다.
 
    타일 프리미티브(.az-tile / .az-slot / .az-wall)도 여기서 정의한다 —
    보드·종료 화면이 함께 쓰는 공통 도형이라서다. */
@@ -15,14 +15,8 @@
   --az-cyan: var(--st-clan-5);
   /* 선 플레이어 마커 */
   --az-first: var(--color-primary);
-  /* 타일 위 무늬 기호 색 */
+  /* 타일 위 무늬 도형 색 */
   --az-glyph: var(--color-on-primary);
-  /* 빈 칸 */
-  --az-slot-bg: var(--color-surface-soft);
-  --az-slot-line: var(--color-hairline);
-  /* 정산 색 */
-  --az-gain: var(--color-success);
-  --az-loss: var(--color-error);
   /* 타일 크기 4단 */
   --az-size-xs: 11px;
   --az-size-sm: 18px;
@@ -32,37 +26,101 @@
 
 /* ---------- 타일 프리미티브 ---------- */
 
-/* 아줄레주 타일 한 장 — CSS 도형(둥근 사각형) + 색 + 무늬 기호.
-   색을 못 가려도 ◆ ● ▲ ■ ✦ 다섯 기호로 구분된다. */
-.az-tile {
+/* 타일·빈 칸의 기본 크기. 크기 클래스(.az-s-*)가 아래에서 덮어쓴다 */
+.az-tile,
+.az-slot {
   --az-tile-size: var(--az-size-md);
+}
+
+.az-s-xs {
+  --az-tile-size: var(--az-size-xs);
+}
+
+.az-s-sm {
+  --az-tile-size: var(--az-size-sm);
+}
+
+.az-s-md {
+  --az-tile-size: var(--az-size-md);
+}
+
+.az-s-lg {
+  --az-tile-size: var(--az-size-lg);
+}
+
+/* 아줄레주 타일 한 장 — 둥근 사각형 + 색 + 무늬 도형.
+   색을 못 가려도 마름모·원·세모·네모·별 다섯 도형으로 구분된다. */
+.az-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--az-tile-size);
   height: var(--az-tile-size);
   box-sizing: border-box;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
   background: var(--az-tile-bg, var(--color-muted-soft));
-  border: 1px solid rgba(20, 20, 19, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(0, 0, 0, 0.22);
   color: var(--az-glyph);
   line-height: 1;
   user-select: none;
 }
 
+/* 무늬 도형 — 글자가 아니라 CSS 로 그린다 */
 .az-glyph {
-  font-size: calc(var(--az-tile-size) * 0.56);
-  line-height: 1;
+  width: calc(var(--az-tile-size) * 0.42);
+  height: calc(var(--az-tile-size) * 0.42);
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* 파랑 = 마름모 */
+.az-t-blue .az-glyph {
+  transform: rotate(45deg) scale(0.86);
+}
+
+/* 노랑 = 원 */
+.az-t-yellow .az-glyph {
+  border-radius: var(--radius-full);
+}
+
+/* 빨강 = 세모 */
+.az-t-red .az-glyph {
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+
+/* 검정 = 네모 (기본 모양 그대로) */
+
+/* 하늘색 = 네 갈래 별 */
+.az-t-cyan .az-glyph {
+  width: calc(var(--az-tile-size) * 0.56);
+  height: calc(var(--az-tile-size) * 0.56);
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+}
+
+/* 선 플레이어 마커 = 숫자 1 */
+.az-t-first .az-glyph {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: calc(var(--az-tile-size) * 0.6);
   font-weight: 700;
+  line-height: 1;
 }
 
 /* 미리보기 타일 — 아직 놓이지 않았음을 반투명 + 점선으로 알린다 */
 .az-tile.ghost {
   opacity: 0.42;
   border-style: dashed;
-  box-shadow: none;
 }
 
 .az-t-blue {
@@ -89,33 +147,16 @@
   --az-tile-bg: var(--az-first);
 }
 
-.az-s-xs {
-  --az-tile-size: var(--az-size-xs);
-}
-
-.az-s-sm {
-  --az-tile-size: var(--az-size-sm);
-}
-
-.az-s-md {
-  --az-tile-size: var(--az-size-md);
-}
-
-.az-s-lg {
-  --az-tile-size: var(--az-size-lg);
-}
-
 /* 빈 칸 — 타일과 같은 크기의 자리만 잡는다 */
 .az-slot {
-  --az-tile-size: var(--az-size-md);
   display: inline-block;
   width: var(--az-tile-size);
   height: var(--az-tile-size);
   box-sizing: border-box;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
-  background: var(--az-slot-bg);
-  border: 1px dashed var(--az-slot-line);
+  background: var(--color-canvas);
+  border: 1px dashed var(--color-hairline);
 }
 
 /* 벽 5×5 — 빈 칸에도 그 자리 색을 흐릿하게 새겨 둔다 */
@@ -132,11 +173,12 @@
 
 .az-wall-cell {
   display: inline-flex;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
+/* 이번 수로 채워질 벽 칸 */
 .az-wall-cell.target {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-primary-focus);
   outline-offset: 1px;
 }
 
@@ -153,9 +195,8 @@
 
 .az-waiting-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
@@ -169,10 +210,11 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .az-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-body-sm);
   word-break: keep-all;
@@ -191,7 +233,7 @@
 
 .az-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -211,16 +253,12 @@
   min-height: 44px;
   padding: 13px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.az-primary-button:not(:disabled):active {
-  background: var(--color-primary-active);
 }
 
 .az-primary-button:disabled {
@@ -235,7 +273,7 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -246,84 +284,34 @@
   gap: var(--space-xs);
 }
 
-/* 규칙 요약 카드 */
-.az-rule-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  text-align: left;
-}
-
-.az-rule-line {
-  margin: 0;
-  color: var(--color-body);
-  font-size: var(--text-caption);
-  line-height: 1.55;
-  word-break: keep-all;
-}
-
-.az-rule-line strong {
-  color: var(--color-ink);
-  font-weight: 800;
-}
-
-.az-rule-line.muted {
-  color: var(--color-muted);
-}
-
-/* 색 범례 — 색약 대비 기호를 미리 익히게 한다 */
-.az-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-}
-
-.az-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.az-legend-label {
-  color: var(--color-body);
-  font-size: var(--text-caption);
-}
-
 .az-seat-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .az-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .az-seat-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
@@ -335,10 +323,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.az-crown {
-  font-size: var(--text-body-sm);
 }
 
 .az-dot {
@@ -388,12 +372,10 @@
 }
 
 .az-waiting-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }

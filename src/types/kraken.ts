@@ -162,23 +162,11 @@ export const KR_ROLE_LABEL: Record<Exclude<KRRole, ''>, string> = {
   skeleton: '해골',
 };
 
-// 역할 아이콘 — 탐험대 🗺 / 해골 💀
-export const KR_ROLE_ICON: Record<Exclude<KRRole, ''>, string> = {
-  expedition: '🗺',
-  skeleton: '💀',
-};
-
+// 카드 이름 — 카드 얼굴에 그대로 쓴다
 export const KR_CARD_LABEL: Record<KRCard, string> = {
   treasure: '보물',
   kraken: '크라켄',
   blank: '꽝',
-};
-
-// 카드 아이콘 — 보물 💎 / 크라켄 🐙 / 꽝 ⬜
-export const KR_CARD_ICON: Record<KRCard, string> = {
-  treasure: '💎',
-  kraken: '🐙',
-  blank: '⬜',
 };
 
 // 라운드별 배분 장수 — 라운드 r 에 각자 (6-r)장

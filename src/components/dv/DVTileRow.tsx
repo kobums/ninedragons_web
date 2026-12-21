@@ -5,6 +5,8 @@ interface DVTileRowProps {
   player: DVPlayerView;
   isYou: boolean;
   isCurrent: boolean;
+  // 종료 화면에서 승자 표시
+  isWinner?: boolean;
   // 추리 대상 선택 모드: 비공개 타일만 탭 가능
   selectable?: boolean;
   selectedIndex?: number | null;
@@ -14,7 +16,7 @@ interface DVTileRowProps {
   onInsertAt?: (position: number) => void;
 }
 
-// 타일 앞면 표기: 값이 보이면 숫자 또는 조커(-), 안 보이면 빈 뒷면
+// 타일 앞면 표기: 값이 보이면 숫자 또는 조커(★), 안 보이면 빈 뒷면
 function tileFace(tile: DVTileView): string {
   if (tile.value === undefined) return '';
   return tile.joker ? '★' : String(tile.value);
@@ -52,6 +54,7 @@ export function DVTileRow({
   player,
   isYou,
   isCurrent,
+  isWinner,
   selectable,
   selectedIndex,
   onSelectTile,
@@ -73,10 +76,10 @@ export function DVTileRow({
           {player.name}
           {isYou && ' (나)'}
         </span>
-        {isCurrent && <span className="dv-turn-badge">차례</span>}
-        {player.eliminated && <span className="dv-out-badge">탈락</span>}
+        {isWinner && <span className="ui-tag">승리</span>}
+        {player.eliminated && <span className="ui-tag">탈락</span>}
         {!player.connected && !player.eliminated && (
-          <span className="dv-offline-badge">연결 끊김</span>
+          <span className="ui-tag">끊김</span>
         )}
       </div>
       <div className="dv-tiles">

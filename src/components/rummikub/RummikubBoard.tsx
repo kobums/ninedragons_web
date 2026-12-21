@@ -26,10 +26,8 @@ import type {
 import {
   RU_COLORS,
   RU_MELD_MIN,
-  RU_MIN_SET,
   ruBoardValid,
   ruCanonicalOrder,
-  ruColorMark,
   ruIsJoker,
   ruRackSortKey,
   ruSetScore,
@@ -51,7 +49,8 @@ interface RummikubBoardProps {
 }
 
 // ---------- 타일 표기 ----------
-// 색만으로 구분되지 않게 기호(◆●■▲)를 병기하고, 숫자 글꼴 색을 타일 색으로.
+// 색만으로 구분되지 않게 색마다 다른 도형을 병기하고, 숫자 글꼴 색을 타일 색으로.
+// 도형은 색 슬롯 클래스를 보고 CSS 가 그린다(RummikubBoard.css 의 .ru-tile-mark).
 // 검정·주황은 명도로도 갈린다(RummikubApp.css 참고).
 
 // 색 슬롯 클래스 — 모르는 색이 와도 무채색으로 안전하게 떨어진다
@@ -94,9 +93,7 @@ export function RummikubTile({
 
   const face = (
     <>
-      <span className="ru-tile-mark" aria-hidden="true">
-        {joker ? '🃏' : ruColorMark(tile.color)}
-      </span>
+      <span className="ru-tile-mark" aria-hidden="true" />
       <span className="ru-tile-num">
         {joker ? (tile.standsFor ?? 0) > 0 ? tile.standsFor : '조커' : tile.num}
       </span>
@@ -120,7 +117,7 @@ export function RummikubTile({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      aria-label={`${ruTileLabel(tile)}${selected ? ' — 선택됨' : ''}`}
+      aria-label={`${ruTileLabel(tile)}${selected ? ', 선택됨' : ''}`}
       title={ruTileLabel(tile)}
     >
       {face}
@@ -271,9 +268,9 @@ function toastText(event: RUEvent, game: RUGameState): string {
     case 'rejected':
       return '확정이 거부되어 차례 시작 상태로 되돌렸습니다';
     case 'pool_empty':
-      return '🁢 타일더미가 떨어졌습니다';
+      return '타일더미가 떨어졌습니다';
     case 'auto_action':
-      return '⏳ 시간 초과 — 자동으로 타일을 가져가고 차례를 넘겼습니다';
+      return '시간 초과로 타일을 가져가고 차례를 넘겼습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -406,22 +403,18 @@ export function RummikubBoard({
   // 확정을 막는 이유들 — 사용자가 무엇이 모자란지 늘 알 수 있게 나열한다
   const blockers: string[] = [];
   if (freshKeys.size === 0) {
-    blockers.push('내 타일이 최소 1개는 새로 나가야 합니다');
+    blockers.push('내 타일을 1개 이상 내야 합니다');
   }
   if (!tableValid) {
-    blockers.push(
-      `유효하지 않은 세트가 ${invalidSets.length}개 있습니다 (붉게 표시된 세트)`,
-    );
+    blockers.push(`유효하지 않은 세트가 ${invalidSets.length}개 있습니다`);
   }
   if (!melded) {
     if (manipulated) {
-      blockers.push(
-        '등록하는 차례에는 숫자조합을 할 수 없습니다 — 테이블 위 타일은 그대로 두세요',
-      );
+      blockers.push('등록하는 차례에는 숫자조합을 할 수 없습니다');
     }
     if (meldScore < RU_MELD_MIN) {
       blockers.push(
-        `등록에는 ${RU_MELD_MIN}점 이상이 필요합니다 (지금 ${meldScore}점)`,
+        `등록에는 ${RU_MELD_MIN}점 이상이 필요합니다. 지금 ${meldScore}점입니다.`,
       );
     }
   }
@@ -524,23 +517,24 @@ export function RummikubBoard({
 
   const headline = (() => {
     if (game.phase === 'game_over') return '게임이 끝났습니다';
-    if (isSpectator) return `${nameOf(game.currentSeat)}님의 차례`;
-    if (isMyTurn) {
-      return melded
-        ? '🁢 내 차례 — 타일을 내려놓거나 숫자조합을 하세요'
-        : `🁢 내 차례 — 등록(${RU_MELD_MIN}점 이상)을 노리세요`;
-    }
+    if (isMyTurn) return '내 차례입니다';
     return `${nameOf(game.currentSeat)}님의 차례`;
   })();
 
+  // 지금 할 일 한 가지. 내 차례가 아니면 비운다.
   const subline = (() => {
-    if (isSpectator) return '관전 중 — 행동할 수 없습니다';
-    if (!isMyTurn) return '받침대를 정리하며 다음 수를 계산해 두세요';
-    if (!melded) {
-      return '등록은 내 타일만으로 — 테이블 위 타일과 섞을 수 없고, 등록한 차례에는 숫자조합을 할 수 없습니다';
-    }
-    return '테이블 위 타일도 옮길 수 있습니다 — 차례가 끝날 때 모든 세트가 유효하면 됩니다';
+    if (isSpectator) return '관전 중입니다';
+    if (!isMyTurn || game.phase !== 'turn') return '';
+    if (!melded) return `내 타일만으로 ${RU_MELD_MIN}점 이상을 등록하세요`;
+    return '타일을 내려놓거나 숫자조합을 하세요';
   })();
+
+  // 서버 문구가 이름으로 시작하면 이름을 한 번 더 붙이지 않는다
+  const lastActionText = game.lastAction
+    ? game.lastAction.message.includes(game.lastAction.name)
+      ? game.lastAction.message
+      : `${game.lastAction.name}: ${game.lastAction.message}`
+    : '';
 
   const selectedCount = selected.length;
 
@@ -554,35 +548,23 @@ export function RummikubBoard({
         ))}
       </div>
 
-      {/* 상단 — 차례 · 타일더미 잔량 · ⏱ · 내 등록 여부 */}
-      <div className={`ru-status-bar ${isMyTurn ? 'mine' : ''}`}>
-        <div className="ru-status-row">
-          <span className="ru-status-chip">🁢 타일더미 {poolLeft}개</span>
-          {!isSpectator && (
-            <span className={`ru-status-chip meld ${melded ? 'done' : 'todo'}`}>
-              {melded
-                ? '✔ 등록 완료'
-                : `미등록 — ${RU_MELD_MIN}점 필요`}
-            </span>
-          )}
+      {/* 상단 — 차례 · 할 일 · 타일더미 잔량 · 내 등록 여부 · 남은 시간 */}
+      <div className="ru-status-bar">
+        <span className="ru-status-title">{headline}</span>
+        {subline && <span className="ru-status-sub">{subline}</span>}
+        <span className="ru-status-meta">
+          <span>타일더미 {poolLeft}개</span>
+          {!isSpectator && <span>{melded ? '등록 완료' : '미등록'}</span>}
           {game.endsAt > 0 && (
             <span className={`ru-timer ${remaining <= 15_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
+              {clock(remaining)}
             </span>
           )}
-        </div>
-        <span className="ru-status-title">{headline}</span>
-        <span className="ru-status-sub">{subline}</span>
-        {game.lastAction && (
-          <span className="ru-last-action">
-            직전 — {game.lastAction.name}: {game.lastAction.message}
-          </span>
+        </span>
+        {lastActionText && (
+          <span className="ru-last-action">{lastActionText}</span>
         )}
       </div>
-
-      {isSpectator && (
-        <div className="ru-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
 
       {/* 참가자 띠 — 남은 타일 수 · 등록 여부 · 점수 */}
       <div className="ru-score-strip">
@@ -592,40 +574,34 @@ export function RummikubBoard({
             className={[
               'ru-score-pill',
               p.seat === game.currentSeat ? 'active' : '',
-              p.seat === game.yourSeat ? 'me' : '',
             ]
               .filter(Boolean)
               .join(' ')}
           >
             <span className="ru-score-name">
-              {p.seat === game.currentSeat && '▶ '}
-              {p.name}
-              {p.seat === game.yourSeat && ' (나)'}
-              {p.bot && ' 🤖'}
-              {!p.connected && !p.bot && ' ⚠'}
+              <span className="ru-score-name-text">
+                {p.name}
+                {p.seat === game.yourSeat && ' (나)'}
+              </span>
+              {p.bot && <span className="ui-tag">봇</span>}
+              {!p.connected && !p.bot && (
+                <span className="ui-tag">연결 끊김</span>
+              )}
             </span>
             <span className="ru-score-meta">
-              <span className="ru-score-count">🁢 {p.rackCount}</span>
-              <span className={`ru-score-meld ${p.melded ? 'done' : ''}`}>
-                {p.melded ? '등록✔' : '미등록'}
-              </span>
+              <span>타일 {p.rackCount}개</span>
+              <span>{p.melded ? '등록' : '미등록'}</span>
               <span className="ru-score-value">{p.score}점</span>
             </span>
           </span>
         ))}
       </div>
 
-      {/* ★ 테이블 — 세트 경계가 명확해야 한다 ★ */}
+      {/* 테이블 — 세트마다 한 칸. 유효하지 않은 세트는 확정 전에 알린다 */}
       <section className="ru-section">
-        <div className="ru-section-head">
-          <span className="ru-section-title">
-            테이블 · 세트 {arrangement.sets.length}개
-          </span>
-          <span className="ru-section-note">
-            그룹 = 색이 다른 같은 숫자 3~4개 · 연속 = 같은 색으로 이어지는{' '}
-            {RU_MIN_SET}개 이상
-          </span>
-        </div>
+        <span className="ru-section-title">
+          테이블 · 세트 {arrangement.sets.length}개
+        </span>
 
         <div className="ru-table">
           {arrangement.sets.map((set) => {
@@ -633,14 +609,7 @@ export function RummikubBoard({
             return (
               <div
                 key={set.key}
-                className={[
-                  'ru-set',
-                  check.ok ? 'valid' : 'invalid',
-                  set.isNew ? 'new' : '',
-                  set.changed && !set.isNew ? 'changed' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`ru-set ${check.ok ? 'valid' : 'invalid'}`}
               >
                 <div className="ru-set-tiles">
                   {(check.ok ? ruCanonicalOrder(set.tiles) : set.tiles).map(
@@ -662,8 +631,8 @@ export function RummikubBoard({
                 <div className="ru-set-foot">
                   <span className={`ru-set-state ${check.ok ? 'ok' : 'bad'}`}>
                     {check.ok
-                      ? `✔ ${check.reason} · ${ruSetScore(set.tiles)}점`
-                      : `✕ ${check.reason}`}
+                      ? `${check.reason} · ${ruSetScore(set.tiles)}점`
+                      : check.reason}
                   </span>
                   {canAct && selectedCount > 0 && (
                     <button
@@ -671,7 +640,7 @@ export function RummikubBoard({
                       className="ru-drop-button"
                       onClick={() => placeSelected(set.key)}
                     >
-                      여기에 놓기 ({selectedCount})
+                      여기에 놓기
                     </button>
                   )}
                 </div>
@@ -680,9 +649,7 @@ export function RummikubBoard({
           })}
 
           {arrangement.sets.length === 0 && (
-            <span className="ru-row-empty">
-              아직 테이블에 놓인 세트가 없습니다
-            </span>
+            <span className="ru-row-empty">비어 있습니다</span>
           )}
 
           {canAct && (
@@ -692,41 +659,36 @@ export function RummikubBoard({
               onClick={placeSelectedInNewSet}
               disabled={selectedCount === 0}
             >
-              ➕ 선택한 타일로 새 세트 만들기
-              {selectedCount > 0 ? ` (${selectedCount}개)` : ''}
+              새 세트 만들기
             </button>
           )}
         </div>
       </section>
 
-      {/* 내 받침대 — 나만 볼 수 있습니다 */}
+      {/* 내 받침대 — 나만 볼 수 있다 */}
       {!isSpectator && (
         <section className="ru-section ru-my-rack">
           <div className="ru-section-head">
-            <span className="ru-section-title">
-              내 받침대 {rack.length}개
-            </span>
-            <span className="ru-section-note">나만 볼 수 있습니다</span>
-          </div>
-
-          <div className="ru-rack-sort" role="group" aria-label="받침대 정렬">
-            {(
-              [
-                ['none', '받은 순'],
-                ['color', '색순'],
-                ['num', '숫자순'],
-              ] as const
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className={`ru-sort-option ${rackSort === mode ? 'active' : ''}`}
-                aria-pressed={rackSort === mode}
-                onClick={() => setRackSort(mode)}
-              >
-                {label}
-              </button>
-            ))}
+            <span className="ru-section-title">내 받침대 {rack.length}개</span>
+            <div className="ru-rack-sort" role="group" aria-label="받침대 정렬">
+              {(
+                [
+                  ['none', '받은 순'],
+                  ['color', '색순'],
+                  ['num', '숫자순'],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`ru-sort-option ${rackSort === mode ? 'active' : ''}`}
+                  aria-pressed={rackSort === mode}
+                  onClick={() => setRackSort(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="ru-rack">
@@ -743,74 +705,58 @@ export function RummikubBoard({
               );
             })}
             {rack.length === 0 && (
-              <span className="ru-row-empty">받침대가 비었습니다 🎉</span>
+              <span className="ru-row-empty">받침대가 비었습니다</span>
             )}
           </div>
-
-          {canAct && (
-            <p className="ru-rack-hint">
-              타일을 탭해 고른 뒤 세트의 <b>여기에 놓기</b> 를 누르거나{' '}
-              <b>새 세트 만들기</b> 를 누르세요. 테이블 위 타일도 골라서 옮길 수
-              있습니다(숫자조합).
-            </p>
-          )}
         </section>
       )}
 
-      {/* 선택 상태 띠 */}
-      {canAct && selectedCount > 0 && (
-        <div className="ru-select-bar">
-          <span className="ru-select-text">
-            🖐 {selectedCount}개 선택됨 — 놓을 곳을 고르세요
-          </span>
-          <div className="ru-select-buttons">
-            <button
-              type="button"
-              className="ru-ghost-button"
-              onClick={returnSelectedToRack}
-              disabled={!returnable}
-              title={
-                returnable
-                  ? '이번 차례에 내려놓은 내 타일을 받침대로 되돌립니다'
-                  : '테이블에 원래 있던 타일은 받침대로 가져올 수 없습니다'
-              }
-            >
-              받침대로
-            </button>
-            <button
-              type="button"
-              className="ru-ghost-button"
-              onClick={() => setSelected([])}
-            >
-              선택 해제
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 하단 행동 바 — 확정 / 가져오기 / 되돌리기 */}
+      {/* 하단 행동 바 — 선택 상태 · 확정 / 가져오기 / 되돌리기 */}
       {!isSpectator && isMyTurn && game.phase === 'turn' && (
         <div className="ru-action-bar">
-          <span className="ru-action-text">
-            {dirty
-              ? `이번 차례에 내 타일 ${freshKeys.size}개를 냈습니다${
-                  manipulated ? ' · 숫자조합 진행 중' : ''
-                }`
-              : '아직 아무것도 놓지 않았습니다'}
-          </span>
+          {canAct && selectedCount > 0 ? (
+            <div className="ru-select-row">
+              <span className="ru-action-text">{selectedCount}개 선택</span>
+              <div className="ru-select-buttons">
+                <button
+                  type="button"
+                  className="ru-ghost-button"
+                  onClick={returnSelectedToRack}
+                  disabled={!returnable}
+                  title={
+                    returnable
+                      ? '이번 차례에 내려놓은 내 타일을 받침대로 되돌립니다'
+                      : '테이블에 원래 있던 타일은 받침대로 가져올 수 없습니다'
+                  }
+                >
+                  받침대로
+                </button>
+                <button
+                  type="button"
+                  className="ru-ghost-button"
+                  onClick={() => setSelected([])}
+                >
+                  선택 해제
+                </button>
+              </div>
+            </div>
+          ) : (
+            <span className="ru-action-text">
+              {dirty
+                ? `내 타일 ${freshKeys.size}개를 냈습니다${
+                    manipulated ? ' · 숫자조합 중' : ''
+                  }`
+                : '타일을 고른 뒤 놓을 곳을 누르세요'}
+            </span>
+          )}
 
           {blockers.length > 0 && dirty && (
             <ul className="ru-blockers">
               {blockers.map((reason) => (
-                <li key={reason}>⚠ {reason}</li>
+                <li key={reason}>{reason}</li>
               ))}
             </ul>
           )}
-
-          <span className="ru-action-warn">
-            확정하면 테이블 전체가 서버로 갑니다 — 서버가 거부하면{' '}
-            <b>차례 시작 상태로 통째로 되돌아갑니다</b>
-          </span>
 
           <div className="ru-action-buttons">
             <button
@@ -819,7 +765,7 @@ export function RummikubBoard({
               onClick={handleCommit}
               disabled={!canCommit}
             >
-              확정하기
+              확정
             </button>
             <button
               type="button"

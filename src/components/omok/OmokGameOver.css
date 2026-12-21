@@ -1,86 +1,131 @@
+/* 오목 종료 화면 — 2인 게임 여덟 종이 같은 틀을 쓴다 */
+
 .omok-game-over {
   min-height: 100vh;
   display: flex;
+  align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: 56px 12px 28px;
-  box-sizing: border-box;
-}
-
-/* 마지막 국면(승리 5목 하이라이트) + 결과 카드 세로 배치 */
-.omok-game-over .omok-over-layout {
-  width: 100%;
-  max-width: 440px;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  padding: var(--space-lg);
 }
 
 .omok-game-over .omok-over-container {
   width: 100%;
+  max-width: 420px;
   box-sizing: border-box;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: 16px;
-  padding: 28px 24px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .omok-game-over .omok-over-title {
   margin: 0;
-  font-size: 32px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.omok-game-over .omok-over-reason {
-  margin: 0;
-  color: var(--color-body);
-  font-size: 15px;
+.omok-game-over .omok-over-result {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
-.omok-game-over .omok-rematch-offer {
-  margin: 0;
-  color: var(--color-primary-active);
-  font-size: 14px;
-  font-weight: 700;
+/* ---------- 버튼 ---------- */
+
+.omok-game-over .omok-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
 }
 
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
 .omok-game-over .omok-action-button {
-  padding: 12px 28px;
+  padding: 13px;
+  min-height: var(--control-height);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: 16px;
+  font-size: var(--text-body-md);
   font-weight: 700;
   cursor: pointer;
 }
 
 .omok-game-over .omok-action-button:disabled {
   background: var(--color-primary-disabled);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
-/* 재대결 가능 시간 카운트다운 문구 */
+/* 상대의 재대결 신청 알림 */
+.omok-game-over .omok-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
 .omok-game-over .omok-rematch-countdown {
-  margin: -6px 0 0;
+  margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .omok-game-over .omok-secondary-button {
-  padding: 11px 28px;
+  padding: 11px;
+  min-height: var(--control-height);
   border: 1px solid var(--color-hairline);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-body);
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
   cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .omok-game-over {
+    padding: var(--space-sm);
+  }
+
+  .omok-game-over .omok-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+.omok-game-over .omok-over-reason {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* 마지막 국면(승리 5목 표시) 아래에 결과 카드를 둔다 */
+.omok-game-over {
+  padding: 56px var(--space-sm) 28px;
+  box-sizing: border-box;
+}
+
+.omok-game-over .omok-over-layout {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.omok-game-over .omok-over-container {
+  max-width: 440px;
+  padding: var(--space-lg) 28px;
 }
 
 @media (max-width: 340px) {

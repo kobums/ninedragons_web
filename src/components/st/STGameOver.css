@@ -1,6 +1,4 @@
-/* =============================================================
-   Schotten Totten game over — scoped to .st-game-over.
-   ============================================================= */
+/* 쇼텐토텐 종료 화면 — 2인 게임 여덟 종이 같은 틀을 쓴다 */
 
 .st-game-over {
   min-height: 100vh;
@@ -8,123 +6,147 @@
   align-items: center;
   justify-content: center;
   background: var(--color-canvas);
-  padding: var(--space-xl) var(--space-lg);
+  padding: var(--space-lg);
 }
 
-.st-game-over .st-game-over-container {
+.st-game-over .st-over-container {
   width: 100%;
   max-width: 420px;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) 28px;
   text-align: center;
 }
 
-.st-game-over .st-game-over-eyebrow {
-  display: block;
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: var(--space-sm);
-}
-
-.st-game-over .st-game-over-title {
+.st-game-over .st-over-title {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-size: var(--text-display-lg);
-  letter-spacing: var(--tracking-display-lg);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.st-game-over .st-game-over-title.win {
-  color: var(--color-primary);
+.st-game-over .st-over-result {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
-.st-game-over .st-game-over-reason {
-  margin-top: var(--space-sm);
-  font-size: var(--text-body-md);
-  color: var(--color-body);
-}
+/* ---------- 점수 ---------- */
 
-.st-game-over .st-game-over-score {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-lg);
-  margin: var(--space-xl) 0;
-  padding: var(--space-lg);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-}
-
-.st-game-over .st-score-cell {
+.st-game-over .st-over-scores {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-xxs);
 }
 
-.st-game-over .st-score-label {
-  font-size: var(--text-caption);
-  color: var(--color-muted);
-}
-
-.st-game-over .st-score-value {
-  font-size: var(--text-display-md);
-  font-weight: 600;
+.st-game-over .st-over-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
   color: var(--color-ink);
+  font-size: var(--text-body-sm);
 }
 
-.st-game-over .st-score-divider {
-  font-size: var(--text-display-md);
-  color: var(--color-muted-soft);
+.st-game-over .st-over-score-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
 }
 
-.st-game-over .st-rematch-offer {
-  margin-bottom: var(--space-sm);
-  color: var(--color-primary-active);
-  font-size: var(--text-caption);
-  font-weight: 700;
+.st-game-over .st-over-score-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.st-game-over .st-over-score-value {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 버튼 ---------- */
+
+.st-game-over .st-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
 .st-game-over .st-action-button {
-  display: block;
-  margin: 0 auto;
-  height: var(--control-height);
-  padding: 0 var(--space-xl);
-  border-radius: var(--radius-pill);
+  padding: 13px;
+  min-height: var(--control-height);
   border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: var(--text-button);
-  font-weight: 600;
+  font-size: var(--text-body-md);
+  font-weight: 700;
   cursor: pointer;
-}
-
-.st-game-over .st-action-button:hover {
-  background: var(--color-primary-active);
 }
 
 .st-game-over .st-action-button:disabled {
   background: var(--color-primary-disabled);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
-/* 재대결 가능 시간 카운트다운 문구 */
+/* 상대의 재대결 신청 알림 */
+.st-game-over .st-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
 .st-game-over .st-rematch-countdown {
-  margin-top: var(--space-xs);
+  margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .st-game-over .st-secondary-button {
-  display: block;
-  margin: var(--space-sm) auto 0;
-  height: var(--control-height);
-  padding: 0 var(--space-xl);
-  border-radius: var(--radius-pill);
+  padding: 11px;
+  min-height: var(--control-height);
   border: 1px solid var(--color-hairline);
-  background: transparent;
-  color: var(--color-body);
-  font-size: var(--text-caption);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
   cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .st-game-over {
+    padding: var(--space-sm);
+  }
+
+  .st-game-over .st-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+.st-game-over .st-over-reason {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
 }

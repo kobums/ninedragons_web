@@ -185,14 +185,11 @@ export const RF_CONVERT_OTHER_COST = 2;
 
 export interface RFFactionMeta {
   name: string;
-  // 색만으로 구분되지 않게 항상 함께 그리는 아이콘
-  icon: string;
-  short: string;
 }
 
 export const RF_FACTIONS: Record<RFFaction, RFFactionMeta> = {
-  loyalist: { name: '충성파', icon: '⚜️', short: '충' },
-  reformist: { name: '개혁파', icon: '⚒️', short: '개' },
+  loyalist: { name: '충성파' },
+  reformist: { name: '개혁파' },
 };
 
 // 서버가 모르는 값을 보내도 화면이 깨지지 않게 한 겹 감싼다
@@ -203,38 +200,29 @@ export function rfFactionMeta(faction?: string): RFFactionMeta | null {
   return null;
 }
 
-export function rfFactionLabel(faction?: string): string {
-  const meta = rfFactionMeta(faction);
-  return meta ? `${meta.icon} ${meta.name}` : '진영 미정';
-}
-
 // ---------- 역할 메타 (표시 전용) ----------
 
 export interface RFRoleMeta {
   name: string;
-  en: string;
   // 카드에 새길 한 줄 능력 요약
   ability: string;
 }
 
 export const RF_ROLES: Record<RFRole, RFRoleMeta> = {
-  duke: { name: '공작', en: 'Duke', ability: '세금 징수 +은화 3 · 외부 원조 저지' },
+  duke: { name: '공작', ability: '세금 징수 +은화 3 · 외부 원조 저지' },
   assassin: {
     name: '암살자',
-    en: 'Assassin',
     ability: '은화 3개 지불로 카드 1장 암살',
   },
   captain: {
     name: '사령관',
-    en: 'Captain',
     ability: '최대 은화 2개 갈취 · 갈취 저지',
   },
   ambassador: {
     name: '대사',
-    en: 'Ambassador',
     ability: '궁정 덱과 캐릭터 교환 · 갈취 저지',
   },
-  contessa: { name: '백작 부인', en: 'Contessa', ability: '암살 저지' },
+  contessa: { name: '백작 부인', ability: '암살 저지' },
 };
 
 export function rfRoleName(role?: string): string {
@@ -245,7 +233,6 @@ export function rfRoleName(role?: string): string {
 
 export interface RFActionMeta {
   label: string;
-  icon: string;
   // 지불 비용 (0 = 무료)
   cost: number;
   needsTarget: boolean;
@@ -265,7 +252,6 @@ export interface RFActionMeta {
 export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   income: {
     label: '소득',
-    icon: '🪙',
     cost: 0,
     needsTarget: false,
     claim: null,
@@ -276,7 +262,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   aid: {
     label: '외부 원조',
-    icon: '💰',
     cost: 0,
     needsTarget: false,
     claim: null,
@@ -287,7 +272,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   coup: {
     label: '쿠데타',
-    icon: '💥',
     cost: RF_COUP_COST,
     needsTarget: true,
     claim: null,
@@ -298,7 +282,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   tax: {
     label: '세금 징수',
-    icon: '🏛️',
     cost: 0,
     needsTarget: false,
     claim: 'duke',
@@ -309,7 +292,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   assassinate: {
     label: '암살',
-    icon: '🗡️',
     cost: RF_ASSASSINATE_COST,
     needsTarget: true,
     claim: 'assassin',
@@ -320,7 +302,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   steal: {
     label: '갈취',
-    icon: '🪝',
     cost: 0,
     needsTarget: true,
     claim: 'captain',
@@ -331,7 +312,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   exchange: {
     label: '캐릭터 교환',
-    icon: '🔄',
     cost: 0,
     needsTarget: false,
     claim: 'ambassador',
@@ -342,7 +322,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   convert: {
     label: '개종',
-    icon: '🔀',
     cost: RF_CONVERT_COST,
     needsTarget: false,
     claim: null,
@@ -353,7 +332,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   convert_other: {
     label: '다른 플레이어 개종',
-    icon: '↔️',
     cost: RF_CONVERT_OTHER_COST,
     needsTarget: true,
     claim: null,
@@ -364,7 +342,6 @@ export const RF_ACTIONS: Record<RFMenuKind, RFActionMeta> = {
   },
   embezzle: {
     label: '횡령',
-    icon: '🏦',
     cost: 0,
     needsTarget: false,
     claim: null,
@@ -414,14 +391,4 @@ export function rfBlockRolesFor(
     default:
       return [];
   }
-}
-
-// 국고 강조 단계 — 쌓일수록 시각적으로 뜨거워진다 (횡령의 유혹)
-export type RFTreasuryLevel = 'empty' | 'low' | 'rich' | 'hoard';
-
-export function rfTreasuryLevel(treasury: number): RFTreasuryLevel {
-  if (treasury <= 0) return 'empty';
-  if (treasury < 3) return 'low';
-  if (treasury < 6) return 'rich';
-  return 'hoard';
 }

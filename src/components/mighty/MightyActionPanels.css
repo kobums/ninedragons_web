@@ -1,14 +1,14 @@
-/* 마이티 하단 액션 패널 (입찰·키티·프렌드·조커 선택) */
+/* 마이티 하단 액션 패널 (입찰·키티·프렌드·조커 선택)
+   패널은 파치먼트, 그 안의 선택지는 흰 바탕 + 헤어라인. 주 버튼만 파란 알약. */
 
 .mt-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-items: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--color-surface-card);
   border-radius: var(--radius-lg);
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-md);
   width: 100%;
   max-width: 560px;
   box-sizing: border-box;
@@ -16,25 +16,29 @@
 
 .mt-panel-title {
   margin: 0;
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
+  word-break: keep-all;
 }
 
 .mt-panel-hint {
   margin: 0;
-  color: var(--color-on-dark-soft);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   text-align: center;
+  word-break: keep-all;
 }
 
+/* 공약이 올라가는 선택 — 실제 경고라 빨강 */
 .mt-panel-warning {
   margin: 0;
-  color: var(--color-accent-amber);
+  color: var(--color-error);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
+  word-break: keep-all;
 }
 
 .mt-suit-row {
@@ -49,11 +53,11 @@
   height: 40px;
   padding: 0 10px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--color-on-dark);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-title-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -62,19 +66,17 @@
 }
 
 .mt-suit-button.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .mt-suit-button:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* ♦♥ 는 카드와 같은 빨강 계열 — 다크 배경 대비 위해 살짝 밝게 */
+/* ♦♥ 는 카드와 같은 빨강 */
 .mt-suit-red {
-  color: #e06c6c;
+  color: var(--color-team-red);
 }
 
 .mt-bid-stepper {
@@ -87,25 +89,26 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--color-on-dark);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-title-lg);
   line-height: 1;
   cursor: pointer;
 }
 
 .mt-step-button:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .mt-bid-value {
   min-width: 90px;
   text-align: center;
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   font-size: var(--text-title-lg);
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .mt-panel-actions {
@@ -116,24 +119,23 @@
 }
 
 .mt-action-button {
-  padding: 11px 18px;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: transparent;
-  color: var(--color-on-dark);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-button);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .mt-action-button.primary {
   border: none;
+  border-radius: var(--radius-pill);
+  padding: 0 24px;
   background: var(--color-primary);
   color: var(--color-on-primary);
-}
-
-.mt-action-button.primary:active:not(:disabled) {
-  background: var(--color-primary-active);
 }
 
 .mt-action-button:disabled {
@@ -152,18 +154,16 @@
   min-width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--color-on-dark);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .mt-rank-button.active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .mt-friend-card-picker {

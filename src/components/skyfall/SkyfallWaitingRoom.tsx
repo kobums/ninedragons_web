@@ -4,6 +4,7 @@ import { SF_MAX_PLAYERS, SF_MIN_PLAYERS } from '../../types/skyfall';
 import type { SFToast } from '../../hooks/useSkyfallGameState';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './SkyfallWaitingRoom.css';
 
 interface SkyfallWaitingRoomProps {
@@ -52,6 +53,12 @@ export function SkyfallWaitingRoom({
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
   const needMore = Math.max(0, SF_MIN_PLAYERS - filled);
+  // 최대 10인이라 빈 좌석을 전부 그리면 목록이 길어진다.
+  // 채워진 좌석 + 다음 한 자리(최소 6줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    SF_MAX_PLAYERS,
+    Math.max(filled + 1, SF_MIN_PLAYERS),
+  );
 
   return (
     <div className="sf-waiting">
@@ -71,7 +78,9 @@ export function SkyfallWaitingRoom({
       )}
       <div className="sf-waiting-container">
         <h1 className="sf-title">마피아</h1>
-        <p className="sf-subtitle">클래식 마피아 · 6~10인</p>
+        <p className="sf-subtitle">
+          {GAMES.skyfall.tag} · {GAMES.skyfall.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="sf-join-form">
@@ -87,7 +96,7 @@ export function SkyfallWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="sf" />
+            <RoomJoinControls join={roomJoin} idPrefix="sf" />
             <button
               type="submit"
               className="sf-primary-button"
@@ -103,23 +112,23 @@ export function SkyfallWaitingRoom({
           <p className="sf-waiting-hint">입장 중...</p>
         ) : (
           <div className="sf-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="sf-seat-list">
-              {Array.from({ length: SF_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="sf-seat-item">
                     <span className="sf-seat-item-name">
-                      {seat === hostSeat && <span className="sf-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`sf-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="sf-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
@@ -148,13 +157,13 @@ export function SkyfallWaitingRoom({
                     className="sf-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우기 (6인)
+                    봇으로 채우기
                   </button>
                 )}
               </div>
             ) : (
               <p className="sf-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작을 결정합니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

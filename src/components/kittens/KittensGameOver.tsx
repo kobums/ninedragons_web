@@ -43,22 +43,12 @@ export function KittensGameOver({
   return (
     <div className="ek-game-over">
       <div className="ek-game-over-container">
-        <span className="ek-over-mark" aria-hidden="true">
-          {youWon ? '🏆' : '💣'}
-        </span>
         <h1 className="ek-over-title">
-          {winnerName ? `${winnerName}님의 승리` : '게임 종료'}
+          {winnerName ? `${winnerName}님 승리` : '게임 종료'}
         </h1>
-        <p className="ek-over-sub">
-          {gameOver?.message ??
-            game.result?.message ??
-            '폭탄을 피해 마지막까지 살아남았습니다'}
-        </p>
         {!isSpectator && (
-          <p className={`ek-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon
-              ? '🏆 마지막 생존자는 당신입니다!'
-              : '💥 아쉽게 폭탄에 무너졌습니다'}
+          <p className="ek-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -66,23 +56,20 @@ export function KittensGameOver({
           {roster.map((p) => (
             <li
               key={p.seat}
-              className={[
-                'ek-over-row',
-                p.alive ? '' : 'dead',
-                p.seat === winnerSeat ? 'winner' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={`ek-over-row ${p.alive ? '' : 'dead'}`}
             >
               <span className="ek-over-name">
-                {p.seat === winnerSeat ? '👑 ' : p.alive ? '' : '💀 '}
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="ek-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {p.seat === winnerSeat && <span className="ui-tag">승리</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-              <span className="ek-over-info">
-                {p.alive ? `🃏 ${p.handCount}장` : '탈락'}
-              </span>
+              {p.alive && (
+                <span className="ek-over-info">손패 {p.handCount}장</span>
+              )}
             </li>
           ))}
         </ul>
@@ -97,12 +84,12 @@ export function KittensGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="ek-primary-button"
+          className="ek-ghost-button"
           onClick={onFindNewGame}
         >
           새 게임 찾기

@@ -75,7 +75,6 @@ export function RecordsPage({ onBack }: RecordsPageProps) {
           <button type="button" className="rec-back-button" onClick={onBack}>
             ‹ 게임 선택
           </button>
-          <span className="records-eyebrow">Match History</span>
           <h1 className="records-title">전적</h1>
         </header>
 
@@ -118,7 +117,7 @@ export function RecordsPage({ onBack }: RecordsPageProps) {
           </>
         )}
 
-        <LegalLinks onDark />
+        <LegalLinks />
       </div>
     </div>
   );
@@ -165,7 +164,7 @@ function MatchList({ records, empty }: { records: MatchRecord[]; empty: string }
         <li key={`${r.playedAt}-${i}`} className="rec-match">
           <div className="rec-match-top">
             <span className="rec-match-game">{gameTitle(r.game)}</span>
-            {r.bot && <span className="rec-match-bot">🤖 봇전</span>}
+            {r.bot && <span className="rec-match-bot">봇전</span>}
             <span className="rec-match-time">{formatRelativeTime(r.playedAt)}</span>
           </div>
           <p className="rec-match-players">{r.players}</p>
@@ -246,7 +245,7 @@ function PlayersTab({
         ))}
         {filtered.length === 0 && (
           <p className="rec-empty">
-            목록에 없는 닉네임입니다 — 엔터로 직접 조회할 수 있습니다.
+            목록에 없는 닉네임입니다. 엔터를 누르면 직접 조회합니다.
           </p>
         )}
       </div>

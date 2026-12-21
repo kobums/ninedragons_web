@@ -141,6 +141,16 @@ export function NumberChangeApp() {
     window.location.reload();
   };
 
+  // 게임 선택으로 — 앱 루트가 onBack 을 내려주지 않아, 루트와 같은 방식으로 주소를 되돌린다
+  const handleBack = () => {
+    if (window.history.state?.fromSelection) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
   // 게임 중 끊김은 화면을 유지한 채 배너로 알리고 자동 재접속을 기다린다
@@ -169,6 +179,7 @@ export function NumberChangeApp() {
           onJoinGame={handleJoinGame}
           isWaiting={gameState.isWaiting}
           hasJoined={gameState.yourTeam !== null}
+          onBack={handleBack}
         />
       )}
 

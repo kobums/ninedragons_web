@@ -1,4 +1,4 @@
-/* 바퀴벌레 포커 보드 — 크림 캔버스 위 소품 카드 결 (tokens.css 토큰만 사용).
+/* 바퀴벌레 포커 보드 — 흰 캔버스. 색은 동물 카드의 면과 선언 글자에만 쓴다.
    280px 까지 가로 오버플로 금지, 터치 타깃 44px 이상. */
 
 .cr-board {
@@ -11,6 +11,44 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+/* ---------- 동물 식별색 ----------
+   동물 카드는 면 전체가 이 색이고 글자는 흰색이다. 흰 글자가 읽히게 진한
+   값만 쓴다 (대비 5.7 이상). 선언 버튼의 글자색으로도 쓴다. CTA·서피스에는
+   쓰지 않는다. 종료 화면의 진열도 이 클래스를 쓴다. */
+
+.cr-a-cockroach {
+  --cr-animal: #66482f;
+}
+.cr-a-rat {
+  --cr-animal: #5c5c61;
+}
+.cr-a-bat {
+  --cr-animal: #5f4a94;
+}
+.cr-a-fly {
+  --cr-animal: #2c4f7c;
+}
+.cr-a-scorpion {
+  --cr-animal: #a34d18;
+}
+.cr-a-spider {
+  --cr-animal: #1d1d1f;
+}
+.cr-a-toad {
+  --cr-animal: #2a724c;
+}
+.cr-a-stinkbug {
+  --cr-animal: #a02c44;
+}
+
+/* 동물 카드 공통 — 모양은 ui.css 의 .play-card, 여기서는 색만 준다.
+   서버가 낯선 동물을 보내면 흰 종이(.paper)로 그린다. */
+.cr-real-card,
+.cr-hand-card,
+.cr-display-card {
+  --card-color: var(--cr-animal, var(--color-canvas));
 }
 
 /* ---------- 이벤트 토스트 ---------- */
@@ -29,44 +67,45 @@
 }
 
 .cr-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
+  border: none;
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
+  word-break: keep-all;
 }
 
-/* ---------- 상단 단계 배너 ---------- */
+/* ---------- 상단 단계 배너 — 상자 없이 글자만 ---------- */
 
 .cr-phase-banner {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  gap: 2px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 var(--space-xxl);
   text-align: center;
 }
 
 .cr-phase-title {
   color: var(--color-ink);
-  font-weight: 700;
-  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-size: var(--text-body-md);
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
+  word-break: keep-all;
 }
 
 .cr-deadline {
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
-  font-weight: 600;
+  font-size: var(--text-body-sm);
+  font-weight: 400;
 }
 
 .cr-deadline.urgent {
@@ -76,6 +115,7 @@
 .cr-phase-sub {
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 /* ---------- 릴레이 체인 ---------- */
@@ -84,11 +124,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline-soft);
-  border-radius: var(--radius-lg);
-  padding: 8px 12px;
+  gap: 4px;
 }
 
 .cr-chain-route {
@@ -98,7 +134,7 @@
   flex-wrap: wrap;
   gap: 4px;
   font-size: var(--text-caption);
-  color: var(--color-body);
+  color: var(--color-muted);
 }
 
 .cr-chain-step {
@@ -107,68 +143,39 @@
   gap: 4px;
 }
 
-.cr-chain-arrow {
-  color: var(--color-primary);
-  font-weight: 800;
-}
-
-.cr-chain-name {
+/* 현재 결정권자 — 체인의 끝만 잉크색 */
+.cr-chain-name.holder {
+  color: var(--color-ink);
   font-weight: 600;
 }
 
-.cr-chain-name.origin {
-  color: var(--color-muted);
+.cr-chain-said {
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  word-break: keep-all;
 }
 
-/* 현재 결정권자 — 체인의 끝을 강조 */
-.cr-chain-name.holder {
-  color: var(--color-primary-active);
-  font-weight: 800;
-}
-
-.cr-chain-claim {
-  background: var(--color-surface-dark-elevated);
-  color: var(--color-on-dark);
-  border-radius: var(--radius-pill);
-  padding: 3px 12px;
-  font-size: var(--text-caption);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* ---------- 결정권자 — 큰 선언 카드 + 판정 ---------- */
+/* ---------- 결정권자 — 큰 선언 + 판정 ---------- */
 
 .cr-decide {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .cr-claim-card {
-  width: min(100%, 300px);
+  width: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 3px solid var(--color-primary);
+  gap: 4px;
+  background: var(--color-surface-card);
   border-radius: var(--radius-lg);
   padding: var(--space-lg) var(--space-md);
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.14),
-    0 2px 6px rgba(20, 20, 19, 0.1);
-}
-
-.cr-claim-emoji {
-  font-size: 56px;
-  line-height: 1;
+  margin-bottom: var(--space-xxs);
 }
 
 .cr-claim-text {
@@ -189,63 +196,32 @@
 .cr-judge-actions {
   display: flex;
   gap: var(--space-xs);
-  justify-content: center;
-  flex-wrap: wrap;
   width: 100%;
 }
 
-.cr-judge-button {
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-body-md);
-  font-weight: 800;
-  cursor: pointer;
-  flex: 1 1 120px;
-  max-width: 220px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
-  border-top-width: 3px;
-}
-
-.cr-judge-button.true {
-  border-top-color: var(--color-success);
-}
-
-.cr-judge-button.false {
-  border-top-color: var(--color-error);
-}
-
-.cr-judge-button:not(:disabled):active {
-  background: var(--color-surface-cream-strong);
-}
-
-.cr-judge-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* 몰래 보고 넘기기 — 판정과 결이 다른 잠입 액션 */
-.cr-relay-open-button {
+/* 선택지 버튼 — 참·거짓·넘기기 모두 같은 모양 */
+.cr-choice-button {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 48px;
-  width: min(100%, 300px);
-  padding: 0 18px;
+  padding: 0 14px;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  border: 1px dashed var(--color-primary);
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  font-size: var(--text-body-sm);
-  font-weight: 800;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.cr-relay-open-button:not(:disabled):active {
-  background: var(--color-surface-cream-strong);
+.cr-choice-button.wide {
+  flex: none;
+  width: 100%;
+  font-size: var(--text-body-sm);
 }
 
-.cr-relay-open-button:disabled {
-  opacity: 0.45;
+.cr-choice-button:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -255,14 +231,7 @@
   font-size: var(--text-caption);
 }
 
-.cr-decide-note {
-  margin: 0;
-  color: var(--color-muted-soft);
-  font-size: var(--text-caption);
-  text-align: center;
-}
-
-/* ---------- 공용 패널 (넘기기 확인 · 전달 선언) ---------- */
+/* ---------- 공용 패널 (넘기기 · 건네기) ---------- */
 
 .cr-panel {
   display: flex;
@@ -270,15 +239,13 @@
   align-items: center;
   gap: var(--space-sm);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
 }
 
 .cr-panel-title {
-  color: var(--color-ink);
-  font-weight: 800;
-  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
 }
 
 .cr-panel-waiting {
@@ -287,45 +254,14 @@
   font-size: var(--text-body-sm);
 }
 
-.cr-panel-note {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  text-align: center;
-}
-
-/* 실물 카드 — 상아빛 종이 몸통 */
+/* 실물 카드 — 면 전체가 동물 색, 왼쪽 위 이름 */
 .cr-real-card {
   width: 104px;
-  height: 140px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 3px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.14),
-    0 2px 6px rgba(20, 20, 19, 0.1);
-  user-select: none;
+  padding: 12px;
 }
 
-.cr-real-emoji {
-  font-size: 44px;
-  line-height: 1;
-}
-
-.cr-real-label {
-  color: var(--color-ink);
-  font-weight: 700;
-  font-size: var(--text-caption);
+.cr-real-card .play-card-name {
+  font-size: 21px;
 }
 
 .cr-pick-group {
@@ -336,22 +272,24 @@
 }
 
 .cr-pick-label {
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 700;
   text-align: left;
 }
 
 .cr-target-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  gap: 6px;
 }
 
 .cr-target-option {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -359,20 +297,17 @@
   font-weight: 600;
   cursor: pointer;
   max-width: 100%;
+  min-width: 0;
+}
+
+.cr-target-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cr-target-option.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  color: var(--color-primary-active);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
-  font-weight: 800;
-}
-
-/* 동물 선언 그리드 — 8종 (4열 × 2행) */
+/* 동물 선언 그리드 — 8종 (4열 × 2행), 이름 글자 + 식별색 */
 .cr-animal-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -381,43 +316,25 @@
 }
 
 .cr-animal-option {
-  min-height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  min-height: 44px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
-  color: var(--color-body);
+  color: var(--cr-animal, var(--color-ink));
+  font-size: var(--text-caption);
+  font-weight: 600;
   cursor: pointer;
   padding: 4px 2px;
   min-width: 0;
-}
-
-.cr-animal-option.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
-}
-
-.cr-animal-option-emoji {
-  font-size: 22px;
-  line-height: 1;
-}
-
-.cr-animal-option-label {
-  font-size: 11px;
-  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 
-.cr-animal-option.selected .cr-animal-option-label {
-  color: var(--color-primary-active);
+/* 선택됨 — 안쪽 2px 선 (카드 선택은 ui.css 의 바깥 외곽선) */
+.cr-target-option.selected,
+.cr-animal-option.selected {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .cr-send-button {
@@ -425,16 +342,12 @@
   width: 100%;
   padding: 0 16px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: var(--text-body-sm);
-  font-weight: 800;
+  font-size: var(--text-body-md);
+  font-weight: 600;
   cursor: pointer;
-}
-
-.cr-send-button:not(:disabled):active {
-  background: var(--color-primary-active);
 }
 
 .cr-send-button:disabled {
@@ -448,8 +361,8 @@
   width: 100%;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-body);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -461,76 +374,44 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-xs);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline-soft);
-  border-radius: var(--radius-lg);
-  padding: 10px 12px;
+  padding: var(--space-xs) 0;
 }
 
 .cr-hand-label {
   color: var(--color-muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .cr-hand {
-  display: flex;
-  flex-wrap: wrap;
+  /* 열을 맞춰 여러 줄로 놓는다. 가운데 정렬 줄바꿈은 줄마다 개수가 달라져(7+3) 어긋나 보인다 */
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, 64px);
   justify-content: center;
   gap: 6px;
 }
 
+/* 손패 카드 — 여러 장이라 작게, 왼쪽 위 이름만 */
 .cr-hand-card {
-  width: 54px;
-  height: 74px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 2px solid var(--color-primary);
-  cursor: pointer;
-  box-shadow: var(--shadow-subtle);
-  padding: 2px;
-  min-width: 0;
+  width: 64px;
+  padding: 7px;
+}
+
+.cr-hand-card .play-card-name {
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .cr-hand-card:disabled {
   cursor: default;
-  opacity: 0.75;
-}
-
-.cr-hand-card.selected {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
-  transform: translateY(-3px);
-}
-
-.cr-hand-emoji {
-  font-size: 24px;
-  line-height: 1;
-}
-
-.cr-hand-name {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--color-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
 }
 
 .cr-hand-empty {
   color: var(--color-error);
   font-size: var(--text-caption);
-  font-weight: 700;
+  word-break: keep-all;
 }
 
 .cr-spectator-note {
@@ -538,9 +419,10 @@
   text-align: center;
   color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
-/* ---------- 좌석 타일 + 진열 그리드 ---------- */
+/* ---------- 좌석 타일 + 진열 ---------- */
 
 .cr-grid {
   display: grid;
@@ -550,18 +432,17 @@
 
 .cr-tile {
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
-  padding: 10px 12px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
 
+/* 지금 차례 — 안쪽 2px 선 */
 .cr-tile.current {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .cr-tile-head {
@@ -569,106 +450,62 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 22px;
 }
 
 .cr-tile-name {
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-body-sm);
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cr-tile-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cr-tile-turn {
-  color: var(--color-primary);
-}
-
 .cr-tile-hand {
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 700;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.cr-tile-badges {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.cr-tile-badges:empty {
-  display: none;
-}
-
-.cr-badge {
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-soft);
-  color: var(--color-body);
-  border: 1px solid var(--color-hairline);
-}
-
-.cr-badge.off {
-  color: var(--color-muted-soft);
-}
-
-/* 진열 그리드 — 동물 이모지 × 개수 */
+/* 진열 — 동물마다 작은 카드(ui.css 의 .play-card.mini)와 그 옆 장수 */
 .cr-display {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px 12px;
 }
 
 .cr-display-cell {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
+  gap: 5px;
   font-size: var(--text-caption);
 }
 
-.cr-display-emoji {
-  line-height: 1;
-}
-
 .cr-display-count {
-  font-weight: 700;
-  color: var(--color-body);
+  color: var(--color-ink);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* 같은 동물 3장 — 경고색 (1장만 더 모이면 패배) */
-.cr-display-cell.warn {
-  border-color: var(--color-warning);
-}
-
-.cr-display-cell.warn .cr-display-count {
-  color: var(--color-warning);
-  font-weight: 800;
-}
-
-/* 같은 동물 4장 — 패배 확정 */
-.cr-display-cell.danger {
-  border-color: var(--color-error);
-}
-
+/* 같은 동물 3장부터 경고 (4장이면 패배) */
+.cr-display-cell.warn .cr-display-count,
 .cr-display-cell.danger .cr-display-count {
   color: var(--color-error);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cr-display-empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-size: var(--text-caption);
 }
 
@@ -683,25 +520,24 @@
     grid-template-columns: 1fr;
   }
 
-  .cr-claim-emoji {
-    font-size: 44px;
-  }
-
-  .cr-judge-button {
-    flex: 1 1 100%;
-    max-width: none;
+  .cr-judge-actions {
+    flex-direction: column;
   }
 
   .cr-animal-grid {
     gap: 4px;
   }
 
-  .cr-animal-option-emoji {
-    font-size: 18px;
+  .cr-animal-option {
+    font-size: var(--text-caption-uppercase);
+  }
+
+  .cr-hand {
+    grid-template-columns: repeat(auto-fit, 60px);
   }
 
   .cr-hand-card {
-    width: 48px;
-    height: 66px;
+    width: 60px;
+    padding: 6px;
   }
 }

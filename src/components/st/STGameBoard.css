@@ -1,20 +1,39 @@
 /* =============================================================
-   Schotten Totten board — 9 lanes stacked vertically so the
-   border reads top-to-bottom on a phone held in portrait.
-   Each lane row: opponent cards | stone | my cards.
-   All rules scoped to .st-board (stylesheets are global).
+   쇼텐토텐 보드 — 세로로 든 폰에서 위아래로 읽히도록 레인 9개를
+   세로로 쌓는다. 레인 한 줄: 상대 카드 | 돌 | 내 카드.
+   모든 규칙은 .st-board 안으로 한정한다 (스타일시트는 전역).
    ============================================================= */
 
 .st-board {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   background: var(--color-canvas);
-  padding: var(--space-md);
+  padding: 52px var(--space-md) var(--space-md);
   max-width: 480px;
   margin: 0 auto;
   width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- 맨 위 상태 한 줄 ---------- */
+
+.st-board .st-status-text {
+  margin: 0;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-body-md);
+  color: var(--color-muted);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.st-board .st-status-text.my-turn {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 /* ---------- 플레이어 바 ---------- */
@@ -23,10 +42,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-xs);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline-soft);
+  background: var(--color-surface-card);
+}
+
+/* 차례인 쪽 */
+.st-board .st-player-bar.active {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .st-board .st-player-info {
@@ -48,20 +72,9 @@
 .st-board .st-player-meta,
 .st-board .st-player-stones {
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
   white-space: nowrap;
-}
-
-.st-board .st-turn-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-hairline);
-  flex-shrink: 0;
-}
-
-.st-board .st-turn-dot.active {
-  background: var(--color-primary);
 }
 
 /* ---------- 레인 (세로 스택) ---------- */
@@ -70,7 +83,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-xxs);
+  gap: 2px;
   flex: 1;
 }
 
@@ -82,40 +95,24 @@
   gap: var(--space-xs);
   padding: var(--space-xxs);
   border-radius: var(--radius-sm);
-  background: transparent;
-  border: 1px solid transparent;
   cursor: default;
 }
 
-.st-board .st-lane.playable {
-  cursor: pointer;
-  border-color: var(--color-primary-ring);
-  background: var(--color-primary-tint);
-}
-
-.st-board .st-lane.playable:hover {
-  border-color: var(--color-primary);
-}
-
+/* 카드를 놓거나 돌을 가져올 수 있는 레인 */
+.st-board .st-lane.playable,
 .st-board .st-lane.claimable {
-  cursor: pointer;
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  animation: st-claim-pulse 1.2s ease-in-out infinite;
+  background: var(--color-surface-card);
 }
 
-@keyframes st-claim-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 var(--color-primary-ring);
-  }
-  50% {
-    box-shadow: 0 0 0 4px var(--color-primary-ring);
-  }
-}
-
+/* 방금 카드가 놓인 레인 — 한 번만 옅게 비쳤다 사라진다 */
 .st-board .st-lane.flash {
-  background: var(--color-primary-tint);
+  animation: st-flash 0.8s ease;
+}
+
+@keyframes st-flash {
+  0% {
+    background: var(--color-primary-tint);
+  }
 }
 
 /* 카드 줄: 상대는 돌 왼쪽에서 돌 쪽으로, 나는 돌 오른쪽에서
@@ -136,39 +133,70 @@
 /* ---------- 돌 ---------- */
 
 .st-board .st-stone {
+  position: relative;
   width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border-radius: var(--radius-full);
   background: var(--color-surface-cream-strong);
-  border: 1px solid var(--color-hairline);
+  border: none;
   font-size: var(--text-caption);
   font-weight: 600;
   color: var(--color-muted);
   flex-shrink: 0;
 }
 
-.st-board .st-lane.claimable .st-stone {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 10px;
+.st-board .st-stone:not(:disabled) {
+  cursor: pointer;
 }
 
+/* 지금 누를 수 있는 돌 — 흰 돌 */
+.st-board .st-lane.playable .st-stone,
+.st-board .st-lane.claimable .st-stone {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* 가져올 수 있는 돌만 파란 테두리 */
+.st-board .st-lane.claimable .st-stone {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
+  font-size: 11px;
+}
+
+/* 가져간 돌은 가져간 사람 쪽으로 밀린다 */
 .st-board .st-stone.owned-you {
   background: var(--color-primary);
-  border-color: var(--color-primary-active);
   color: var(--color-on-primary);
-  transform: translateX(10px);
+  transform: translateX(6px);
 }
 
 .st-board .st-stone.owned-opp {
   background: var(--color-surface-dark);
-  border-color: var(--color-surface-dark);
   color: var(--color-on-dark);
-  transform: translateX(-10px);
+  transform: translateX(-6px);
+}
+
+/* 눈가리개·진흙탕 표시 */
+.st-board .st-stone-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  color: var(--color-ink);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 /* ---------- 클랜 카드 ---------- */
@@ -177,24 +205,22 @@
   position: relative;
   width: 30px;
   height: 40px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-on-primary);
   /* 실물 카드 결: 컬러 페이스 위 종이 광택 + 같은 색조의 어두운 테두리 */
   background-image: linear-gradient(
     170deg,
     rgba(255, 255, 255, 0.28) 0%,
     rgba(255, 255, 255, 0.06) 45%,
-    rgba(20, 20, 19, 0.1) 100%
+    rgba(0, 0, 0, 0.1) 100%
   );
-  border: 1px solid rgba(20, 20, 19, 0.3);
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.18),
-    0 2px 5px rgba(20, 20, 19, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .st-board .st-card.st-card-small {
@@ -233,100 +259,71 @@
 /* 보드 위 카드를 감싸는 버튼 (타겟팅용) */
 .st-board .st-board-card {
   padding: 0;
-  border: 2px solid transparent;
+  border: none;
   border-radius: var(--radius-xs);
   background: transparent;
   cursor: default;
 }
 
+/* 고를 수 있는 카드 */
 .st-board .st-board-card.targetable {
   cursor: pointer;
-  border-color: var(--color-primary);
-  animation: st-claim-pulse 1.2s ease-in-out infinite;
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 1px;
 }
 
 .st-board .st-clan-0 {
-  background: var(--st-clan-0);
+  background-color: var(--st-clan-0);
 }
 .st-board .st-clan-1 {
-  background: var(--st-clan-1);
+  background-color: var(--st-clan-1);
 }
 .st-board .st-clan-2 {
-  background: var(--st-clan-2);
+  background-color: var(--st-clan-2);
 }
 .st-board .st-clan-3 {
-  background: var(--st-clan-3);
+  background-color: var(--st-clan-3);
 }
 .st-board .st-clan-4 {
-  background: var(--st-clan-4);
+  background-color: var(--st-clan-4);
 }
 .st-board .st-clan-5 {
-  background: var(--st-clan-5);
+  background-color: var(--st-clan-5);
 }
 
-/* ---------- 상태 안내 ---------- */
+/* ---------- 행동 버튼 ---------- */
 
 .st-board .st-status-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  min-height: var(--control-height);
+  gap: var(--space-xs);
 }
 
-.st-board .st-status-text {
-  font-size: var(--text-body-sm);
-  color: var(--color-body);
-  text-align: center;
+.st-board .st-status-row:empty {
+  display: none;
 }
 
 .st-board .st-action-button {
-  height: 32px;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-primary);
-  background: transparent;
-  color: var(--color-primary);
-  font-size: var(--text-button);
+  min-height: var(--control-height);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.st-board .st-action-button:hover {
-  background: var(--color-primary-tint);
-}
-
-.st-board .st-action-button.ghost {
-  border-color: var(--color-hairline);
-  color: var(--color-muted);
-}
-
-.st-board .st-action-button.ghost:hover {
-  border-color: var(--color-muted);
-  background: transparent;
-}
-
-/* ---------- 돌 배지 (눈가리개·진흙탕) ---------- */
-
-.st-board .st-stone {
-  position: relative;
-}
-
-.st-board .st-stone-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-dark);
-  color: var(--color-on-dark);
-  font-size: 10px;
+/* 주 버튼 — 화면에 하나뿐인 파란 알약 */
+.st-board .st-action-button.primary {
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
   font-weight: 700;
 }
 
@@ -354,30 +351,35 @@
   gap: 3px;
 }
 
-/* ---------- 덱 선택 ---------- */
+/* ---------- 덱 ---------- */
+
+.st-board .st-deck-info {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  text-align: center;
+}
 
 .st-board .st-deck-row {
   display: flex;
   justify-content: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .st-board .st-deck-button {
-  height: 40px;
-  padding: 0 var(--space-lg);
+  flex: 1;
+  max-width: 180px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--text-button);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-}
-
-.st-board .st-deck-button.tactic {
-  background: var(--color-surface-dark);
-  border-color: var(--color-surface-dark);
-  color: var(--color-on-dark);
 }
 
 .st-board .st-deck-button:disabled {
@@ -408,23 +410,16 @@
 
 .st-board .st-hand-slot {
   position: relative;
-}
-
-.st-board .st-hand-slot.selected {
-  z-index: 5;
+  padding: var(--space-xxs);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
 }
 
 .st-board .st-hand-slot:hover {
   z-index: 6;
-}
-
-.st-board .st-hand-slot {
-  padding: var(--space-xxs);
-  border-radius: var(--radius-sm);
-  border: 2px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
 .st-board .st-hand-slot:disabled {
@@ -436,16 +431,22 @@
   transform: translateY(-4px);
 }
 
+/* 고른 카드 — 위로 올리고 파란 테두리 */
 .st-board .st-hand-slot.selected {
-  border-color: var(--color-primary);
+  z-index: 5;
   transform: translateY(-8px);
+}
+
+.st-board .st-hand-slot.selected .st-card {
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 1px;
 }
 
 .st-board .st-hand-slot .st-card {
   width: 40px;
   height: 56px;
   font-size: var(--text-title-sm);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
 }
 
 .st-board .st-hand-slot .st-card .st-card-corner {
@@ -456,8 +457,7 @@
 
 @media (max-width: 480px) {
   .st-board {
-    padding: var(--space-xs);
-    gap: var(--space-xs);
+    padding: 52px var(--space-xs) var(--space-xs);
   }
 
   .st-board .st-card {
@@ -481,7 +481,7 @@
   }
 
   .st-board .st-lane.claimable .st-stone {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .st-board .st-hand-slot .st-card {

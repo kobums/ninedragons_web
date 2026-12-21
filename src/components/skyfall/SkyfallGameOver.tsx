@@ -23,30 +23,40 @@ export function SkyfallGameOver({
   const youWon = myRole !== '' && winner !== '' && myFaction === winner;
 
   const title =
-    winner === 'mafia' ? '🔪 마피아 승리' : winner === 'citizen' ? '🕯️ 시민 승리' : '게임 종료';
+    winner === 'mafia'
+      ? '마피아 승리'
+      : winner === 'citizen'
+        ? '시민 승리'
+        : '게임 종료';
 
   return (
     <div className="sf-game-over">
       <div className="sf-game-over-container">
-        <h1 className={`sf-over-title ${winner}`}>{title}</h1>
+        <h1 className="sf-over-title">{title}</h1>
+        <p className="sf-over-reason">{game.dayNo}일차 종료</p>
         {myRole !== '' && (
-          <p className={`sf-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon ? '🏆 당신의 진영이 이겼습니다' : '당신의 진영이 졌습니다'} ·{' '}
-            {game.dayNo}일차 종료
+          <p className="sf-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
         <ul className="sf-over-roster">
           {game.players.map((p) => (
-            <li key={p.seat} className={`sf-over-row ${p.alive ? '' : 'dead'}`}>
+            <li key={p.seat} className="sf-over-row">
               <span className="sf-over-name">
-                {p.alive ? '' : '💀 '}
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="sf-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
               {p.role !== '' && (
-                <span className={`sf-over-role role-${p.role}`}>
+                <span
+                  className={`sf-over-role ${
+                    p.role === 'mafia' ? 'mafia' : 'citizen'
+                  }`}
+                >
                   {SF_ROLE_LABEL[p.role]}
                 </span>
               )}
@@ -64,12 +74,12 @@ export function SkyfallGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="sf-primary-button"
+          className={roomCode ? 'sf-ghost-button' : 'sf-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

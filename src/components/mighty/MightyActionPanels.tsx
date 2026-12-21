@@ -9,7 +9,6 @@ import type {
 } from '../../types/mighty';
 import {
   MAX_BID_COUNT,
-  SUIT_NAME_KO,
   SUIT_SYMBOL,
   isRedSuit,
   minBidCount,
@@ -56,7 +55,7 @@ export function MightyBidPanel({ best, onBid, onPass }: MightyBidPanelProps) {
 
   return (
     <div className="mt-panel">
-      <p className="mt-panel-title">내 차례 — 공약을 선언하거나 패스하세요</p>
+      <p className="mt-panel-title">공약을 선언하거나 패스하세요</p>
       <div className="mt-suit-row">
         {BID_SUITS.map((s) => {
           const m = minBidCount(s, best);
@@ -137,9 +136,9 @@ export function MightyKittyPanel({
   return (
     <div className="mt-panel">
       <p className="mt-panel-title">
-        버릴 카드 3장을 손패에서 고르세요 ({selectedCount}/3)
+        버릴 카드 3장을 고르세요 · {selectedCount}/3
       </p>
-      <p className="mt-panel-hint">최종 기루다 선택</p>
+      <p className="mt-panel-hint">최종 기루다</p>
       <div className="mt-suit-row">
         {BID_SUITS.map((s) => (
           <button
@@ -154,8 +153,7 @@ export function MightyKittyPanel({
       </div>
       {changed && (
         <p className="mt-panel-warning">
-          ⚠ 기루다 변경 — 공약이 {contract.count} → {contract.count + 1}로
-          올라갑니다
+          기루다를 바꾸면 공약이 1 올라갑니다
         </p>
       )}
       <div className="mt-panel-actions">
@@ -165,7 +163,7 @@ export function MightyKittyPanel({
           disabled={selectedCount !== 3}
           onClick={() => onSubmit(suit)}
         >
-          {SUIT_NAME_KO[suit]} 기루다로 확정
+          확정
         </button>
       </div>
     </div>
@@ -254,7 +252,7 @@ export function MightyFriendPanel({ onSubmit }: MightyFriendPanelProps) {
           <div className="mt-friend-preview">
             <MightyCard card={card} size="sm" />
             <span className="mt-panel-hint">
-              이 카드를 가진 사람이 프렌드가 됩니다 (내 카드면 노프렌드 처리)
+              이 카드를 가진 사람이 프렌드가 됩니다
             </span>
           </div>
         </div>
@@ -273,7 +271,7 @@ export function MightyFriendPanel({ onSubmit }: MightyFriendPanelProps) {
           className="mt-action-button primary"
           onClick={() => onSubmit(mode, mode === 'card' ? card : undefined)}
         >
-          {mode === 'card' ? '이 카드로 지정' : mode === 'first_trick' ? '첫 트릭 승자로 지정' : '노프렌드 확정'}
+          {mode === 'none' ? '노프렌드 확정' : '프렌드 지정'}
         </button>
       </div>
     </div>
@@ -290,7 +288,7 @@ interface MightyJokerSuitPickerProps {
 export function MightyJokerSuitPicker({ onPick, onCancel }: MightyJokerSuitPickerProps) {
   return (
     <div className="mt-panel">
-      <p className="mt-panel-title">조커로 리드 — 문양을 지정하세요</p>
+      <p className="mt-panel-title">조커의 문양을 정하세요</p>
       <div className="mt-suit-row">
         {PLAIN_SUITS.map((s) => (
           <button
@@ -327,10 +325,10 @@ export function MightyJokerCallConfirm({
     <div className="mt-panel">
       <div className="mt-friend-preview">
         <MightyCard card={card} size="sm" />
-        <span className="mt-panel-title">조커콜 카드입니다 — 조커콜을 선언할까요?</span>
+        <span className="mt-panel-title">조커콜을 선언할까요?</span>
       </div>
       <p className="mt-panel-hint">
-        선언하면 조커 소지자는 이번 트릭에 조커를 내야 하며, 그 조커는 최약이 됩니다
+        선언하면 조커를 가진 사람은 이번 트릭에 조커를 내야 합니다
       </p>
       <div className="mt-panel-actions">
         <button

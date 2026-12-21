@@ -42,17 +42,14 @@ export function IndianPokerGameOver({
   return (
     <div className="ip-game-over">
       <div className="ip-game-over-container">
-        <span className="ip-over-icon">{youWon ? '🏆' : '🃏'}</span>
         <h1 className="ip-over-title">
           {winners.length > 0
             ? `${winners.map((w) => w.name).join(', ')} 승리`
             : '게임 종료'}
         </h1>
         {!isSpectator && (
-          <p className={`ip-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon
-              ? '🪙 최다 칩의 주인은 당신입니다'
-              : (gameOver?.message ?? '다음 판에서 설욕하세요')}
+          <p className="ip-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -70,12 +67,17 @@ export function IndianPokerGameOver({
             >
               <span className="ip-over-name">
                 <span className="ip-over-rank">{i + 1}위</span>
-                {winnerSeats.includes(p.seat) ? '🏆 ' : p.alive ? '' : '💸 '}
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="ip-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {winnerSeats.includes(p.seat) && (
+                  <span className="ui-tag">승리</span>
+                )}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-              <span className="ip-over-chips">🪙 {p.chips}</span>
+              <span className="ip-over-chips">칩 {p.chips}</span>
             </li>
           ))}
         </ul>
@@ -90,12 +92,12 @@ export function IndianPokerGameOver({
               window.location.href = `${window.location.pathname}?room=${roomCode}`;
             }}
           >
-            🔄 같은 방에서 재대결
+            같은 방에서 재대결
           </button>
         )}
         <button
           type="button"
-          className="ip-primary-button"
+          className={roomCode ? 'ip-ghost-button' : 'ip-primary-button'}
           onClick={onFindNewGame}
         >
           새 게임 찾기

@@ -1,21 +1,23 @@
-/* 스파이폴 보드 — 첩보물 차콜 + 앰버 포인트.
-   장소 그리드는 반응형 2~3열 (280px 오버플로 금지). */
+/* 스파이폴 보드.
+   틀은 중립색(패널 = surface-card, 항목 = canvas)이고 색은 진영 글자에만 쓴다.
+   단어 그리드는 반응형 2~3열 (280px 오버플로 금지). */
 
 .sp-board {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(
-    170deg,
-    var(--sp-dark-elevated) 0%,
-    var(--sp-dark) 100%
-  );
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   padding: var(--space-sm);
-  padding-bottom: 96px; /* 하단 확인 바 자리 */
+  padding-bottom: 112px; /* 하단 확인 바 자리 */
   box-sizing: border-box;
   gap: var(--space-sm);
+}
+
+/* 관전자는 화면 위 가운데에 관전 배지가 떠 있어 배너를 그 아래로 내린다 */
+.sp-board.spectator {
+  padding-top: 52px;
 }
 
 /* ---------- 토스트 ---------- */
@@ -36,9 +38,9 @@
 }
 
 .sp-toast {
-  background: rgba(15, 13, 10, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
@@ -58,7 +60,7 @@
   }
 }
 
-/* ---------- 상단 배너 (타이머 / 투표) ---------- */
+/* ---------- 단계 배너 (상자 없음) ---------- */
 
 .sp-phase-banner {
   width: 100%;
@@ -67,71 +69,64 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
+  padding: 6px 14px;
   box-sizing: border-box;
   text-align: center;
-  background: var(--sp-amber-tint);
-  border: 1px solid var(--sp-amber);
-  transition:
-    border-color 0.3s ease,
-    background 0.3s ease;
-}
-
-.sp-phase-banner.urgent {
-  background: var(--sp-danger-tint);
-  border-color: var(--sp-danger);
-}
-
-.sp-phase-banner.voting {
-  background: var(--sp-citizen-tint);
-  border-color: var(--sp-citizen);
-}
-
-.sp-timer-caption {
-  font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--sp-fog);
-}
-
-.sp-timer-digits {
-  font-family: var(--font-mono);
-  font-size: var(--text-display-sm);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--sp-amber-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-.sp-timer-digits.urgent {
-  color: var(--sp-danger);
-  animation: sp-timer-pulse 1s ease-in-out infinite;
-}
-
-@keyframes sp-timer-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
 }
 
 .sp-phase-title {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .sp-phase-sub {
-  font-size: var(--text-caption);
-  color: var(--sp-fog);
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
-/* ---------- 내 카드 ---------- */
+/* 남은 시간 — 숫자만, 임박하면 글자색만 바뀐다 */
+.sp-timer-digits {
+  margin-left: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.sp-timer-digits.urgent {
+  color: var(--color-error);
+}
+
+/* ---------- 진영 글자 (일반인 = 파랑. 스파이의 빨강은 종료 화면 명단에서 쓴다) ---------- */
+
+.sp-faction {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sp-faction.citizen {
+  color: var(--color-team-blue-strong);
+}
+
+@keyframes sp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 내 역할 카드 ---------- */
 
 .sp-identity-card {
   width: 100%;
@@ -143,88 +138,60 @@
   gap: 4px;
   padding: 14px 16px;
   border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
   text-align: center;
-  /* 배정 시 강조 등장 (key 교체로 재생) */
-  animation: sp-reveal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes sp-reveal {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  60% {
-    transform: scale(1.04);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.sp-identity-card.spy {
-  background: var(--sp-danger-tint);
-  border: 1px solid var(--sp-danger);
-}
-
-.sp-identity-card.agent {
-  background: var(--sp-amber-tint);
-  border: 1px solid var(--sp-amber);
-}
-
-.sp-identity-title {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-display-sm);
-  letter-spacing: var(--tracking-display-sm);
-  color: var(--sp-danger);
+  /* 첫 배정 때 한 번 (key 교체로 재생) */
+  animation: sp-enter 0.3s ease;
 }
 
 .sp-identity-caption {
   font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--sp-fog);
+  color: var(--color-muted);
 }
 
-.sp-identity-location {
+.sp-identity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sp-identity-name {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-display-md);
-  letter-spacing: var(--tracking-display-md);
-  color: var(--sp-amber-strong);
+  font-weight: 600;
+  font-size: var(--text-title-lg);
+  letter-spacing: var(--tracking-display-sm);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+/* 역할 이름이 곧 진영일 때만 이름에 진영색 */
+.sp-identity-name.spy {
+  color: var(--color-team-red-strong);
+}
+
+.sp-identity-head .sp-faction {
+  font-size: var(--text-body-sm);
 }
 
 .sp-identity-desc {
   margin: 0;
   font-size: var(--text-caption);
-  color: var(--sp-fog);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
-/* ---------- 섹션 공통 헤더 ---------- */
-
-.sp-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  flex-wrap: wrap;
-}
-
-.sp-section-title {
-  font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--sp-fog);
-  font-weight: 700;
-}
-
-.sp-section-hint {
+/* 관전 안내 — 상자 없이 회색 한 줄 */
+.sp-spectator-note {
+  margin: 0;
   font-size: var(--text-caption);
-  color: var(--sp-fog);
+  color: var(--color-muted);
+  text-align: center;
+  word-break: keep-all;
 }
 
-/* ---------- 장소 목록 그리드 ---------- */
+/* ---------- 섹션 머리 (회색 작은 제목 + 오른쪽 한 줄) ---------- */
 
 .sp-locations,
 .sp-players {
@@ -235,60 +202,74 @@
   gap: 6px;
 }
 
+.sp-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+
+.sp-section-title {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
+}
+
+.sp-section-hint {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 단어 목록 그리드 ---------- */
+
 .sp-location-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-xxs);
 }
 
+/* 누를 수 있는 칸 — 흰 바탕 + 헤어라인 */
 .sp-location {
   min-width: 0;
-  padding: 9px 6px;
+  min-height: 40px;
+  padding: 8px 6px;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 600;
+  font-weight: 400;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    opacity 0.15s ease,
-    transform 0.15s ease;
 }
 
-/* 비스파이의 실제 장소 표시 */
+/* 내가 받은 단어 — 굵기로만 구분 */
 .sp-location.mine {
-  border-color: var(--sp-amber);
-  background: var(--sp-amber-tint);
-  color: var(--sp-amber-strong);
-  font-weight: 800;
+  font-weight: 700;
 }
 
-/* 스파이 추리 후보 */
+/* 스파이가 고른 추리 후보 */
 .sp-location.picked {
-  border-color: var(--sp-danger);
-  background: var(--sp-danger-tint);
-  color: var(--sp-danger);
-  box-shadow: 0 0 0 1px var(--sp-danger);
-  transform: scale(1.03);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
+  font-weight: 600;
 }
 
 /* 개인 소거 메모 (로컬 전용) */
 .sp-location.struck {
   opacity: 0.4;
   text-decoration: line-through;
-  background: rgba(0, 0, 0, 0.3);
 }
 
-/* ---------- 플레이어 타일 ---------- */
+/* ---------- 플레이어 타일 그리드 ---------- */
 
 .sp-player-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-xs);
@@ -300,46 +281,37 @@
   align-items: flex-start;
   gap: 4px;
   min-width: 0;
-  padding: 10px;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--color-on-dark);
+  min-height: 60px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   text-align: left;
   cursor: default;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    transform 0.15s ease;
 }
 
-.sp-tile.me {
-  border-color: rgba(255, 255, 255, 0.32);
-}
-
+/* 누를 수 있는 타일은 흰 바탕 + 헤어라인 */
 .sp-tile.selectable {
   cursor: pointer;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
 
-.sp-tile.selectable:hover {
-  border-color: var(--sp-amber);
-}
-
+/* 스파이로 지목하려고 고른 타일 */
 .sp-tile.selected {
-  border-color: var(--sp-amber);
-  background: var(--sp-amber-tint);
-  box-shadow: 0 0 0 1px var(--sp-amber);
-  transform: scale(1.02);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .sp-tile:disabled {
   /* 버튼 기본 비활성 스타일 무력화 — 시각 상태는 클래스가 결정 */
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  opacity: 1;
 }
 
 .sp-tile-name {
-  font-weight: 700;
+  font-weight: 600;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -349,35 +321,12 @@
 .sp-tile-badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   min-height: 18px;
 }
 
-.sp-badge {
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.1);
-  font-size: var(--text-caption-uppercase);
-  color: var(--sp-fog);
-}
-
-.sp-badge.off {
-  background: rgba(212, 160, 23, 0.18);
-  color: var(--color-warning);
-}
-
-.sp-badge.voted {
-  background: rgba(93, 184, 114, 0.16);
-  color: var(--color-success);
-}
-
-.sp-badge.count {
-  background: var(--sp-amber);
-  color: var(--sp-dark);
-  font-weight: 800;
-}
-
-/* ---------- 공개 투표 목록 ---------- */
+/* ---------- 투표 현황 ---------- */
 
 .sp-vote-list {
   width: 100%;
@@ -386,60 +335,79 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-lg);
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
+  animation: sp-enter 0.3s ease;
 }
 
 .sp-vote-list-title {
   font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--sp-fog);
+  color: var(--color-muted);
 }
 
 .sp-vote-row {
+  margin: 0;
   font-size: var(--text-body-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.sp-vote-row strong {
-  color: var(--sp-amber-strong);
+.sp-vote-row-label {
+  display: inline-block;
+  min-width: 52px;
+  margin-right: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 하단 확인 바 ---------- */
 
 .sp-confirm-bar {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 950;
-  width: calc(100% - 24px);
-  max-width: 480px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--sp-dark-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: var(--shadow-modal);
-  animation: sp-toast-in 0.2s ease;
+  padding: 10px max(var(--space-sm), calc((100% - 560px) / 2))
+    calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-frosted);
+  backdrop-filter: var(--blur-frosted);
+  -webkit-backdrop-filter: var(--blur-frosted);
+  border-top: 1px solid var(--color-hairline);
+  animation: sp-bar-up 0.25s ease;
+}
+
+@keyframes sp-bar-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .sp-confirm-text {
-  font-size: var(--text-body-sm);
-  font-weight: 700;
+  flex: 1;
   min-width: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.sp-confirm-text strong {
-  color: var(--sp-amber-strong);
+/* 되돌릴 수 없는 선택의 결과 한 줄 */
+.sp-confirm-sub {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-muted);
 }
 
 .sp-confirm-actions {
@@ -449,26 +417,29 @@
 }
 
 .sp-confirm-button {
-  padding: 9px 18px;
+  padding: 9px 22px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-button);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.sp-confirm-button:active {
-  background: var(--color-primary-active);
+.sp-confirm-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .sp-cancel-button {
-  padding: 9px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 9px 16px;
+  min-height: 44px;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--sp-fog);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-button);
   cursor: pointer;
 }
@@ -476,25 +447,13 @@
 /* ---------- 모바일 (280px 오버플로 금지) ---------- */
 
 @media (max-width: 420px) {
-  .sp-board {
-    padding: var(--space-xs);
-    padding-bottom: 96px;
-  }
-
   .sp-player-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sp-tile {
-    padding: 8px;
-  }
-
-  .sp-tile-name {
-    font-size: var(--text-caption);
-  }
-
-  .sp-location {
-    font-size: var(--text-caption);
+  .sp-board {
+    padding: var(--space-xs);
+    padding-bottom: 112px;
   }
 }
 
@@ -502,10 +461,4 @@
   .sp-location-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-/* 확인/취소/기권 버튼 터치 타깃 (모바일 44px 권장) */
-.sp-board .sp-confirm-bar button,
-.sp-board .sp-abstain-button {
-  min-height: 44px;
 }

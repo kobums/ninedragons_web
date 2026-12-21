@@ -1,7 +1,6 @@
 /* =============================================================
    구룡투 — game over modal
-   Scoped to .game-over-overlay; keyframes namespaced (fadeIn /
-   slideUp / pulse were previously defined by several components).
+   Scoped to .game-over-overlay; keyframes namespaced.
    ============================================================= */
 
 .game-over-overlay {
@@ -29,11 +28,12 @@
   background: var(--color-canvas);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-modal);
-  padding: var(--space-xl);
-  max-width: 700px;
+  padding: var(--space-xl) 28px;
+  max-width: 480px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
+  box-sizing: border-box;
   text-align: center;
   animation: game-over-slide-up 0.28s ease-out;
 }
@@ -49,152 +49,110 @@
   }
 }
 
-/* "게임 종료!" is the eyebrow; the result line below is the headline. */
 .game-over-overlay .game-over-title {
-  font-family: var(--font-sans);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: var(--space-lg);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-/* ---------- Final score ---------- */
+.game-over-overlay .game-over-result {
+  margin: var(--space-xxs) 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+}
+
+/* ---------- 최종 점수 ---------- */
 
 .game-over-overlay .final-score {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
   display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: var(--space-md);
-  margin-bottom: var(--space-xl);
+  flex-direction: column;
+  gap: var(--space-xxs);
 }
 
 .game-over-overlay .final-score-item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--space-xs);
-  padding: var(--space-lg) var(--space-xl);
-  border-radius: var(--radius-lg);
-  border: 1px solid;
-  min-width: 130px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  font-size: var(--text-body-sm);
 }
 
-.game-over-overlay .final-score-item.blue {
-  background: var(--color-team-blue-tint);
-  border-color: var(--color-team-blue);
-  color: var(--color-team-blue);
+.game-over-overlay .final-score-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
 }
 
-.game-over-overlay .final-score-item.red {
-  background: var(--color-team-red-tint);
-  border-color: var(--color-team-red);
-  color: var(--color-team-red);
+.game-over-overlay .final-score-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* The winner fills; the loser stays a tint. */
-.game-over-overlay .final-score-item.blue.winner {
-  background: var(--color-team-blue);
-  color: var(--color-on-primary);
+.game-over-overlay .final-score-item.blue .final-score-name-text {
+  color: var(--color-team-blue-strong);
 }
 
-.game-over-overlay .final-score-item.red.winner {
-  background: var(--color-team-red);
-  color: var(--color-on-primary);
+.game-over-overlay .final-score-item.red .final-score-name-text {
+  color: var(--color-team-red-strong);
 }
 
-.game-over-overlay .final-score .color-label {
-  font-size: var(--text-caption);
-  font-weight: 500;
-}
-
-.game-over-overlay .final-score .score-value {
-  font-family: var(--font-display);
-  font-size: var(--text-display-lg);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-lg);
-  line-height: 1;
-}
-
-.game-over-overlay .score-divider {
-  align-self: center;
-  font-family: var(--font-display);
-  font-size: var(--text-display-md);
-  color: var(--color-muted-soft);
-}
-
-/* ---------- Result line ---------- */
-
-.game-over-overlay .result-message {
-  margin-bottom: var(--space-xl);
-}
-
-.game-over-overlay .result-message h2 {
-  font-size: var(--text-display-lg);
-  line-height: 1.1;
-  letter-spacing: var(--tracking-display-lg);
-  margin-bottom: var(--space-xs);
-}
-
-.game-over-overlay .result-message p {
-  font-size: var(--text-body-md);
-  color: var(--color-muted);
-}
-
-.game-over-overlay .result-message.win h2 {
-  color: var(--color-primary);
-}
-
-.game-over-overlay .result-message.lose h2 {
+.game-over-overlay .final-score-value {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
-.game-over-overlay .result-message.draw h2 {
-  color: var(--color-muted);
-}
-
-/* ---------- Round history ---------- */
+/* ---------- 라운드 결과 ---------- */
 
 .game-over-overlay .round-history-section {
-  margin-bottom: var(--space-xl);
-  padding: var(--space-lg);
+  margin-top: var(--space-md);
+  padding: var(--space-md);
   background: var(--color-surface-card);
   border-radius: var(--radius-lg);
-  text-align: left;
 }
 
 .game-over-overlay .history-title {
+  margin: 0 0 var(--space-sm);
   font-family: var(--font-sans);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 400;
   color: var(--color-muted);
-  margin-bottom: var(--space-md);
+  text-align: left;
 }
 
 .game-over-overlay .round-history-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-sm);
+  gap: var(--space-xxs);
 }
 
 .game-over-overlay .history-round {
   background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  padding: var(--space-sm);
+  padding: var(--space-xs);
   text-align: center;
 }
 
 .game-over-overlay .history-round-number {
   font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  color: var(--color-muted-soft);
-  margin-bottom: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  margin-bottom: var(--space-xxs);
 }
 
 .game-over-overlay .history-tiles {
@@ -202,100 +160,88 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-xxs);
 }
 
+/* 낸 타일 — 손패 타일과 같은 그림(홀수 흰 면, 짝수 검은 면, 테두리는 팀 색) */
 .game-over-overlay .history-tile {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: var(--space-xs);
+  justify-content: center;
+  width: 30px;
+  height: 40px;
   border-radius: var(--radius-sm);
-  border: 1px solid;
-  min-width: 52px;
+  border: 2px solid;
+  font-family: var(--font-display);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.game-over-overlay .history-tile.odd {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.game-over-overlay .history-tile.even {
+  background: var(--color-surface-dark);
+  color: var(--color-on-dark);
 }
 
 .game-over-overlay .history-tile.blue {
-  background: var(--color-team-blue-tint);
   border-color: var(--color-team-blue);
 }
 
 .game-over-overlay .history-tile.red {
-  background: var(--color-team-red-tint);
   border-color: var(--color-team-red);
 }
 
-.game-over-overlay .history-tile.winner-tile {
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
+.game-over-overlay .history-tile.empty {
+  background: transparent;
+  border: 1px dashed var(--color-hairline);
 }
 
-.game-over-overlay .history-tile .tile-number {
-  font-family: var(--font-display);
-  font-size: var(--text-title-lg);
-  font-weight: var(--weight-display);
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.15;
-  color: var(--color-ink);
-}
-
-.game-over-overlay .white-circle,
-.game-over-overlay .black-circle {
-  font-size: var(--text-body-md);
-  line-height: 1;
-  color: var(--color-ink);
-}
-
-.game-over-overlay .no-tile {
-  font-size: var(--text-body-md);
-  color: var(--color-muted-soft);
-}
-
-.game-over-overlay .vs-divider {
+.game-over-overlay .history-result {
   font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--color-muted-soft);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.game-over-overlay .history-winner-badge {
-  display: inline-block;
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  padding: 2px var(--space-xs);
-  border-radius: var(--radius-pill);
-  color: var(--color-on-primary);
+.game-over-overlay .history-result.blue {
+  color: var(--color-team-blue-strong);
 }
 
-.game-over-overlay .history-winner-badge.blue {
-  background: var(--color-team-blue);
+.game-over-overlay .history-result.red {
+  color: var(--color-team-red-strong);
 }
 
-.game-over-overlay .history-winner-badge.red {
-  background: var(--color-team-red);
+.game-over-overlay .history-result.draw {
+  color: var(--color-muted);
+  font-weight: 400;
 }
 
-.game-over-overlay .history-winner-badge.draw {
-  background: var(--color-team-draw);
-}
+/* ---------- 버튼 ---------- */
 
-/* ---------- CTA ---------- */
+.game-over-overlay .game-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
 
 .game-over-overlay .play-again-btn {
-  padding: 0 var(--space-xl);
-  height: 48px;
+  padding: 13px;
+  min-height: var(--control-height);
+  border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--text-title-sm);
-  font-weight: 500;
+  font-size: var(--text-body-md);
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.game-over-overlay .play-again-btn:active:not(:disabled) {
-  background: var(--color-primary-active);
 }
 
 .game-over-overlay .play-again-btn:disabled {
@@ -304,30 +250,29 @@
   cursor: not-allowed;
 }
 
-/* 상대의 재대결 제안 문구 */
+/* 상대의 재대결 신청 알림 */
 .game-over-overlay .rematch-offer {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-primary-active);
+  margin: 0;
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* 재대결 가능 시간 카운트다운 문구 */
+/* 재대결 가능 시간 */
 .game-over-overlay .rematch-countdown {
-  margin: var(--space-xs) 0 0;
+  margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
-/* 새 게임 찾기 보조 버튼 */
 .game-over-overlay .secondary-btn {
-  margin-top: var(--space-sm);
-  padding: 0 var(--space-xl);
-  height: 44px;
-  background: transparent;
-  color: var(--color-body);
+  padding: 11px;
+  min-height: var(--control-height);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -335,28 +280,5 @@
 @media (max-width: 600px) {
   .game-over-overlay .game-over-modal {
     padding: var(--space-lg) var(--space-md);
-  }
-
-  .game-over-overlay .final-score {
-    gap: var(--space-sm);
-  }
-
-  .game-over-overlay .final-score-item {
-    padding: var(--space-md);
-    min-width: 96px;
-  }
-
-  .game-over-overlay .round-history-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .game-over-overlay .round-history-section {
-    padding: var(--space-md);
-  }
-}
-
-@media (max-width: 400px) {
-  .game-over-overlay .round-history-grid {
-    grid-template-columns: 1fr;
   }
 }

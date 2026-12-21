@@ -33,8 +33,8 @@ export function DVActionPanel({
       <div className="dv-action-panel">
         <p className="dv-action-hint">
           {myRemaining > 0
-            ? `시작 타일 ${myRemaining}장을 가져오세요 — 검은/흰 더미를 눌러 원하는 색을 고르세요`
-            : '다른 플레이어가 시작 타일을 가져가는 중...'}
+            ? `시작 타일 ${myRemaining}장을 고르세요`
+            : '다른 플레이어를 기다리고 있습니다'}
         </p>
       </div>
     );
@@ -47,8 +47,8 @@ export function DVActionPanel({
       <div className="dv-action-panel">
         <p className="dv-action-hint">
           {myPending
-            ? '조커(★)를 놓을 위치를 내 줄에서 선택하세요. 조커는 아무 곳에나 놓을 수 있고, 이후 옮길 수 없습니다.'
-            : '다른 플레이어가 조커를 배치하는 중...'}
+            ? '조커를 놓을 자리를 고르세요'
+            : '다른 플레이어를 기다리고 있습니다'}
         </p>
       </div>
     );
@@ -57,7 +57,7 @@ export function DVActionPanel({
   if (!myTurn) {
     return (
       <div className="dv-action-panel">
-        <p className="dv-action-hint">{currentName(game)}님의 차례입니다...</p>
+        <p className="dv-action-hint">{currentName(game)}님 차례</p>
       </div>
     );
   }
@@ -66,9 +66,7 @@ export function DVActionPanel({
     case 'draw':
       return (
         <div className="dv-action-panel">
-          <p className="dv-action-hint">
-            뽑을 타일의 색을 선택하세요 — 검은 더미 또는 흰 더미를 누르면 됩니다
-          </p>
+          <p className="dv-action-hint">뽑을 타일의 색을 고르세요</p>
         </div>
       );
 
@@ -76,13 +74,13 @@ export function DVActionPanel({
       if (!selectedTarget) {
         return (
           <div className="dv-action-panel">
-            <p className="dv-action-hint">추리할 상대의 비공개 타일을 선택하세요</p>
+            <p className="dv-action-hint">추리할 상대 타일을 고르세요</p>
           </div>
         );
       }
       return (
         <div className="dv-action-panel">
-          <p className="dv-action-hint">선택한 타일의 값을 추리하세요</p>
+          <p className="dv-action-hint">타일의 값을 고르세요</p>
           <div className="dv-number-pad">
             {Array.from({ length: 12 }).map((_, v) => (
               <button
@@ -108,7 +106,7 @@ export function DVActionPanel({
             disabled={guessValue === null}
             onClick={onConfirmGuess}
           >
-            추리!
+            추리
           </button>
         </div>
       );
@@ -116,35 +114,29 @@ export function DVActionPanel({
     case 'continue_choice':
       return (
         <div className="dv-action-panel">
-          <p className="dv-action-hint">정답! 계속 추리하시겠습니까?</p>
+          <p className="dv-action-hint">맞았습니다. 계속하거나 멈추세요</p>
           <div className="dv-choice-buttons">
             <button type="button" className="dv-primary-button" onClick={() => onContinue(true)}>
               계속 추리
             </button>
             <button type="button" className="dv-ghost-button" onClick={() => onContinue(false)}>
-              여기서 멈추기
+              멈추기
             </button>
           </div>
-          {game.drawnTile && (
-            <p className="dv-action-sub">멈추면 뽑은 타일이 비공개로 내 줄에 들어갑니다</p>
-          )}
         </div>
       );
 
     case 'place_drawn_joker':
       return (
         <div className="dv-action-panel">
-          <p className="dv-action-hint">
-            뽑은 조커(★)를 놓을 위치를 내 줄에서 선택하세요
-            {game.drawnTile?.revealed ? ' — 추리에 실패해 공개 상태로 놓입니다' : ''}
-          </p>
+          <p className="dv-action-hint">조커를 놓을 자리를 고르세요</p>
         </div>
       );
 
     case 'reveal_own':
       return (
         <div className="dv-action-panel">
-          <p className="dv-action-hint">추리 실패! 공개할 내 타일을 선택하세요</p>
+          <p className="dv-action-hint">틀렸습니다. 공개할 내 타일을 고르세요</p>
         </div>
       );
 

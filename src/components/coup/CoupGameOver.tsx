@@ -12,7 +12,7 @@ interface CoupGameOverProps {
   onFindNewGame: () => void;
 }
 
-// 승부 결과 오버레이 — 최후 생존자 + 최종 순위표. 사설 방이면 같은 방 재대결.
+// 승부 결과 오버레이 — 제목 한 줄, 내 결과 한 줄, 순위표, 버튼 둘.
 export function CoupGameOver({
   game,
   gameOver,
@@ -42,17 +42,14 @@ export function CoupGameOver({
   return (
     <div className="cp-game-over">
       <div className="cp-game-over-container">
-        <span className="cp-over-icon">{youWon ? '👑' : '🗡️'}</span>
         <h1 className="cp-over-title">
           {winners.length > 0
             ? `${winners.map((w) => w.name).join(', ')} 승리`
             : '게임 종료'}
         </h1>
         {!isSpectator && (
-          <p className={`cp-over-verdict ${youWon ? 'win' : 'lose'}`}>
-            {youWon
-              ? '👑 궁정의 마지막 생존자는 당신입니다'
-              : (gameOver?.message ?? '다음 음모에서 설욕하세요')}
+          <p className="cp-over-verdict">
+            {youWon ? '승리했습니다' : '패배했습니다'}
           </p>
         )}
 
@@ -62,54 +59,56 @@ export function CoupGameOver({
             return (
               <li
                 key={p.seat}
-                className={[
-                  'cp-over-row',
-                  p.alive ? '' : 'dead',
-                  winnerSeats.includes(p.seat) ? 'winner' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`cp-over-row ${p.alive ? '' : 'dead'}`}
               >
                 <span className="cp-over-name">
                   <span className="cp-over-rank">{i + 1}위</span>
-                  {winnerSeats.includes(p.seat) ? '👑 ' : p.alive ? '' : '☠️ '}
-                  {p.name}
-                  {p.seat === game.yourSeat && ' (나)'}
-                  {p.bot && ' 🤖'}
+                  <span className="cp-over-name-text">
+                    {p.name}
+                    {p.seat === game.yourSeat && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
+                  {winnerSeats.includes(p.seat) ? (
+                    <span className="ui-tag">승리</span>
+                  ) : (
+                    !p.alive && <span className="ui-tag">탈락</span>
+                  )}
                 </span>
                 <span className="cp-over-info">
                   {revealed.length > 0 && (
                     <span className="cp-over-revealed">
-                      {revealed.map((r) => CP_ROLES[r]?.name ?? r).join('·')}
+                      {revealed.map((r) => CP_ROLES[r]?.name ?? r).join(', ')}
                     </span>
                   )}
-                  <span className="cp-over-chips">🪙 {p.chips}</span>
+                  <span className="cp-over-chips">은화 {p.chips}</span>
                 </span>
               </li>
             );
           })}
         </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (다인 게임 공통 흐름)
+        <div className="cp-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (다인 게임 공통 흐름)
+            <button
+              type="button"
+              className="cp-over-primary"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재대결
+            </button>
+          )}
           <button
             type="button"
-            className="cp-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'cp-over-secondary' : 'cp-over-primary'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재대결
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="cp-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

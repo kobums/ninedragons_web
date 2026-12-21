@@ -11,169 +11,101 @@
 }
 
 .nc-game-container {
-  max-width: 900px;
+  max-width: 640px;
   margin: 0 auto;
 }
 
-/* ---------- Header ---------- */
+/* ---------- 라운드 제목 + 안내 ---------- */
 
 .nc-game-header {
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  margin-bottom: var(--space-md);
-}
-
-.nc-round-info {
   text-align: center;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
 }
 
-.nc-round-label {
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-right: var(--space-xs);
-}
-
-.nc-round-number {
-  font-family: var(--font-display);
-  font-size: var(--text-display-sm);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-sm);
-  color: var(--color-ink);
-}
-
-.nc-score-board {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
-}
-
-.nc-team-score {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xxs);
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-}
-
-/* "내 팀" is marked with the coral ring — the one accent that outranks
-   the two team identities. */
-.nc-team-score.your-team {
-  background: var(--color-primary-tint);
-  border-color: var(--color-primary);
-}
-
-.nc-team-label {
-  font-size: var(--text-caption);
-  font-weight: 500;
-  color: var(--color-muted);
-}
-
-.nc-score {
+.nc-round-title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-display-md);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display-md);
-  line-height: 1;
-}
-
-.nc-score-separator {
-  font-family: var(--font-display);
-  font-size: var(--text-display-sm);
-  color: var(--color-muted-soft);
+  line-height: 1.15;
+  color: var(--color-ink);
 }
 
 .nc-turn-indicator {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ---------- 점수 ---------- */
+
+.nc-score-board {
   display: flex;
-  justify-content: center;
-}
-
-.nc-your-turn,
-.nc-opponent-turn {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-caption);
-  font-weight: 500;
-}
-
-.nc-your-turn::before,
-.nc-opponent-turn::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: currentColor;
-}
-
-.nc-your-turn {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.nc-your-turn::before {
-  animation: nc-turn-blink 1.5s ease-in-out infinite;
-}
-
-@keyframes nc-turn-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
-.nc-opponent-turn {
+  padding: var(--space-sm);
+  margin-bottom: var(--space-lg);
   background: var(--color-surface-card);
-  color: var(--color-muted);
-}
-
-/* ---------- Section shell ---------- */
-
-.nc-blocks-section,
-.nc-selected-blocks,
-.nc-history {
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  margin-bottom: var(--space-md);
 }
+
+.nc-team-score {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.nc-team-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.nc-score {
+  flex-shrink: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+/* ---------- 소제목 ---------- */
 
 .nc-blocks-section h3,
-.nc-selected-blocks h3,
 .nc-history h3 {
+  margin: 0 0 var(--space-sm);
   font-family: var(--font-sans);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 400;
   color: var(--color-muted);
+}
+
+/* ---------- 블록 ---------- */
+
+.nc-blocks-section {
   margin-bottom: var(--space-md);
 }
 
-/* ---------- Blocks ---------- */
+.nc-blocks-section h3 {
+  text-align: center;
+}
 
-/* auto-fit + a fixed track keeps the hand centred instead of stretching
-   nine blocks across a 900px row. */
+/* auto-fit + 고정 트랙 — 블록이 줄어도 가운데에 모인다 */
 .nc-blocks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 72px);
+  grid-template-columns: repeat(auto-fit, 64px);
   justify-content: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .nc-block {
@@ -183,262 +115,188 @@
   justify-content: center;
   position: relative;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
+  border: none;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease,
-    border-color 0.15s ease, color 0.15s ease;
 }
 
 .nc-block-number {
   font-family: var(--font-display);
   font-size: var(--text-display-sm);
   font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-sm);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--color-ink);
 }
 
-.nc-block:hover:not(.disabled) {
-  transform: translateY(-3px);
-  border-color: var(--color-primary);
-}
-
-.nc-block:active:not(.disabled) {
-  transform: translateY(-1px);
-}
-
-/* Two selection slots read as dark and coral — the system's two
-   emphasis surfaces, not two arbitrary hues. */
-.nc-block.selected-1 {
-  background: var(--color-surface-dark);
-  border-color: var(--color-surface-dark);
-}
-
-.nc-block.selected-1 .nc-block-number {
-  color: var(--color-on-dark);
-}
-
+/* 고른 블록 — 안쪽 파란 테두리, 순서는 귀퉁이 숫자로 */
+.nc-block.selected-1,
 .nc-block.selected-2 {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.nc-block.selected-2 .nc-block-number {
-  color: var(--color-on-primary);
-}
-
-.nc-block.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .nc-selection-badge {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-full);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-}
-
-/* ---------- Selected summary ---------- */
-
-.nc-selected-display {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-}
-
-.nc-selected-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.nc-selected-label {
-  font-size: var(--text-caption);
+  top: 5px;
+  right: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
   color: var(--color-muted);
 }
 
-.nc-selected-value,
-.nc-selected-total {
-  font-family: var(--font-display);
-  font-size: var(--text-display-sm);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-sm);
-  line-height: 1;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-md);
-  min-width: 60px;
+/* ---------- 고른 블록 합계 ---------- */
+
+.nc-selected-sum {
+  margin: 0 0 var(--space-md);
   text-align: center;
+  font-size: var(--text-body-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
 
-.nc-selected-value {
-  background: var(--color-surface-card);
+.nc-selected-sum strong {
+  font-weight: 600;
   color: var(--color-ink);
 }
 
-.nc-selected-total {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.nc-selected-plus,
-.nc-selected-equals {
-  font-family: var(--font-display);
-  font-size: var(--text-display-sm);
-  color: var(--color-muted-soft);
-  padding-bottom: var(--space-sm);
-}
-
-/* ---------- Submit ---------- */
+/* ---------- 제출 ---------- */
 
 .nc-submit-section {
   display: flex;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 360px;
+  margin: 0 auto var(--space-sm);
 }
 
 .nc-submit-button {
-  flex: 1;
-  height: 48px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-title-sm);
-  font-weight: 500;
+  min-height: var(--control-height);
   cursor: pointer;
-  transition: background-color 0.15s ease;
 }
 
 .nc-submit-button.normal {
+  padding: 13px;
+  border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 700;
 }
 
-.nc-submit-button.normal:active:not(:disabled) {
-  background: var(--color-primary-active);
-}
-
-.nc-submit-button.hidden {
-  background: var(--color-surface-dark);
-  color: var(--color-on-dark);
-}
-
-.nc-submit-button.hidden:active:not(:disabled) {
-  background: var(--color-surface-dark-elevated);
-}
-
-.nc-submit-button:disabled {
+.nc-submit-button.normal:disabled {
   background: var(--color-primary-disabled);
   color: var(--color-muted);
   cursor: not-allowed;
 }
 
-/* ---------- Hidden-chance status ---------- */
+.nc-submit-button.hidden {
+  padding: 11px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.nc-submit-button.hidden:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- 히든 찬스 상태 ---------- */
 
 .nc-hidden-status {
-  background: var(--color-surface-card);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md) var(--space-lg);
-  margin-bottom: var(--space-md);
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
   gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  font-size: var(--text-caption);
+  color: var(--color-muted);
 }
 
-.nc-hidden-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--text-body-sm);
-  font-weight: 500;
-  color: var(--color-body-strong);
-}
-
-.nc-hidden-item::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--color-success);
-}
-
-.nc-hidden-item.used {
-  color: var(--color-muted-soft);
-  text-decoration: line-through;
-}
-
-.nc-hidden-item.used::before {
-  background: var(--color-muted-soft);
-}
-
-/* ---------- History ---------- */
+/* ---------- 지난 라운드 ---------- */
 
 .nc-history {
-  margin-bottom: 0;
+  padding: var(--space-md);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
 }
 
 .nc-history-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .nc-history-item {
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  font-size: var(--text-body-sm);
 }
 
 .nc-history-round {
+  flex-shrink: 0;
+  min-width: 28px;
   font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  color: var(--color-muted-soft);
-  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
 
 .nc-history-blocks {
   flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-size: var(--text-body-sm);
+  flex-direction: column;
+  gap: 2px;
 }
 
 .nc-history-team {
-  flex: 1;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-.nc-history-vs {
-  font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  color: var(--color-muted-soft);
+.nc-history-name {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.nc-history-sum {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .nc-history-winner {
+  flex-shrink: 0;
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-caption);
-  font-weight: 500;
-  min-width: 96px;
+  font-weight: 600;
   text-align: right;
 }
 
-/* ---------- Hidden-chance modal ---------- */
+/* 무승부 — 팀 색이 붙지 않은 결과 */
+.nc-history-winner:not(.team1-color):not(.team2-color) {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* ---------- 히든 찬스 모달 ---------- */
 
 .nc-hidden-notification-overlay {
   position: fixed;
@@ -456,43 +314,30 @@
   background: var(--color-canvas);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-modal);
-  padding: var(--space-xl);
-  max-width: 480px;
+  padding: var(--space-xl) 28px;
+  max-width: 400px;
   width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   text-align: center;
   animation: nc-slide-up 0.28s ease-out;
 }
 
 .nc-hidden-notification h2 {
-  font-size: var(--text-display-sm);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-display-sm);
+  margin: 0 0 var(--space-xxs);
+  font-size: var(--text-title-lg);
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--color-ink);
-  margin-bottom: var(--space-xs);
+  word-break: keep-all;
 }
 
 .nc-hidden-notification p {
+  margin: 0 0 var(--space-lg);
   color: var(--color-muted);
-  font-size: var(--text-body-md);
-  margin-bottom: var(--space-lg);
-}
-
-/* Direct child only — the block-choice buttons below live inside
-   .nc-hidden-block-choices and must keep their own styling. */
-.nc-hidden-notification > button {
-  height: 48px;
-  padding: 0 var(--space-xl);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--text-title-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.nc-hidden-notification > button:active {
-  background: var(--color-primary-active);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 @keyframes nc-fade-in {
@@ -516,51 +361,37 @@
 }
 
 .nc-hidden-block-choices {
-  display: flex;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
 }
 
 .nc-hidden-choice {
-  flex: 1;
-  max-width: 180px;
-  padding: var(--space-lg);
-  background: var(--color-surface-card);
+  min-height: 64px;
+  background: var(--color-canvas);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-title-sm);
-  font-weight: 500;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body-md);
+  font-weight: 600;
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.nc-hidden-choice:hover {
-  border-color: var(--color-primary);
 }
 
 .nc-hidden-choice.selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .nc-confirm-button {
-  height: 48px;
-  padding: 0 var(--space-xl);
+  padding: 13px;
+  min-height: var(--control-height);
+  border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--text-title-sm);
-  font-weight: 500;
+  font-size: var(--text-body-md);
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.nc-confirm-button:active:not(:disabled) {
-  background: var(--color-primary-active);
 }
 
 .nc-confirm-button:disabled {
@@ -574,60 +405,11 @@
     padding: var(--space-md) var(--space-sm);
   }
 
-  .nc-game-header,
-  .nc-blocks-section,
-  .nc-selected-blocks,
-  .nc-history {
-    padding: var(--space-md);
-  }
-
-  .nc-score-board {
-    gap: var(--space-xs);
-  }
-
-  .nc-team-score {
-    padding: var(--space-xs) var(--space-sm);
-  }
-
   .nc-blocks-grid {
-    grid-template-columns: repeat(auto-fit, 56px);
-    gap: var(--space-xs);
-  }
-
-  .nc-submit-section {
-    flex-direction: column;
-  }
-
-  /* 세로 배치에서 flex-basis(0)가 height(48px)를 이겨 23px로 찌그러진다 */
-  .nc-submit-button {
-    flex: none;
-  }
-
-  .nc-hidden-status {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .nc-history-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xs);
-  }
-
-  .nc-history-blocks {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xxs);
-    width: 100%;
-  }
-
-  .nc-history-winner {
-    width: 100%;
-    text-align: left;
+    grid-template-columns: repeat(auto-fit, 52px);
   }
 
   .nc-hidden-notification {
-    padding: var(--space-lg);
+    padding: var(--space-lg) var(--space-md);
   }
 }

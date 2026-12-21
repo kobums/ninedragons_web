@@ -62,7 +62,7 @@ function toastText(event: CPEvent, game: CPGameState): string {
   }
 }
 
-// 내 비공개 카드 — 실물 결: 세리프 역할명 + 한 줄 능력 + 역할 색 리본
+// 내 비공개 카드 — 면 전체가 역할 색, 왼쪽 위 역할명, 왼쪽 아래 능력
 function CPHandCard({
   role,
   selectable,
@@ -79,13 +79,16 @@ function CPHandCard({
   const meta = CP_ROLES[role];
   const body = (
     <>
-      <span className="cp-hand-ribbon" />
-      <span className="cp-hand-en">{meta.en}</span>
-      <span className="cp-hand-name">{meta.name}</span>
-      <span className="cp-hand-ability">{meta.ability}</span>
+      <span className="play-card-name">{meta.name}</span>
+      <span className="play-card-note">
+        {meta.ability.split(' · ').map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
     </>
   );
   const classes = [
+    'play-card',
     'cp-hand-card',
     `role-${role}`,
     selected ? 'selected' : '',
@@ -118,7 +121,7 @@ function CPHandCard({
 function CPMiniCard({ role }: { role: CPRole }) {
   const meta = CP_ROLES[role];
   return (
-    <span className={`cp-mini-card face role-${role}`} title={meta.name}>
+    <span className={`play-card mini cp-mini-card role-${role}`} title={meta.name}>
       {meta.name}
     </span>
   );
@@ -289,47 +292,56 @@ export function CoupBoard({
     );
   };
 
-  // ----- 배너 보조 문구 -----
+  // ----- 상단 상태 문구 -----
   const pendingLine = (() => {
     if (!pendingMeta) return '';
-    const target = targetSeat >= 0 ? ` → ${nameOf(targetSeat)}` : '';
-    return `${nameOf(actorSeat)}의 ${pendingMeta.label}${target}`;
+    const target = targetSeat >= 0 ? ` → ${nameOf(targetSeat)}님` : '';
+    return `${nameOf(actorSeat)}님의 ${pendingMeta.label}${target}`;
+  })();
+  const blockLine = `${nameOf(blockerSeat)}님의 저지(${blockRoleMeta?.name ?? '?'})`;
+
+  // 제목: 액션 단계는 누구 차례인지, 그 밖에는 단계 이름
+  const statusTitle = (() => {
+    if (!isAction) return PHASE_LABEL[game.phase] ?? game.phase;
+    if (myTurn) return '내 차례입니다';
+    if (game.currentSeat >= 0) return `${nameOf(game.currentSeat)}님 차례입니다`;
+    return '진행 중입니다';
   })();
 
-  const bannerSub = (() => {
+  // 둘째 줄: 서버 안내 문구가 있으면 그대로, 없으면 지금 벌어진 일 한 줄
+  const statusSub = (() => {
     if (pending?.message) return pending.message;
-    if (isAction) {
-      if (myTurn)
-        return mustCoup
-          ? `은화 ${CP_FORCED_COUP_CHIPS}개 이상 — 이번 차례는 쿠데타만 가능합니다`
-          : '액션을 선택하세요';
-      if (game.currentSeat >= 0)
-        return `${nameOf(game.currentSeat)}님이 액션을 고르는 중…`;
-      return '진행 중…';
-    }
+    if (isAction)
+      return myTurn && mustCoup
+        ? `은화 ${CP_FORCED_COUP_CHIPS}개 이상이면 쿠데타만 할 수 있습니다`
+        : '';
     if (isChallengeWin)
-      return pendingLine
-        ? `${pendingLine} — 도전하거나 허용하세요`
-        : '역할 주장에 도전할 수 있습니다';
-    if (isBlockWin)
-      return pendingLine
-        ? `${pendingLine} — 저지하거나 허용하세요`
-        : '저지를 선언할 수 있습니다';
-    if (isBlockChallengeWin)
-      return `${nameOf(blockerSeat)}의 저지(${blockRoleMeta?.name ?? '?'}) — 도전하거나 허용하세요`;
+      return pendingLine || '역할 주장에 도전할 수 있습니다';
+    if (isBlockWin) return pendingLine || '저지를 선언할 수 있습니다';
+    if (isBlockChallengeWin) return blockLine;
     if (isLose)
       return game.loseSeat === game.yourSeat
         ? '잃을 카드를 선택하세요'
-        : `${nameOf(game.loseSeat)}님이 잃을 카드를 고르는 중…`;
+        : `${nameOf(game.loseSeat)}님이 잃을 카드를 고르는 중입니다`;
     if (isExchange)
       return inExchangePick
         ? `유지할 카드 ${keepCount}장을 선택하세요`
-        : `${nameOf(actorSeat)}님이 캐릭터 교환 중…`;
+        : `${nameOf(actorSeat)}님이 캐릭터를 교환하는 중입니다`;
+    return '';
+  })();
+
+  // 셋째 줄: 서버 문구가 없을 때만 붙는 할 일 한 줄
+  const statusHint = (() => {
+    if (pending?.message || !canRespond) return '';
+    if (isChallengeWin || isBlockChallengeWin) return '도전하거나 허용하세요';
+    if (isBlockWin)
+      return myBlockRoles.length > 0 ? '저지하거나 허용하세요' : '허용하세요';
     return '';
   })();
 
   const showBar = isWindow && !isSpectator && canRespond;
   const showPassiveBar = isWindow && !showBar;
+  const urgent = remaining < 6_000;
 
   return (
     <div className={`cp-board ${showBar || showPassiveBar ? 'with-bar' : ''}`}>
@@ -345,22 +357,21 @@ export function CoupBoard({
         })}
       </div>
 
-      {/* 상단 단계 배너 */}
-      <div className="cp-phase-banner">
-        <span className="cp-phase-title">
-          🗡️ 쿠 · {PHASE_LABEL[game.phase] ?? game.phase}
+      {/* ----- 상단 상태: 누구 차례 · 남은 시간 ----- */}
+      <div className="cp-status">
+        <span className="cp-status-title">
+          {statusTitle}
           {game.endsAt > 0 && (
-            <span
-              className={`cp-deadline ${remaining < 6_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {remainSec}초
+            <span className={`cp-deadline ${urgent ? 'urgent' : ''}`}>
+              {remainSec}초
             </span>
           )}
         </span>
-        {bannerSub && <span className="cp-phase-sub">{bannerSub}</span>}
+        {statusSub && <span className="cp-status-sub">{statusSub}</span>}
+        {statusHint && <span className="cp-status-sub">{statusHint}</span>}
       </div>
 
-      {/* 좌석 타일 그리드 — 공개 카드·카드 수·칩 */}
+      {/* 좌석 타일 그리드 — 공개 카드·카드 수·은화 */}
       <div className="cp-grid">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -381,21 +392,21 @@ export function CoupBoard({
               className={[
                 'cp-tile',
                 isTurnSeat ? 'turn' : '',
-                isMe ? 'me' : '',
                 !p.alive ? 'dead' : '',
-                isTarget ? 'target' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <span className="cp-tile-head">
                 <span className="cp-tile-name">
-                  {isTurnSeat && <span className="cp-turn-mark">▶</span>}
-                  {p.name}
-                  {isMe && ' (나)'}
+                  <span className="cp-tile-name-text">
+                    {p.name}
+                    {isMe && ' (나)'}
+                  </span>
+                  {p.bot && <span className="ui-tag">봇</span>}
                 </span>
                 <span className="cp-tile-chips" title="보유 은화">
-                  🪙 {p.chips}
+                  은화 {p.chips}
                 </span>
               </span>
 
@@ -407,9 +418,7 @@ export function CoupBoard({
                       key={`b${i}`}
                       className="cp-mini-card back"
                       title="비공개 카드"
-                    >
-                      ✦
-                    </span>
+                    />
                   ),
                 )}
                 {revealed.map((role, i) => (
@@ -417,18 +426,15 @@ export function CoupBoard({
                 ))}
               </span>
 
-              <span className="cp-tile-badges">
-                {isActor && <span className="cp-badge act">⚡ 액션</span>}
-                {isTarget && <span className="cp-badge tgt">🎯 대상</span>}
-                {isBlocker && <span className="cp-badge blk">🛡 저지</span>}
-                {isChoosing && (
-                  <span className="cp-badge lose">카드 선택 중…</span>
-                )}
-                {p.bot && <span className="cp-badge">🤖</span>}
-                {offline && <span className="cp-badge off">끊김</span>}
+              {/* 지금 이 좌석의 상태 */}
+              <span className="cp-tile-state">
+                {isActor && <span className="ui-tag">액션</span>}
+                {isTarget && <span className="ui-tag">대상</span>}
+                {isBlocker && <span className="ui-tag">저지</span>}
+                {isChoosing && <span className="ui-tag">카드 선택 중</span>}
+                {offline && <span className="ui-tag">끊김</span>}
+                {!p.alive && <span className="ui-tag">탈락</span>}
               </span>
-
-              {!p.alive && <span className="cp-tile-out">☠️ 탈락</span>}
             </div>
           );
         })}
@@ -437,8 +443,11 @@ export function CoupBoard({
       {/* 내 비공개 카드 2장 */}
       {!isSpectator && (
         <div className="cp-hand">
-          <span className="cp-hand-title">
-            내 카드 · 🪙 {myChips} · 덱 {game.deckCount}장
+          <span className="cp-panel-head">
+            <span className="cp-panel-title">내 카드</span>
+            <span className="cp-panel-meta">
+              은화 {myChips} · 덱 {game.deckCount}장
+            </span>
           </span>
           {yourCards.length > 0 ? (
             <div className="cp-hand-row">
@@ -448,21 +457,17 @@ export function CoupBoard({
             </div>
           ) : (
             <p className="cp-observer-note">
-              {alive
-                ? '카드 정보를 기다리는 중…'
-                : '☠️ 카드를 모두 잃어 탈락했습니다 — 남은 음모를 지켜보세요'}
+              {alive ? '카드 정보를 기다리는 중입니다' : '탈락했습니다'}
             </p>
           )}
         </div>
       )}
 
-      {/* 액션 그리드 (7종) — 내 차례에만 */}
+      {/* 액션 (7종) — 내 차례에만 */}
       {myTurn && (
         <div className="cp-actions">
-          <span className="cp-actions-title">
-            {mustCoup
-              ? `💥 은화 ${CP_FORCED_COUP_CHIPS}개 이상 — 쿠데타 강제`
-              : '내 차례 — 액션 선택'}
+          <span className="cp-panel-head">
+            <span className="cp-panel-title">액션</span>
           </span>
           <div className="cp-actions-grid">
             {CP_ACTION_ORDER.map((kind) => {
@@ -473,23 +478,22 @@ export function CoupBoard({
                 <button
                   key={kind}
                   type="button"
-                  className={`cp-action-button ${claim ? 'claim' : ''}`}
+                  className="cp-action-button"
                   onClick={() => handleActionTap(kind)}
                   disabled={submitted || reason !== null}
+                  title={reason ?? meta.counter}
                 >
                   <span className="cp-action-label">
-                    {meta.icon} {meta.label}
+                    {meta.label}
                     {meta.cost > 0 && (
-                      <span className="cp-action-cost"> −은화 {meta.cost}</span>
+                      <span className="cp-action-cost">은화 {meta.cost}</span>
                     )}
                   </span>
-                  <span className="cp-action-sub">
-                    {meta.effect}
-                    {claim ? ` · ${claim.name} 주장` : ''}
-                  </span>
-                  <span className="cp-action-note">
-                    {reason ?? meta.counter}
-                  </span>
+                  <span className="cp-action-sub">{meta.effect}</span>
+                  {claim && (
+                    <span className="cp-action-sub">{claim.name} 주장</span>
+                  )}
+                  {reason && <span className="cp-action-reason">{reason}</span>}
                 </button>
               );
             })}
@@ -497,25 +501,23 @@ export function CoupBoard({
         </div>
       )}
 
-      {/* 관전·대기 안내 */}
+      {/* 관전 안내 */}
       {isSpectator && (
         <p className="cp-observer-note">
-          👁 관전 중 — 좌석이 없어 비공개 카드는 보이지 않습니다
+          관전 중입니다. 비공개 카드는 보이지 않습니다.
         </p>
       )}
 
-      {/* ----- 하단 고정 응답 바 (도전/차단/허용 + 카운트다운) ----- */}
+      {/* ----- 하단 고정 응답 바 (도전/저지/허용 + 카운트다운) ----- */}
       {showBar && (
         <div className="cp-response-bar">
           <span className="cp-bar-prompt">
             {isBlockChallengeWin
-              ? `🛡 ${nameOf(blockerSeat)}의 저지(${blockRoleMeta?.name ?? '?'})`
+              ? blockLine
               : pendingLine || '응답을 선택하세요'}
             {game.endsAt > 0 && (
-              <span
-                className={`cp-bar-timer ${remaining < 6_000 ? 'urgent' : ''}`}
-              >
-                ⏱ {remainSec}초
+              <span className={`cp-bar-timer ${urgent ? 'urgent' : ''}`}>
+                {remainSec}초
               </span>
             )}
           </span>
@@ -523,22 +525,22 @@ export function CoupBoard({
             {canChallenge && (
               <button
                 type="button"
-                className="cp-challenge-button"
+                className="cp-choice-button danger"
                 onClick={() => respond(onChallenge)}
                 disabled={submitted}
               >
-                ⚔ 도전
+                도전
               </button>
             )}
             {myBlockRoles.map((role) => (
               <button
                 key={role}
                 type="button"
-                className="cp-block-button"
+                className="cp-choice-button"
                 onClick={() => respond(() => onBlock(role))}
                 disabled={submitted}
               >
-                🛡 저지: {CP_ROLES[role].name}
+                저지: {CP_ROLES[role].name}
               </button>
             ))}
             <button
@@ -547,7 +549,7 @@ export function CoupBoard({
               onClick={() => respond(onAllow)}
               disabled={submitted}
             >
-              ✓ 허용
+              허용
             </button>
           </div>
         </div>
@@ -557,13 +559,10 @@ export function CoupBoard({
       {showPassiveBar && (
         <div className="cp-response-bar passive">
           <span className="cp-bar-prompt">
-            {pendingLine || '응답 대기 중'} — 다른 플레이어의 응답을 기다리는
-            중…
+            다른 플레이어의 응답을 기다리는 중입니다
             {game.endsAt > 0 && (
-              <span
-                className={`cp-bar-timer ${remaining < 6_000 ? 'urgent' : ''}`}
-              >
-                ⏱ {remainSec}초
+              <span className={`cp-bar-timer ${urgent ? 'urgent' : ''}`}>
+                {remainSec}초
               </span>
             )}
           </span>
@@ -575,8 +574,7 @@ export function CoupBoard({
         <div className="cp-overlay" onClick={() => setTargetKind(null)}>
           <div className="cp-overlay-panel" onClick={(e) => e.stopPropagation()}>
             <h2 className="cp-overlay-title">
-              {CP_ACTIONS[targetKind].icon} {CP_ACTIONS[targetKind].label} —
-              대상 선택
+              {CP_ACTIONS[targetKind].label} 대상 선택
             </h2>
             <p className="cp-overlay-sub">{CP_ACTIONS[targetKind].effect}</p>
             <div className="cp-target-list">
@@ -590,7 +588,7 @@ export function CoupBoard({
                 >
                   <span className="cp-target-name">{p.name}</span>
                   <span className="cp-target-info">
-                    🂠 {p.cardCount}장 · 🪙 {p.chips}
+                    카드 {p.cardCount}장 · 은화 {p.chips}
                   </span>
                 </button>
               ))}
@@ -610,10 +608,11 @@ export function CoupBoard({
       {mustLose && (
         <div className="cp-overlay">
           <div className="cp-overlay-panel">
-            <h2 className="cp-overlay-title">💔 잃을 카드 선택</h2>
+            <h2 className="cp-overlay-title">잃을 카드 선택</h2>
             <p className="cp-overlay-sub">
-              선택한 카드는 공개로 뒤집힙니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초 (미선택 시 무작위)`}
+              {game.endsAt > 0
+                ? `${remainSec}초 안에 고르지 않으면 무작위로 정해집니다`
+                : '선택한 카드는 공개됩니다'}
             </p>
             <div className="cp-overlay-cards">
               {yourCards.map((role, i) => (
@@ -637,11 +636,10 @@ export function CoupBoard({
       {inExchangePick && (
         <div className="cp-overlay">
           <div className="cp-overlay-panel">
-            <h2 className="cp-overlay-title">🔄 캐릭터 교환 — 유지할 카드 선택</h2>
+            <h2 className="cp-overlay-title">캐릭터 교환</h2>
             <p className="cp-overlay-sub">
-              {yourExchange.length}장 중 {keepCount}장을 남기고 나머지는 덱으로
-              반납합니다
-              {game.endsAt > 0 && ` · ⏱ ${remainSec}초`}
+              유지할 카드 {keepCount}장을 선택하세요
+              {game.endsAt > 0 && ` · ${remainSec}초`}
             </p>
             <div className="cp-overlay-cards wrap">
               {yourExchange.map((role, i) => (
@@ -665,7 +663,7 @@ export function CoupBoard({
               }}
               disabled={submitted || keepIdx.length !== keepCount}
             >
-              {keepIdx.length}/{keepCount}장 선택 — 확정
+              확정
             </button>
           </div>
         </div>

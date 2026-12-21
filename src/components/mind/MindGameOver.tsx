@@ -29,48 +29,27 @@ export function MindGameOver({
     ? maxRound
     : Math.max(0, Math.min(maxRound, reachedRound - 1));
 
-  const title = cleared ? '🌕 마음이 통했습니다' : '💔 생명이 다했습니다';
-  const message =
-    snap?.message ??
-    result?.message ??
-    (cleared
-      ? `${maxRound}라운드까지 한마디 없이 맞춰냈습니다`
-      : `${reachedRound}라운드에서 멈췄습니다`);
-
-  const pct = maxRound > 0 ? (clearedCount / maxRound) * 100 : 0;
+  // 끝난 까닭(제한 시간·생명 소진)은 서버 문구에만 있다
+  const message = snap?.message ?? result?.message ?? '';
 
   return (
-    <div className="mi-scope mi-game-over">
+    <div className="mi-game-over">
       <div className="mi-game-over-container">
-        <h1 className={`mi-over-title ${cleared ? 'cleared' : 'failed'}`}>
-          {title}
+        <h1 className="mi-over-title">
+          {cleared ? '승리했습니다' : '패배했습니다'}
         </h1>
-        <p className="mi-over-message">{message}</p>
+        {message && <p className="mi-over-message">{message}</p>}
 
-        {/* 기록 — 클리어한 라운드 수 */}
+        {/* 기록 — 클리어한 라운드 수와 남은 자원 */}
         <div className="mi-over-score">
           <span className="mi-over-score-value">
             {clearedCount}
             <span className="mi-over-score-max"> / {maxRound}</span>
           </span>
           <span className="mi-over-score-label">클리어한 라운드</span>
-          <div className="mi-over-track">
-            <div
-              className={`mi-over-fill ${cleared ? 'cleared' : ''}`}
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          {!cleared && (
-            <span className="mi-over-reach">
-              {reachedRound}라운드에서 멈췄습니다
-            </span>
-          )}
-        </div>
-
-        {/* 남은 자원 */}
-        <div className="mi-over-meters">
-          <span className="mi-over-meter life">❤️ 남은 생명 {game.lives}</span>
-          <span className="mi-over-meter star">⭐ 남은 수리검 {game.stars}</span>
+          <span className="mi-over-meters">
+            생명 {game.lives} · 수리검 {game.stars}
+          </span>
         </div>
 
         {/* 함께한 사람들 — 협력 게임이라 순위가 없다 */}
@@ -78,37 +57,41 @@ export function MindGameOver({
           {players.map((p) => (
             <li key={p.seat} className="mi-over-row">
               <span className="mi-over-name">
-                {p.name}
-                {p.seat === game.yourSeat && ' (나)'}
-                {p.bot && ' 🤖'}
+                <span className="mi-over-name-text">
+                  {p.name}
+                  {p.seat === game.yourSeat && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
               </span>
-              <span className="mi-over-tag">
+              <span className="mi-over-left">
                 {p.handCount === 0 ? '전부 냄' : `${p.handCount}장 남음`}
               </span>
             </li>
           ))}
         </ul>
 
-        {roomCode && (
-          // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
-          // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+        <div className="mi-over-actions">
+          {roomCode && (
+            // 전체 리로드 + ?room 프리필 — 같은 코드로 다시 join 하면 관대한
+            // 생성으로 같은 코드의 새 대기실이 열린다 (기존 흐름 재사용)
+            <button
+              type="button"
+              className="mi-primary-button"
+              onClick={() => {
+                window.location.href = `${window.location.pathname}?room=${roomCode}`;
+              }}
+            >
+              같은 방에서 재도전
+            </button>
+          )}
           <button
             type="button"
-            className="mi-primary-button"
-            onClick={() => {
-              window.location.href = `${window.location.pathname}?room=${roomCode}`;
-            }}
+            className={roomCode ? 'mi-ghost-button' : 'mi-primary-button'}
+            onClick={onFindNewGame}
           >
-            🔄 같은 방에서 재도전
+            새 게임 찾기
           </button>
-        )}
-        <button
-          type="button"
-          className="mi-primary-button"
-          onClick={onFindNewGame}
-        >
-          새 게임 찾기
-        </button>
+        </div>
       </div>
     </div>
   );

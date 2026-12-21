@@ -1,41 +1,22 @@
-/* 인사이더 대기실 — 그을린 차콜 + 앰버 포인트 다크 셸 (tokens.css 토큰만 사용).
-   .id-scope: 인사이더 전용 변수 오버라이드 — 값은 전부 tokens.css 토큰 참조.
-   스파이폴 첩보 무드 토큰을 인사이더 결로 재매핑한다. */
-
-.id-scope {
-  --id-bg: var(--sp-dark);
-  --id-bg-elevated: var(--sp-dark-elevated);
-  --id-bg-soft: var(--sp-dark-soft);
-  --id-fog: var(--sp-fog);
-  --id-master: var(--sp-amber-strong);
-  --id-master-tint: var(--sp-amber-tint);
-  --id-insider: var(--sp-danger);
-  --id-insider-tint: var(--sp-danger-tint);
-  --id-citizen: var(--sp-citizen);
-  --id-citizen-tint: var(--sp-citizen-tint);
-}
+/* 인사이더 대기실. 틀은 중립색(패널 = surface-card, 좌석 = canvas). */
 
 .id-waiting {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    170deg,
-    var(--id-bg-elevated) 0%,
-    var(--id-bg) 100%
-  );
+  background: var(--color-canvas);
   padding: var(--space-lg);
 }
 
 .id-waiting-container {
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .id-title {
@@ -44,13 +25,15 @@
   font-weight: var(--weight-display);
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .id-subtitle {
-  margin: 0 0 var(--space-lg);
-  color: var(--id-fog);
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .id-join-form,
@@ -66,7 +49,7 @@
 
 .id-form-group label {
   display: block;
-  color: var(--id-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -76,21 +59,21 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--color-on-dark);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
 .id-primary-button {
-  min-height: 44px;
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -99,18 +82,18 @@
 }
 
 .id-primary-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--id-fog);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .id-ghost-button {
-  min-height: 44px;
   padding: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--id-fog);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -136,16 +119,16 @@
   justify-content: space-between;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .id-seat-item.empty {
-  color: var(--id-fog);
+  color: var(--color-muted);
   font-weight: 400;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
   padding: 8px 14px;
@@ -160,10 +143,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.id-crown {
-  font-size: var(--text-body-sm);
 }
 
 .id-dot {
@@ -183,8 +162,9 @@
 
 .id-waiting-hint {
   margin: 0;
-  color: var(--id-fog);
+  color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -212,9 +192,8 @@
 }
 
 .id-waiting-toast {
-  background: var(--id-bg-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);

@@ -43,12 +43,19 @@ function toastText(event: NMEvent, game: NMGameState): string {
   }
 }
 
-// 소머리 뱃지 — 🐮×n (1이면 개수 생략)
+// 카드 벌점 — 소머리 수만큼 점을 찍는다 (1·2·3·5·7개)
 export function NMBulls({ card }: { card: number }) {
   const bulls = nmBullheads(card);
   return (
-    <span className="nm-bulls" title={`소머리 ${bulls}개`}>
-      🐮{bulls > 1 ? `×${bulls}` : ''}
+    <span
+      className="nm-bulls"
+      role="img"
+      aria-label={`벌점 ${bulls}`}
+      title={`벌점 ${bulls}`}
+    >
+      {Array.from({ length: bulls }).map((_, i) => (
+        <span key={i} className="nm-bull-dot" />
+      ))}
     </span>
   );
 }
@@ -120,28 +127,26 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
   // 상단 배너 보조 문구
   const bannerSub = isPicking
     ? isSpectator
-      ? '전원이 카드 1장씩 동시에 고르는 중…'
+      ? '모두 카드를 고르고 있습니다'
       : me?.picked || submitted
-        ? '제출 완료 — 다른 플레이어를 기다리는 중…'
-        : '손패에서 카드 1장을 골라 제출하세요 — 전원 동시 공개됩니다'
+        ? '다른 플레이어를 기다리고 있습니다'
+        : '낼 카드 1장을 고르세요'
     : isRevealing
-      ? '제출 카드 일괄 공개 — 낮은 카드부터 순서대로 배치됩니다'
+      ? '낮은 카드부터 차례로 놓입니다'
       : isChoosing
         ? iAmChooser
-          ? '모든 행보다 낮은 카드입니다 — 가져갈(먹을) 행을 고르세요'
-          : `${nameOf(game.chooserSeat)}님이 가져갈 행을 고르는 중…`
+          ? '가져갈 행을 고르세요'
+          : `${nameOf(game.chooserSeat)}님이 가져갈 행을 고르고 있습니다`
         : '';
 
   // 직전 배치 안내 문구
   const placement = game.lastPlacement ?? null;
   const placementText = placement
     ? placement.ate
-      ? `🐮 ${nameOf(placement.seat)}님이 ${placement.row + 1}행을 먹고 ${
-          placement.card
-        }(으)로 새 행을 시작했습니다`
-      : `${nameOf(placement.seat)}님의 ${placement.card} → ${
+      ? `${nameOf(placement.seat)}님이 ${placement.row + 1}행을 가져갔습니다`
+      : `${nameOf(placement.seat)}님이 ${placement.card}번 카드를 ${
           placement.row + 1
-        }행`
+        }행에 놓았습니다`
     : '';
 
   return (
@@ -160,32 +165,20 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
       {/* 상단 단계 배너 */}
       <div className="nm-phase-banner">
         <span className="nm-phase-title">
-          🐮 6 님트! · 라운드 {Math.min(Math.max(game.trick, 1), NM_TRICKS)}/
-          {NM_TRICKS}
+          라운드 {Math.min(Math.max(game.trick, 1), NM_TRICKS)}/{NM_TRICKS}
           {game.endsAt > 0 && (
-            <span
-              className={`nm-deadline ${remaining < 10_000 ? 'urgent' : ''}`}
-            >
-              ⏱ {mmss(remaining)}
-            </span>
+            <span className="nm-deadline">{mmss(remaining)}</span>
           )}
         </span>
         {bannerSub && <span className="nm-phase-sub">{bannerSub}</span>}
       </div>
 
-      {/* 4개 행 — 카드 겹침 열 + 소머리 합. choosing_row 에서 내가 chooser 면 탭 */}
+      {/* 4개 행 — 카드 열 + 벌점 합. choosing_row 에서 내가 chooser 면 탭 */}
       <div className="nm-rows">
         {Array.from({ length: NM_ROW_COUNT }).map((_, rowIdx) => {
           const rowCards = rows[rowIdx] ?? [];
           const full = rowCards.length >= NM_ROW_MAX;
-          const isPlacedRow =
-            placement !== null && placement.row === rowIdx && !isPicking;
-          const rowClass = [
-            'nm-row',
-            full ? 'full' : '',
-            canChooseRow ? 'choosable' : '',
-            isPlacedRow ? 'placed' : '',
-          ]
+          const rowClass = ['nm-row', canChooseRow ? 'choosable' : '']
             .filter(Boolean)
             .join(' ');
           const rowInner = (
@@ -214,15 +207,14 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
                   </span>
                 ))}
                 {rowCards.length === 0 && (
-                  <span className="nm-row-empty">비어 있음</span>
+                  <span className="nm-row-empty">비어 있습니다</span>
                 )}
               </span>
-              <span
-                className="nm-row-sum"
-                title="이 행을 먹으면 받는 소머리 벌점"
-              >
-                {full && <span className="nm-row-warn">위험!</span>}
-                🐮 {nmRowPenalty(rowCards)}
+              <span className="nm-row-sum">
+                {full && <span className="nm-row-warn">5장</span>}
+                <span className="nm-penalty">
+                  벌점 <b>{nmRowPenalty(rowCards)}</b>
+                </span>
               </span>
             </>
           );
@@ -242,21 +234,14 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
           );
         })}
       </div>
-      {canChooseRow && (
-        <p className="nm-choose-hint">
-          행을 탭하면 그 행의 카드를 벌점으로 가져가고 내 카드가 새 행이 됩니다
-        </p>
-      )}
       {placementText && !isPicking && (
-        <p className={`nm-placement ${placement?.ate ? 'ate' : ''}`}>
-          {placementText}
-        </p>
+        <p className="nm-placement">{placementText}</p>
       )}
 
       {/* 일괄 공개 연출 — 낮은 카드부터 순차 하이라이트 */}
       {(isRevealing || isChoosing) && sortedPicks.length > 0 && (
         <div className="nm-reveal">
-          <span className="nm-reveal-title">공개된 카드 (낮은 순 배치)</span>
+          <span className="nm-reveal-title">공개된 카드</span>
           <div className="nm-reveal-list">
             {sortedPicks.map((pick, i) => (
               <div
@@ -280,7 +265,7 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
         </div>
       )}
 
-      {/* 플레이어 스트립 — 제출 현황(picking) + 소머리 벌점 합 */}
+      {/* 플레이어 스트립 — 제출 현황(picking) + 벌점 합 */}
       <div className="nm-players">
         {players.map((p) => {
           const isMe = p.seat === game.yourSeat;
@@ -298,30 +283,24 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
                 .join(' ')}
             >
               <span className="nm-player-name">
-                {p.name}
-                {isMe && ' (나)'}
+                <span className="nm-player-name-text">
+                  {p.name}
+                  {isMe && ' (나)'}
+                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {offline && <span className="ui-tag">끊김</span>}
               </span>
               <span className="nm-player-meta">
-                {p.bot && <span className="nm-badge">🤖</span>}
-                {offline && <span className="nm-badge off">끊김</span>}
                 {isPicking && (
-                  <span
-                    className={`nm-pick-status ${p.picked ? 'done' : ''}`}
-                    title={p.picked ? '제출 완료' : '고르는 중'}
-                  >
-                    {p.picked ? '✓' : '…'}
+                  <span className={`nm-pick-status ${p.picked ? 'done' : ''}`}>
+                    {p.picked ? '제출' : '고르는 중'}
                   </span>
                 )}
                 {isChooserSeat && (
-                  <span className="nm-pick-status choosing" title="행 선택 중">
-                    행 선택
-                  </span>
+                  <span className="nm-pick-status">행 고르는 중</span>
                 )}
-                <span
-                  className="nm-player-penalty"
-                  title={`소머리 벌점 ${p.penalty}`}
-                >
-                  🐮 {p.penalty}
+                <span className="nm-penalty">
+                  벌점 <b>{p.penalty}</b>
                 </span>
               </span>
             </div>
@@ -332,9 +311,7 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
       {/* 내 손패 — 미니 실물 카드 오름차순, 탭 선택 → 확인 바 제출 */}
       {!isSpectator && hand.length > 0 && (
         <div className="nm-hand-wrap">
-          <span className="nm-hand-label">
-            내 손패 {hand.length}장 {canPick ? '— 1장을 고르세요' : ''}
-          </span>
+          <span className="nm-hand-label">내 손패 {hand.length}장</span>
           <div className="nm-hand">
             {hand.map((card) => (
               <button
@@ -358,29 +335,24 @@ export function NimmtBoard({ game, toasts, onPick, onChooseRow }: NimmtBoardProp
             ))}
           </div>
           {canPick && selectedCard !== null && (
-            <div className="nm-confirm-bar">
-              <span className="nm-confirm-text">
-                {selectedCard} 제출 (🐮 {nmBullheads(selectedCard)})
+            <div className="nm-submit-bar">
+              <span className="nm-submit-text">
+                {selectedCard}번 카드 · 벌점 {nmBullheads(selectedCard)}
               </span>
               <button
                 type="button"
-                className="nm-confirm-button"
+                className="nm-submit-button"
                 onClick={handleSubmitPick}
               >
-                이 카드 제출
+                제출
               </button>
             </div>
-          )}
-          {isPicking && !isSpectator && (me?.picked || submitted) && (
-            <p className="nm-hand-hint">
-              ✓ 제출 완료 — 전원 제출하면 일괄 공개됩니다
-            </p>
           )}
         </div>
       )}
       {isSpectator && (
         <p className="nm-spectator-note">
-          👀 관전 중 — 손패는 각 플레이어 본인에게만 보입니다
+          관전 중입니다. 손패는 보이지 않습니다.
         </p>
       )}
     </div>

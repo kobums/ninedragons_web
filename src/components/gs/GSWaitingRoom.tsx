@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './GSWaitingRoom.css';
 
 interface GSWaitingRoomProps {
@@ -33,7 +34,9 @@ export function GSWaitingRoom({ hasJoined, onJoinGame, onBack }: GSWaitingRoomPr
     <div className="gs-waiting-room">
       <div className="gs-waiting-container">
         <h1 className="gs-title">가이스터</h1>
-        <p className="gs-subtitle">유령 정체를 숨긴 탈출 대결 · 2인</p>
+        <p className="gs-subtitle">
+          {GAMES.geister.tag} · {GAMES.geister.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="gs-join-form">
@@ -58,16 +61,16 @@ export function GSWaitingRoom({ hasJoined, onJoinGame, onBack }: GSWaitingRoomPr
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="gs-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="gs-waiting-message">
             <div className="gs-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>

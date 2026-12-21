@@ -1,4 +1,4 @@
-/* 요트 다이스 대기실 — 크림 종이 결 (lv-waiting 결, tokens.css 토큰만 사용) */
+/* 요트 다이스 대기실 (tokens.css 토큰만 사용) */
 
 .yt-waiting {
   min-height: 100vh;
@@ -13,10 +13,10 @@
   width: 100%;
   max-width: 420px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xl);
   padding: var(--space-xl) 28px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .yt-title {
@@ -26,12 +26,14 @@
   font-size: var(--text-display-md);
   letter-spacing: var(--tracking-display-md);
   color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .yt-subtitle {
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-body-sm);
+  word-break: keep-all;
 }
 
 .yt-join-form,
@@ -47,7 +49,7 @@
 
 .yt-form-group label {
   display: block;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
   margin-bottom: 6px;
 }
@@ -57,16 +59,17 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.045);
   color: var(--color-ink);
   font-size: var(--text-body-md);
 }
 
 .yt-primary-button {
   padding: 13px;
+  min-height: 44px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-body-md);
@@ -79,17 +82,18 @@
 }
 
 .yt-primary-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .yt-ghost-button {
   padding: 11px;
-  border: 1px solid var(--color-hairline);
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-body-sm);
   cursor: pointer;
 }
@@ -106,28 +110,28 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-xxs);
 }
 
 .yt-seat-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-weight: 600;
   font-size: var(--text-body-sm);
 }
 
 .yt-seat-item.empty {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-weight: 400;
   border: 1px dashed var(--color-hairline);
   background: transparent;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: var(--text-caption);
 }
 
@@ -139,10 +143,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.yt-crown {
-  font-size: var(--text-body-sm);
 }
 
 .yt-dot {
@@ -164,6 +164,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-caption);
+  word-break: keep-all;
 }
 
 @media (max-width: 360px) {
@@ -191,12 +192,10 @@
 }
 
 .yt-waiting-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
 }

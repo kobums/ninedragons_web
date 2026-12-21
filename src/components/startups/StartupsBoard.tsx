@@ -3,7 +3,7 @@
 // 카드가 어디로 흐르는가 (앞면/뒷면을 헷갈리면 이 게임은 안 보인다)
 //
 //        ┌──────────────┐  ① 뽑기(내가 대주주인 회사면 못 가져옴
-//        │  덱 + 안티💰  │      → 돈 1원을 안티로 얹고 다시 뽑는다)
+//        │  덱 + 안티    │      → 돈 1원을 안티로 얹고 다시 뽑는다)
 //        └──────────────┘ ─────────────────────────────┐
 //                                                      ▼
 //        ┌──────────────────────────┐          ┌─────────────────┐
@@ -22,14 +22,12 @@
 
 import { useEffect, useState } from 'react';
 import type {
-  SUCompanyDisplay,
   SUEvent,
   SUGameState,
   SUPlayerView,
 } from '../../types/startups';
 import {
   SU_ANTE_PER_SKIP,
-  suAnteLevel,
   suCompanyDisplay,
   suCompanyList,
   suFaceUp,
@@ -52,57 +50,12 @@ interface StartupsBoardProps {
   onPlay: (index: number) => void;
 }
 
-// ---------- 회사 표기 ----------
-// 색만으로 구분되지 않게 이모지 + 한글 이름을 늘 병기하고,
-// 가치(=총 장수)를 함께 적는다. 종료 화면도 이 컴포넌트를 쓴다.
-export function StartupsCompanyBadge({
-  company,
-  size = 'md',
-  showValue = true,
-}: {
-  company: SUCompanyDisplay;
-  size?: 'sm' | 'md' | 'lg';
-  showValue?: boolean;
-}) {
+// ---------- 안티 ----------
+// 이 게임의 판돈. 쌓여 있으면 굵은 잉크, 없으면 회색 글자로만 적는다.
+function StartupsAnte({ ante }: { ante: number }) {
   return (
-    <span
-      className={`su-co-badge size-${size} su-tone-${company.tone}`}
-      title={`${company.name} — 총 ${company.size}장 · 가치 ${company.size}원`}
-    >
-      <span className="su-co-emoji" aria-hidden="true">
-        {company.emoji}
-      </span>
-      <span className="su-co-name">{company.name}</span>
-      {showValue && <span className="su-co-value">{company.size}원</span>}
-    </span>
-  );
-}
-
-// ---------- 안티 배지 ----------
-// 이 게임의 판돈. 쌓일수록 강조가 세진다 (없음 → 1~2 → 3~4 → 5 이상).
-function StartupsAnteBadge({
-  ante,
-  label = '안티',
-}: {
-  ante: number;
-  label?: string;
-}) {
-  const level = suAnteLevel(ante);
-  return (
-    <span
-      className={`su-ante ante-lv-${level}`}
-      title={
-        ante > 0
-          ? `${label} ${ante}원 — 이 카드를 가져오면 전부 받습니다`
-          : `쌓인 ${label}가 없습니다`
-      }
-    >
-      <span className="su-ante-icon" aria-hidden="true">
-        {ante > 0 ? '💰' : '○'}
-      </span>
-      <span className="su-ante-text">
-        {ante > 0 ? `${label} ${ante}원` : `${label} 없음`}
-      </span>
+    <span className={`su-ante ${ante > 0 ? 'has' : ''}`}>
+      {ante > 0 ? `안티 ${suMoney(ante)}` : '안티 없음'}
     </span>
   );
 }
@@ -131,13 +84,13 @@ function toastText(event: SUEvent, game: SUGameState): string {
     case 'play':
       return `${name(event.seat)}님이 시장에 카드를 내려놓았습니다`;
     case 'ante':
-      return `💰 ${name(event.seat)}님이 덱 위에 안티 ${SU_ANTE_PER_SKIP}원을 얹었습니다`;
+      return `${name(event.seat)}님이 덱 위에 안티 ${SU_ANTE_PER_SKIP}원을 얹었습니다`;
     case 'majority':
-      return `👑 ${name(event.seat)}님이 대주주가 되었습니다`;
+      return `${name(event.seat)}님이 대주주가 되었습니다`;
     case 'deck_empty':
-      return '📇 덱이 떨어졌습니다 — 이번 라운드를 마치고 정산합니다';
+      return '덱이 떨어졌습니다. 이번 라운드를 마치고 정산합니다.';
     case 'auto_action':
-      return '⏳ 시간 초과 — 자동으로 행동했습니다';
+      return '시간이 초과되어 자동으로 진행했습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -214,6 +167,13 @@ export function StartupsBoard({
   const nameOf = (seat: number) =>
     players.find((p) => p.seat === seat)?.name ?? '?';
 
+  // 회사의 대주주 한 줄 — 카드 왼쪽 아래에 적는다. 긴 이름은 뒤에서 잘린다.
+  const majorityLabel = (seat: number) => {
+    if (seat < 0) return '대주주 없음';
+    if (seat === game.yourSeat) return '내가 대주주';
+    return `대주주 ${nameOf(seat)}`;
+  };
+
   const isTakePhase = game.phase === 'take';
   const isPlayPhase = game.phase === 'play';
   const isMySeatActive = !isSpectator && game.currentSeat === game.yourSeat;
@@ -222,24 +182,27 @@ export function StartupsBoard({
 
   // ---------- 덱 뽑기 제약 ----------
   // 내가 대주주인 회사는 덱에서 뽑아도 가져올 수 없다. 뽑기 전에 알려 준다.
+  // 제약이 없으면 아무 말도 하지 않는다.
   const majorityNames = myMajorities
-    .map((c) => {
-      const d = suCompanyDisplay(c.id, companies);
-      return `${d.emoji} ${d.name}`;
-    })
-    .join(' · ');
-  const deckReason = (() => {
-    if (deckLeft <= 0) return '덱이 비었습니다 — 시장에서 가져오세요';
-    if (myMajorities.length === 0) {
-      return '지금은 어떤 회사가 나와도 가져올 수 있습니다';
+    .map((c) => suCompanyDisplay(c.id, companies).name)
+    .join(', ');
+  const deckReason: { text: string; block: boolean } | null = (() => {
+    if (isSpectator) return null;
+    if (deckLeft <= 0) {
+      return { text: '덱이 비었습니다. 시장에서 가져오세요.', block: false };
     }
+    if (myMajorities.length === 0) return null;
     if (myMoney < SU_ANTE_PER_SKIP) {
-      return `${majorityNames}의 대주주라 그 카드는 못 가져옵니다 · 돈이 ${suMoney(myMoney)}이라 안티를 얹을 수 없어 시장에서 가져와야 합니다`;
+      return {
+        text: `${majorityNames} 카드가 나오면 안티를 얹을 돈이 없습니다. 시장에서 가져오세요.`,
+        block: true,
+      };
     }
-    return `${majorityNames}의 대주주라 그 카드는 못 가져옵니다 — 돈 ${SU_ANTE_PER_SKIP}원을 안티로 얹고 다시 뽑습니다`;
+    return {
+      text: `${majorityNames} 카드가 나오면 안티 ${suMoney(SU_ANTE_PER_SKIP)}을 얹고 다시 뽑습니다`,
+      block: false,
+    };
   })();
-  const deckReasonLevel =
-    myMajorities.length === 0 ? 'ok' : myMoney < SU_ANTE_PER_SKIP ? 'block' : 'warn';
 
   // ---------- 가져오기 ----------
   const handleTakeTap = (from: string) => {
@@ -273,31 +236,22 @@ export function StartupsBoard({
     setPlaySel(null);
   };
 
-  // ---------- 상단 안내 ----------
-  const headline = (() => {
-    if (isPlayPhase) {
-      return isMySeatActive
-        ? '📤 손패에서 1장을 시장에 내려놓으세요'
-        : `${nameOf(game.currentSeat)}님이 카드를 내려놓는 중`;
-    }
-    if (isMySeatActive) return '📥 내 차례 — 카드를 가져오세요';
-    return `${nameOf(game.currentSeat)}님의 차례`;
-  })();
+  // ---------- 상단 안내 — 누구 차례인지, 지금 할 일 한 가지 ----------
+  const headline = isMySeatActive
+    ? '내 차례입니다'
+    : `${nameOf(game.currentSeat)}님의 차례`;
 
   const subline = (() => {
-    if (isSpectator) return '관전 중 — 행동할 수 없습니다';
+    if (isSpectator) return '관전 중입니다. 손패는 보이지 않습니다.';
     if (isPlayPhase) {
       return isMySeatActive
-        ? '내려놓은 카드는 시장에 앞면으로 놓입니다 — 남이 가져갈 수 있습니다'
-        : '잠시만 기다려 주세요';
+        ? '손패에서 1장을 시장에 내려놓으세요'
+        : '카드를 내려놓는 중입니다';
     }
-    if (isMySeatActive) {
-      return '덱에서 뽑으면 손패(비공개), 시장에서 가져오면 내 앞면 보유 + 안티';
-    }
-    return '회사 현황판을 보며 다음 수를 계산해 두세요';
+    return isMySeatActive
+      ? '덱에서 뽑거나 시장 카드를 가져오세요'
+      : '카드를 가져오는 중입니다';
   })();
-
-  const richest = players.reduce((max, p) => Math.max(max, p.money), 0);
 
   return (
     <div className="su-board">
@@ -309,56 +263,38 @@ export function StartupsBoard({
         ))}
       </div>
 
-      {/* 상단 — 덱 잔량 · 판돈 · 차례 · ⏱ */}
-      <div className={`su-status-bar ${game.phase}`}>
-        <div className="su-status-row">
-          <span className="su-status-chip">📇 덱 {deckLeft}장</span>
-          <span
-            className={`su-status-chip ante ante-lv-${suAnteLevel(totalAnte)}`}
-          >
-            💰 판돈 {totalAnte}원
-          </span>
+      {/* 상단 — 차례 · 남은 시간 · 직전 행동 */}
+      <div className="su-status">
+        <div className="su-status-head">
+          <span className="su-status-title">{headline}</span>
           {game.endsAt > 0 && (
             <span className={`su-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
+              {clock(remaining)}
             </span>
           )}
         </div>
-        <span className="su-status-title">{headline}</span>
         <span className="su-status-sub">{subline}</span>
         {game.lastAction && (
-          <span className="su-last-action">
-            직전 — {game.lastAction.name}: {game.lastAction.message}
-          </span>
+          <span className="su-last-action">{game.lastAction.message}</span>
         )}
       </div>
-
-      {isSpectator && (
-        <div className="su-spectator-note">👀 관전 중 — 행동할 수 없습니다</div>
-      )}
 
       {/* 돈 순위 띠 */}
       <div className="su-score-strip">
         {players.map((p: SUPlayerView) => (
           <span
             key={p.seat}
-            className={[
-              'su-score-pill',
-              p.seat === game.currentSeat ? 'active' : '',
-              p.seat === game.yourSeat ? 'me' : '',
-              p.money === richest && richest > 0 ? 'top' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            className={`su-score-item ${
+              p.seat === game.currentSeat ? 'active' : ''
+            }`}
           >
             <span className="su-score-name">
-              {p.seat === game.currentSeat && '▶ '}
               {p.name}
               {p.seat === game.yourSeat && ' (나)'}
-              {p.bot && ' 🤖'}
-              {!p.connected && !p.bot && ' ⚠'}
             </span>
-            <span className="su-score-value">💰 {suMoney(p.money)}</span>
+            {p.bot && <span className="ui-tag">봇</span>}
+            {!p.connected && !p.bot && <span className="ui-tag">끊김</span>}
+            <span className="su-score-value">{suMoney(p.money)}</span>
           </span>
         ))}
       </div>
@@ -367,9 +303,7 @@ export function StartupsBoard({
       <section className="su-section">
         <div className="su-section-head">
           <span className="su-section-title">덱과 시장</span>
-          <span className="su-section-note">
-            시장 카드를 가져오면 그 위에 쌓인 안티를 전부 받습니다
-          </span>
+          <span className="su-section-note">판돈 {suMoney(totalAnte)}</span>
         </div>
 
         <div className="su-take-area">
@@ -378,36 +312,30 @@ export function StartupsBoard({
             type="button"
             className={[
               'su-deck',
-              `ante-lv-${suAnteLevel(deckAnte)}`,
               takeSel === 'deck' ? 'selected' : '',
               canTake && deckLeft > 0 ? 'selectable' : '',
+              deckLeft <= 0 ? 'empty' : '',
             ]
               .filter(Boolean)
               .join(' ')}
             onClick={() => handleTakeTap('deck')}
             disabled={!canTake || deckLeft <= 0}
-            aria-label={`덱에서 뽑기 — 남은 ${deckLeft}장, 덱 위 안티 ${deckAnte}원. ${deckReason}`}
+            aria-label={`덱에서 뽑기, 남은 ${deckLeft}장, 안티 ${deckAnte}원${
+              deckReason ? `. ${deckReason.text}` : ''
+            }`}
           >
-            <span className="su-deck-top">
-              <span className="su-deck-face" aria-hidden="true">
-                🂠
-              </span>
-              <span className="su-deck-count">{deckLeft}장</span>
+            <span className="su-deck-back" aria-hidden="true" />
+            <span className="su-deck-body">
+              <span className="su-deck-count">덱 {deckLeft}장</span>
+              <StartupsAnte ante={deckAnte} />
+              {deckReason && (
+                <span
+                  className={`su-deck-reason ${deckReason.block ? 'block' : ''}`}
+                >
+                  {deckReason.text}
+                </span>
+              )}
             </span>
-            <StartupsAnteBadge ante={deckAnte} label="덱 안티" />
-            <span className="su-deck-action">
-              {isSpectator
-                ? '덱 (비공개)'
-                : canTake
-                  ? '덱에서 뽑기 → 손패(비공개)'
-                  : '덱에서 뽑기'}
-            </span>
-            {!isSpectator && (
-              <span className={`su-deck-reason ${deckReasonLevel}`}>
-                {deckReasonLevel === 'ok' ? '✔ ' : '⚠ '}
-                {deckReason}
-              </span>
-            )}
           </button>
 
           {/* 시장 — 앞면 카드마다 자기 안티를 이고 있다 */}
@@ -424,9 +352,9 @@ export function StartupsBoard({
                   key={`${card.company}-${index}`}
                   type="button"
                   className={[
-                    'su-market-card',
+                    'play-card',
+                    'su-card',
                     `su-tone-${co.tone}`,
-                    `ante-lv-${suAnteLevel(ante)}`,
                     takeSel === from ? 'selected' : '',
                     canTake ? 'selectable' : '',
                   ]
@@ -434,70 +362,53 @@ export function StartupsBoard({
                     .join(' ')}
                   onClick={() => handleTakeTap(from)}
                   disabled={!canTake}
-                  aria-label={`${co.name} 주식 카드 · 가치 ${co.size}원 · 안티 ${ante}원 · 가져오면 안티를 전부 받습니다`}
+                  aria-label={`${co.name} 주식 카드, 가치 ${co.size}원, 안티 ${ante}원`}
                 >
-                  <StartupsCompanyBadge company={co} size="md" />
-                  <StartupsAnteBadge ante={ante} />
-                  {!isSpectator && (
-                    <span className="su-market-hint">
-                      {majoritySeat === game.yourSeat
-                        ? `👑 내가 대주주 · 내 앞면 ${mine}장`
-                        : majoritySeat >= 0
-                          ? `👑 ${nameOf(majoritySeat)} · 내 앞면 ${mine}장`
-                          : `대주주 없음 · 내 앞면 ${mine}장`}
-                    </span>
-                  )}
+                  <span className="su-card-top">
+                    <span className="play-card-index">{co.size}</span>
+                    <span className="play-card-name">{co.name}</span>
+                  </span>
+                  <span className="play-card-note">
+                    {ante > 0 && (
+                      <span className="su-card-ante">안티 {suMoney(ante)}</span>
+                    )}
+                    <span>{majorityLabel(majoritySeat)}</span>
+                    {!isSpectator && <span>내 앞면 {mine}장</span>}
+                  </span>
                 </button>
               );
             })}
             {market.length === 0 && (
-              <span className="su-row-empty">시장에 놓인 카드가 없습니다</span>
+              <span className="su-row-empty">시장이 비어 있습니다</span>
             )}
           </div>
         </div>
       </section>
 
-      {/* ★ 회사 현황판 — 이 게임 판단의 전부 ★ */}
-      <section className="su-section su-standings">
+      {/* 회사 현황판 — 이 게임 판단의 전부 */}
+      <section className="su-section">
         <div className="su-section-head">
           <span className="su-section-title">회사 현황판</span>
-          <span className="su-section-note">
-            앞면 카드를 가장 많이 가진 사람이 대주주 · 동수면 대주주 없음
-          </span>
+          <span className="su-section-note">앞면 보유 장수</span>
         </div>
 
         <div className="su-standings-list">
           {companyList.map((co) => {
             const server = companies.find((c) => c.id === co.id);
             const majoritySeat = server?.majoritySeat ?? -1;
-            const iAmMajority =
-              majoritySeat >= 0 && majoritySeat === game.yourSeat;
             const revealed = suRevealedCount(players, market, co.id);
             const inMarket = suMarketCount(market, co.id);
             const inMyHand = hand.filter((h) => h === co.id).length;
-            const top = players.reduce(
-              (max, p) => Math.max(max, suFaceUp(p, co.id)),
-              0,
-            );
             return (
               <div
                 key={co.id}
-                className={[
-                  'su-standing',
-                  `su-tone-${co.tone}`,
-                  iAmMajority ? 'mine' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`su-standing su-tone-${co.tone}`}
               >
                 <div className="su-standing-head">
-                  <StartupsCompanyBadge
-                    company={co}
-                    size="lg"
-                    showValue={false}
-                  />
-                  <span className="su-standing-value" title="정산 때 카드 1장당 받는 돈">
-                    가치 {co.size}원
+                  <span className="su-co-dot" aria-hidden="true" />
+                  <span className="su-standing-name">{co.name}</span>
+                  <span className="su-standing-value">
+                    가치 {suMoney(co.size)}
                   </span>
                 </div>
 
@@ -507,52 +418,27 @@ export function StartupsBoard({
                   <span>시장 {inMarket}장</span>
                   {!isSpectator && inMyHand > 0 && (
                     <span className="su-standing-hand">
-                      🤫 내 손패 {inMyHand}장
+                      내 손패 {inMyHand}장
                     </span>
                   )}
-                </div>
-
-                <div
-                  className={`su-standing-major ${
-                    majoritySeat < 0 ? 'none' : iAmMajority ? 'me' : 'other'
-                  }`}
-                >
-                  {majoritySeat < 0
-                    ? '👑 대주주 없음 (동수)'
-                    : iAmMajority
-                      ? '👑 대주주 — 나'
-                      : `👑 대주주 — ${nameOf(majoritySeat)}`}
                 </div>
 
                 <div className="su-holders">
                   {players.map((p) => {
                     const count = suFaceUp(p, co.id);
-                    const isMajor = majoritySeat === p.seat;
                     return (
                       <span
                         key={p.seat}
-                        className={[
-                          'su-holder',
-                          count === 0 ? 'zero' : '',
-                          isMajor ? 'major' : '',
-                          p.seat === game.yourSeat ? 'me' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        title={`${p.name} — ${co.name} 앞면 ${count}장`}
+                        className={`su-holder ${count === 0 ? 'zero' : ''}`}
                       >
                         <span className="su-holder-name">
-                          {isMajor && '👑 '}
                           {p.name}
                           {p.seat === game.yourSeat && ' (나)'}
                         </span>
+                        {majoritySeat === p.seat && (
+                          <span className="ui-tag">대주주</span>
+                        )}
                         <span className="su-holder-count">{count}</span>
-                        <span
-                          className="su-holder-bar"
-                          style={{
-                            width: `${top > 0 ? (count / top) * 100 : 0}%`,
-                          }}
-                        />
                       </span>
                     );
                   })}
@@ -561,20 +447,14 @@ export function StartupsBoard({
             );
           })}
         </div>
-        <p className="su-standings-legend">
-          숫자는 <b>각자 앞면으로 가진 장수</b>입니다 — 손패(비공개)와 시장
-          카드는 세지 않습니다
-        </p>
       </section>
 
       {/* 내 손패 — 나만 볼 수 있습니다 */}
       {!isSpectator && (
-        <section className="su-section su-my-hand">
+        <section className="su-section">
           <div className="su-section-head">
             <span className="su-section-title">내 손패 {hand.length}장</span>
-            <span className="su-section-note">
-              나만 볼 수 있습니다 · 내 돈 💰 {suMoney(myMoney)}
-            </span>
+            <span className="su-section-note">내 돈 {suMoney(myMoney)}</span>
           </div>
           <div className="su-hand-row">
             {hand.map((id, index) => {
@@ -586,7 +466,8 @@ export function StartupsBoard({
                   key={`${id}-${index}`}
                   type="button"
                   className={[
-                    'su-hand-card',
+                    'play-card',
+                    'su-card',
                     `su-tone-${co.tone}`,
                     playSel === index ? 'selected' : '',
                     canPlay ? 'selectable' : '',
@@ -595,15 +476,14 @@ export function StartupsBoard({
                     .join(' ')}
                   onClick={() => handlePlayTap(index)}
                   disabled={!canPlay}
-                  aria-label={`${co.name} 주식 카드 · 가치 ${co.size}원 · 시장에 내려놓기`}
+                  aria-label={`${co.name} 주식 카드, 가치 ${co.size}원, 시장에 내려놓기`}
                 >
-                  <StartupsCompanyBadge company={co} size="md" />
-                  <span className="su-hand-note">
-                    {majoritySeat === game.yourSeat
-                      ? '👑 내가 대주주 — 쥐고 있으면 유리합니다'
-                      : majoritySeat >= 0
-                        ? `👑 ${nameOf(majoritySeat)}가 대주주`
-                        : '대주주 없음'}
+                  <span className="su-card-top">
+                    <span className="play-card-index">{co.size}</span>
+                    <span className="play-card-name">{co.name}</span>
+                  </span>
+                  <span className="play-card-note">
+                    <span>{majorityLabel(majoritySeat)}</span>
                   </span>
                 </button>
               );
@@ -626,37 +506,31 @@ export function StartupsBoard({
             return (
               <div
                 key={p.seat}
-                className={[
-                  'su-player',
-                  p.seat === game.currentSeat ? 'active' : '',
-                  p.seat === game.yourSeat ? 'me' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`su-player ${
+                  p.seat === game.currentSeat ? 'active' : ''
+                }`}
               >
                 <div className="su-player-head">
                   <span className="su-player-name">
-                    {p.seat === game.currentSeat && '▶ '}
-                    {p.name}
-                    {p.seat === game.yourSeat && ' (나)'}
-                    {p.bot && ' 🤖'}
-                  </span>
-                  <span className="su-player-badges">
+                    <span className="su-player-name-text">
+                      {p.name}
+                      {p.seat === game.yourSeat && ' (나)'}
+                    </span>
+                    {p.bot && <span className="ui-tag">봇</span>}
                     {!p.connected && !p.bot && (
-                      <span className="su-badge off">끊김</span>
+                      <span className="ui-tag">끊김</span>
                     )}
-                    <span className="su-badge money">💰 {suMoney(p.money)}</span>
                   </span>
+                  <span className="su-player-money">{suMoney(p.money)}</span>
                 </div>
                 <div className="su-player-faceup">
                   {owned.map((co) => (
                     <span
                       key={co.id}
-                      className={`su-face-chip su-tone-${co.tone}`}
+                      className={`play-card mini su-face-chip su-tone-${co.tone}`}
                       title={`${co.name} 앞면 ${suFaceUp(p, co.id)}장`}
                     >
-                      <span aria-hidden="true">{co.emoji}</span>
-                      <span className="su-face-name">{co.name}</span>
+                      {co.name}
                       <span className="su-face-count">
                         {suFaceUp(p, co.id)}
                       </span>
@@ -666,9 +540,7 @@ export function StartupsBoard({
                     <span className="su-face-empty">앞면 보유 없음</span>
                   )}
                 </div>
-                <div className="su-player-foot">
-                  <span>손패 {p.handCount}장 (비공개)</span>
-                </div>
+                <div className="su-player-foot">손패 {p.handCount}장</div>
               </div>
             );
           })}
@@ -680,15 +552,13 @@ export function StartupsBoard({
         <div className="su-action-bar">
           <span className="su-action-text">
             {takeSel === 'deck'
-              ? `덱에서 뽑아 손패에 넣습니다${
-                  deckAnte > 0
-                    ? ` (덱 위 안티 ${deckAnte}원은 그대로 남습니다)`
-                    : ''
-                }`
+              ? '덱에서 뽑아 손패에 넣습니다'
               : selMarketCard
-                ? `${suCompanyDisplay(selMarketCard.company, companies).name} 카드를 가져옵니다 — 내 앞에 앞면으로 놓이고 안티 ${
-                    selMarketCard.ante ?? 0
-                  }원을 함께 받습니다`
+                ? (selMarketCard.ante ?? 0) > 0
+                  ? `${suCompanyDisplay(selMarketCard.company, companies).name} 카드와 안티 ${suMoney(
+                      selMarketCard.ante ?? 0,
+                    )}을 가져옵니다`
+                  : `${suCompanyDisplay(selMarketCard.company, companies).name} 카드를 가져옵니다`
                 : '카드를 가져옵니다'}
           </span>
           <div className="su-action-buttons">
@@ -715,7 +585,7 @@ export function StartupsBoard({
         <div className="su-action-bar">
           <span className="su-action-text">
             {suCompanyDisplay(hand[playSel], companies).name} 카드를 시장에
-            앞면으로 내려놓습니다 — 남이 가져갈 수 있습니다
+            내려놓습니다
           </span>
           <div className="su-action-buttons">
             <button

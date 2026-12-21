@@ -68,11 +68,11 @@ export function CodenamesApp({ onBack }: CodenamesAppProps) {
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
   if (!isConnected && !inGame) {
-    return <ConnectingScreen mood="dark" />;
+    return <ConnectingScreen mood="cream" />;
   }
 
   return (
-    <div className="app mood-dark cn-app">
+    <div className="app mood-cream cn-app">
       <ConnectionBanner
         isConnected={isConnected}
         opponentDisconnected={someoneDisconnected}
@@ -82,7 +82,7 @@ export function CodenamesApp({ onBack }: CodenamesAppProps) {
             .filter((p) => !p.connected && !p.bot)
             .map((p) => p.name)
             .join(', ') || '참가자'
-        }님의 연결이 끊겼습니다 — 90초 내 미복귀 시 봇이 이어받습니다`}
+        }님의 연결이 끊겼습니다. 90초 뒤 봇이 이어받습니다`}
       />
       <ErrorToast error={error} onClear={clearError} />
       <GameInfoButton game="codenames" />

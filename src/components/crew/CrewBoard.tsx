@@ -12,7 +12,6 @@ import {
   CW_HINT_DESC,
   CW_HINT_LABEL,
   CW_SUIT_LABEL,
-  CW_SUIT_MARK,
   cwCardKey,
   cwCommunicable,
   cwHintTruthful,
@@ -34,21 +33,24 @@ interface CrewBoardProps {
 
 const HINTS: readonly CWHint[] = ['highest', 'lowest', 'only'];
 
-// 카드 한 장 — 색 + 한 글자 마크로 무늬를 이중 표기한다 (색약 대비)
-function CardFace({
-  card,
-  size = 'md',
-}: {
-  card: CWCard;
-  size?: 'sm' | 'md' | 'lg';
-}) {
+// 카드 한 장 — 면 전체가 무늬 색. 숫자는 왼쪽 위, 무늬 이름은 왼쪽 아래
+function CardFace({ card }: { card: CWCard }) {
+  return (
+    <span className={`play-card cw-card suit-${card.suit}`}>
+      <span className="play-card-index">{card.rank}</span>
+      <span className="play-card-note">{CW_SUIT_LABEL[card.suit]}</span>
+    </span>
+  );
+}
+
+// 작은 카드 (과제 목록·지난 트릭·공개 카드) — 무늬 색 면에 무늬 이름과 숫자.
+// 색만으로 무늬를 가리지 않도록 이름을 함께 적는다
+function MiniCard({ card }: { card: CWCard }) {
   return (
     <span
-      className={`cw-card suit-${card.suit} size-${size}`}
-      title={`${CW_SUIT_LABEL[card.suit]} ${card.rank}`}
+      className={`play-card mini cw-card suit-${card.suit}`}
     >
-      <span className="cw-card-rank">{card.rank}</span>
-      <span className="cw-card-mark">{CW_SUIT_MARK[card.suit]}</span>
+      {CW_SUIT_LABEL[card.suit]} {card.rank}
     </span>
   );
 }
@@ -64,25 +66,25 @@ function toastText(event: CWEvent, game: CWGameState): string {
 
   switch (event.kind) {
     case 'joined':
-      return `${name(event.seat)}님이 탑승했습니다`;
+      return `${name(event.seat)}님이 입장했습니다`;
     case 'left':
-      return `${name(event.seat)}님이 하선했습니다`;
+      return `${name(event.seat)}님이 나갔습니다`;
     case 'started':
-      return '🚀 출항했습니다';
+      return '게임을 시작했습니다';
     case 'round_start':
-      return `임무 ${game.mission}단계 시작 — 카드를 나눕니다`;
+      return `임무 ${game.mission}단계를 시작합니다`;
     case 'round_end':
-      return '✅ 이번 라운드의 과제를 모두 완수했습니다';
+      return '이번 라운드의 과제를 모두 완수했습니다';
     case 'communicate':
       return `${name(event.seat)}님이 카드를 공개했습니다`;
     case 'task_done':
-      return '✅ 과제 하나를 완수했습니다';
+      return '과제 하나를 완수했습니다';
     case 'trick_won':
       return `${name(event.seat)}님이 트릭을 가져갔습니다`;
     case 'auto_play':
-      return '⏳ 시간 초과 — 카드가 자동으로 제출되었습니다';
+      return '시간이 지나 카드를 자동으로 냈습니다';
     case 'timeout':
-      return '⏳ 시간이 초과되었습니다';
+      return '시간이 초과되었습니다';
     case 'bot_takeover':
       return `${name(event.seat)}님 자리를 봇이 이어받습니다`;
     case 'game_over':
@@ -221,7 +223,6 @@ export function CrewBoard({
 
   // ---------- 임무 ----------
   const doneCount = tasks.filter((t) => t.done).length;
-  const taskPct = tasks.length > 0 ? (doneCount / tasks.length) * 100 : 0;
   // 이번 트릭에 나와 있는 과제 카드 = 지금 이 순간 승패가 갈리는 카드
   const liveTaskKeys = new Set(
     trick
@@ -239,26 +240,30 @@ export function CrewBoard({
   const headline = (() => {
     if (isRoundEnd)
       return roundFailed
-        ? `💥 임무 ${game.mission}단계 실패`
-        : `🎉 임무 ${game.mission}단계 완수`;
-    if (isSpectator) return `${nameOf(game.currentSeat)}님이 카드를 내는 중`;
-    if (isMyTurn) return '🎯 내 차례 — 카드를 내세요';
-    return `${nameOf(game.currentSeat)}님이 카드를 내는 중`;
+        ? `임무 ${game.mission}단계 실패`
+        : `임무 ${game.mission}단계 완수`;
+    if (isMyTurn) return '내 차례입니다';
+    return `${nameOf(game.currentSeat)}님 차례입니다`;
   })();
 
+  // 지금 할 일 한 가지 — 없으면 빈 문자열 (줄을 그리지 않는다)
   const subline = (() => {
     // roundFailed 가 참이면 failedReason 은 이미 '' 이 아니다
-    if (isRoundEnd && roundFailed) return CW_FAIL_TEXT[failedReason];
+    if (isRoundEnd && roundFailed)
+      return game.result?.message ?? CW_FAIL_TEXT[failedReason];
     if (isRoundEnd)
       return game.mission < maxMission
-        ? `잠시 후 ${game.mission + 1}단계 — 임무가 ${game.mission + 1}개로 늘어납니다`
+        ? `잠시 후 ${game.mission + 1}단계가 시작됩니다`
         : '마지막 단계까지 완수했습니다';
-    if (isSpectator) return '관전 중 — 공개된 정보만 보입니다';
-    if (isMyTurn)
-      return game.leadSuit === ''
-        ? '이 트릭의 리드입니다 — 아무 카드나 낼 수 있습니다'
-        : `리드는 ${CW_SUIT_LABEL[game.leadSuit]} — 같은 색이 있으면 반드시 그 색을 내야 합니다`;
-    return '말은 못 합니다. 공개된 카드와 나온 카드로 의도를 읽으세요';
+    if (isSpectator) return '관전 중입니다. 손패는 보이지 않습니다.';
+    if (isMyTurn) {
+      // 리드 색이 손에 있으면 그 색만 낼 수 있다 (cwLegalIndexes 와 같은 규칙)
+      const lead = game.leadSuit;
+      return lead !== '' && yourHand.some((c) => c.suit === lead)
+        ? `${CW_SUIT_LABEL[lead]} 카드를 내야 합니다`
+        : '아무 카드나 낼 수 있습니다';
+    }
+    return '';
   })();
 
   return (
@@ -271,45 +276,32 @@ export function CrewBoard({
         ))}
       </div>
 
-      {/* 상단 — 임무 단계 / 사령관 / 카운트다운 */}
-      <div className={`cw-status-bar ${game.phase}`}>
+      {/* 상단 — 누구 차례 · 남은 시간, 그 아래 임무 단계와 사령관 */}
+      <div className="cw-status-bar">
         <div className="cw-status-row">
-          <span className="cw-status-chip">
-            임무 {game.mission}/{maxMission}단계
-          </span>
-          <span className="cw-status-chip commander">
-            🚀 사령관 {nameOf(game.commanderSeat)}
-          </span>
+          <span className="cw-status-title">{headline}</span>
           {game.endsAt > 0 && (
-            <span className={`cw-timer ${remaining <= 10_000 ? 'urgent' : ''}`}>
-              ⏱ {clock(remaining)}
-            </span>
+            <span className="cw-timer">{clock(remaining)}</span>
           )}
         </div>
-        <span className="cw-status-title">{headline}</span>
-        <span className="cw-status-sub">{subline}</span>
+        {subline && <span className="cw-status-sub">{subline}</span>}
+        <span className="cw-status-meta">
+          임무 {game.mission}/{maxMission}단계 · 사령관{' '}
+          {nameOf(game.commanderSeat)}
+        </span>
       </div>
 
-      {/* ★ 임무 패널 — 이 게임의 얼굴. 누가 무엇을 책임지는가. */}
+      {/* 과제 패널 — 누가 어떤 카드를 따내야 하는가 */}
       <div className="cw-missions">
         <div className="cw-section-head">
-          <span className="cw-section-title">
-            🛰 과제 {doneCount}/{tasks.length}
-          </span>
+          <span className="cw-section-title">과제</span>
           <span className="cw-section-note">
-            {tasks.length === 0
-              ? '과제 배정을 기다리는 중'
-              : doneCount === tasks.length
-                ? '전부 완수'
-                : '담당자가 직접 따내야 합니다'}
+            {doneCount}/{tasks.length}
           </span>
-        </div>
-        <div className="cw-mission-track">
-          <div className="cw-mission-fill" style={{ width: `${taskPct}%` }} />
         </div>
 
         {tasks.length === 0 ? (
-          <p className="cw-empty-note">아직 배정된 임무가 없습니다</p>
+          <p className="cw-empty-note">과제가 없습니다</p>
         ) : (
           <ul className="cw-mission-list">
             {tasks.map((task) => {
@@ -318,36 +310,20 @@ export function CrewBoard({
               return (
                 <li
                   key={`${cwCardKey(task)}-${task.seat}`}
-                  className={[
-                    'cw-mission-item',
-                    task.done ? 'done' : '',
-                    mine ? 'mine' : '',
-                    live ? 'live' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className={`cw-mission-item ${task.done ? 'done' : ''}`}
                 >
-                  <CardFace card={task} size="md" />
-                  <span className="cw-mission-who">
-                    <span className="cw-mission-owner">
-                      {nameOf(task.seat)}
-                      {mine && <span className="cw-mission-you"> (나)</span>}
-                    </span>
-                    <span className="cw-mission-role">
-                      {task.done
-                        ? '이 카드를 따냈습니다'
-                        : live
-                          ? '지금 이 트릭에 나와 있습니다'
-                          : '이 카드가 든 트릭을 이겨야 합니다'}
-                    </span>
+                  <MiniCard card={task} />
+                  <span className="cw-mission-owner">
+                    {nameOf(task.seat)}
+                    {mine && ' (나)'}
                   </span>
-                  <span
-                    className={`cw-mission-state ${
-                      task.done ? 'ok' : live ? 'warn' : ''
-                    }`}
-                  >
-                    {task.done ? '✅ 완료' : live ? '⚠ 진행 중' : '미완료'}
-                  </span>
+                  {task.done ? (
+                    <span className="ui-tag">완료</span>
+                  ) : live ? (
+                    <span className="ui-tag">진행 중</span>
+                  ) : (
+                    <span className="cw-mission-state">미완료</span>
+                  )}
                 </li>
               );
             })}
@@ -359,18 +335,14 @@ export function CrewBoard({
       <div className="cw-trick-panel">
         <div className="cw-section-head">
           <span className="cw-section-title">이번 트릭</span>
-          <span className="cw-section-note">
-            {game.leadSuit === '' ? (
-              '리드 대기'
-            ) : (
-              <>
-                리드{' '}
-                <span className={`cw-lead-chip suit-${game.leadSuit}`}>
-                  {CW_SUIT_MARK[game.leadSuit]} {CW_SUIT_LABEL[game.leadSuit]}
-                </span>
-              </>
-            )}
-          </span>
+          {game.leadSuit !== '' && (
+            <span className="cw-section-note">
+              리드{' '}
+              <span className={`cw-lead suit-${game.leadSuit}`}>
+                {CW_SUIT_LABEL[game.leadSuit]}
+              </span>
+            </span>
+          )}
         </div>
 
         <div className="cw-trick-row">
@@ -384,11 +356,11 @@ export function CrewBoard({
             return (
               <div
                 key={`${t.seat}-${cwCardKey(t.card)}-${i}`}
-                className={`cw-trick-slot ${isTask ? 'task' : ''}`}
+                className="cw-trick-slot"
               >
-                <CardFace card={t.card} size="lg" />
+                <CardFace card={t.card} />
                 <span className="cw-trick-name">{nameOf(t.seat)}</span>
-                {isTask && <span className="cw-trick-task-flag">임무</span>}
+                {isTask && <span className="ui-tag">과제</span>}
               </div>
             );
           })}
@@ -401,10 +373,9 @@ export function CrewBoard({
             </span>
             <span className="cw-last-trick-cards">
               {(game.lastTrick.cards ?? []).map((t, i) => (
-                <CardFace
+                <MiniCard
                   key={`${t.seat}-${cwCardKey(t.card)}-${i}`}
                   card={t.card}
-                  size="sm"
                 />
               ))}
             </span>
@@ -412,7 +383,7 @@ export function CrewBoard({
         )}
       </div>
 
-      {/* 좌석 스트립 — 남은 장수 · 통신 토큰 · 공개 카드 */}
+      {/* 좌석 스트립 — 남은 장수 · 통신 토큰 · 남은 과제 · 공개 카드 */}
       <div className="cw-seats">
         {players.map((p) => {
           const isMe = !isSpectator && p.seat === game.yourSeat;
@@ -424,7 +395,6 @@ export function CrewBoard({
               key={p.seat}
               className={[
                 'cw-seat',
-                isMe ? 'me' : '',
                 p.seat === game.currentSeat ? 'active' : '',
               ]
                 .filter(Boolean)
@@ -432,35 +402,24 @@ export function CrewBoard({
             >
               <div className="cw-seat-head">
                 <span className="cw-seat-name">
-                  {p.seat === game.currentSeat && '▶ '}
-                  {p.seat === game.commanderSeat && '🚀 '}
                   {p.name}
                   {isMe && ' (나)'}
                 </span>
-                <span className="cw-seat-badges">
-                  {p.bot && <span className="cw-badge">🤖</span>}
-                  {offline && <span className="cw-badge off">끊김</span>}
-                  <span className="cw-badge count">{p.handCount}장</span>
-                </span>
+                {p.bot && <span className="ui-tag">봇</span>}
+                {p.seat === game.commanderSeat && (
+                  <span className="ui-tag">사령관</span>
+                )}
+                {offline && <span className="ui-tag">끊김</span>}
               </div>
 
-              <div className="cw-seat-meta">
-                <span
-                  className={`cw-badge token ${p.tokenLeft > 0 ? 'on' : ''}`}
-                >
-                  🛰 {p.tokenLeft > 0 ? '통신 가능' : '통신 완료'}
-                </span>
-                <span className={`cw-badge task ${left === 0 ? 'ok' : ''}`}>
-                  {left === 0 ? '✅ 과제 없음' : `과제 ${left}개`}
-                </span>
-              </div>
+              <span className="cw-seat-meta">
+                {p.handCount}장 · {p.tokenLeft > 0 ? '통신 가능' : '통신 완료'}{' '}
+                · {left === 0 ? '과제 없음' : `과제 ${left}개`}
+              </span>
 
               {revealed && (
-                <span
-                  className={`cw-reveal-pill suit-${revealed.card.suit}`}
-                  title={CW_HINT_DESC[revealed.hint]}
-                >
-                  <CardFace card={revealed.card} size="sm" />
+                <span className="cw-reveal" title={CW_HINT_DESC[revealed.hint]}>
+                  <MiniCard card={revealed.card} />
                   <span className="cw-reveal-hint">
                     {CW_HINT_LABEL[revealed.hint]}
                   </span>
@@ -471,65 +430,41 @@ export function CrewBoard({
         })}
       </div>
 
-      {/* 라운드 종료 — 성공 축하 / (방어적으로) 실패 사유 */}
-      {isRoundEnd && (
-        <div className={`cw-round-end ${roundFailed ? 'failed' : ''}`}>
-          <span className="cw-round-end-title">
-            {roundFailed
-              ? `임무 ${game.mission}단계 실패`
-              : `임무 ${game.mission}단계 완수`}
-          </span>
-          <span className="cw-round-end-sub">
-            {roundFailed
-              ? (game.result?.message ?? CW_FAIL_TEXT[failedReason])
-              : game.mission < maxMission
-                ? `다음은 ${game.mission + 1}단계 — 통신 토큰이 다시 채워집니다`
-                : '전 단계를 통과했습니다'}
-          </span>
-        </div>
-      )}
-
-      {isSpectator ? (
-        <div className="cw-spectator-note">
-          👀 관전 중 — 손패와 통신은 보이지 않습니다
-        </div>
-      ) : (
+      {!isSpectator && (
         <>
           {/* 통신 바 — 토큰이 남아 있고 트릭이 비어 있을 때만 */}
           {isPlaying && tokenLeft > 0 && (
-            <div className={`cw-comm-bar ${commOpen ? 'open' : ''}`}>
+            <div className="cw-comm-bar">
               <div className="cw-section-head">
-                <span className="cw-section-title">🛰 통신 (라운드 1회)</span>
+                <span className="cw-section-title">통신</span>
                 <span className="cw-section-note">
                   {trickEmpty
-                    ? '카드 → 위치 → 공개'
-                    : '트릭이 시작돼 지금은 쓸 수 없습니다'}
+                    ? '라운드에 한 번'
+                    : '다음 트릭이 시작될 때 쓸 수 있습니다'}
                 </span>
               </div>
 
               {!commOpen ? (
                 <button
                   type="button"
-                  className="cw-comm-open-button"
+                  className="cw-option-button"
                   onClick={() => setCommOpen(true)}
                   disabled={!canCommunicate}
                 >
-                  {trickEmpty
-                    ? '카드 한 장 공개하기'
-                    : '다음 트릭 시작 때 사용할 수 있습니다'}
+                  카드 공개
                 </button>
               ) : (
                 <>
                   <p className="cw-comm-step">
                     {commIndex === null
-                      ? '① 아래 손패에서 공개할 색 카드를 고르세요 (로켓·중간 숫자는 공개 불가)'
-                      : '② 그 색 안에서의 위치를 선언하세요 — 거짓 선언은 서버가 거부합니다'}
+                      ? '손패에서 공개할 카드를 고르세요'
+                      : '이 카드의 위치를 고르세요'}
                   </p>
 
                   {/* 스냅샷이 손패를 바꾼 직후의 한 프레임을 방어한다 */}
                   {commIndex !== null && yourHand[commIndex] && (
                     <div className="cw-comm-picked">
-                      <CardFace card={yourHand[commIndex]} size="md" />
+                      <MiniCard card={yourHand[commIndex]} />
                       <span className="cw-comm-picked-text">
                         {CW_SUIT_LABEL[yourHand[commIndex].suit]}{' '}
                         {yourHand[commIndex].rank}
@@ -546,9 +481,9 @@ export function CrewBoard({
                         <button
                           key={hint}
                           type="button"
-                          className={`cw-hint-button ${
+                          className={`cw-option-button ${
                             commHint === hint ? 'on' : ''
-                          } ${commIndex !== null && !ok ? 'false' : ''}`}
+                          }`}
                           onClick={() => setCommHint(hint)}
                           disabled={!ok}
                           title={
@@ -576,11 +511,11 @@ export function CrewBoard({
                         !canCommunicate
                       }
                     >
-                      공개하기
+                      공개
                     </button>
                     <button
                       type="button"
-                      className="cw-ghost-button"
+                      className="cw-option-button"
                       onClick={() => {
                         setCommOpen(false);
                         setCommIndex(null);
@@ -596,18 +531,10 @@ export function CrewBoard({
           )}
 
           {/* 내 손패 — 색별 정렬, 낼 수 없는 카드는 흐림 */}
-          <div className={`cw-my-hand ${commOpen ? 'comm-mode' : ''}`}>
+          <div className="cw-my-hand">
             <div className="cw-section-head">
-              <span className="cw-section-title">
-                내 손패 {yourHand.length}장
-              </span>
-              <span className="cw-section-note">
-                {commOpen
-                  ? '공개할 카드를 고르세요'
-                  : isMyTurn
-                    ? '낼 수 없는 카드는 흐리게 표시됩니다'
-                    : '내 차례를 기다리는 중'}
-              </span>
+              <span className="cw-section-title">내 손패</span>
+              <span className="cw-section-note">{yourHand.length}장</span>
             </div>
             <div className="cw-hand-row">
               {sortedHand.map(({ card, index }, i) => {
@@ -631,26 +558,27 @@ export function CrewBoard({
                     key={`${cwCardKey(card)}-${index}`}
                     type="button"
                     className={[
+                      'play-card',
+                      'cw-card',
                       'cw-hand-card',
                       `suit-${card.suit}`,
                       suitBreak ? 'suit-break' : '',
-                      dim ? 'dim' : '',
-                      active ? 'active' : '',
+                      dim ? 'dimmed' : '',
+                      active ? 'selected' : '',
                       clickable ? 'clickable' : '',
-                      isTask ? 'is-task' : '',
-                      mineTask ? 'my-task' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
                     onClick={() => handleHandTap(index)}
                     disabled={!clickable}
+                    aria-pressed={active}
                     aria-label={`${CW_SUIT_LABEL[card.suit]} ${card.rank}${
                       isTask ? ' (과제 카드)' : ''
                     }`}
                   >
-                    <span className="cw-hand-rank">{card.rank}</span>
-                    <span className="cw-hand-mark">
-                      {CW_SUIT_MARK[card.suit]}
+                    <span className="play-card-index">{card.rank}</span>
+                    <span className="play-card-note">
+                      {CW_SUIT_LABEL[card.suit]}
                     </span>
                     {isTask && (
                       <span className="cw-hand-task-dot">
@@ -661,13 +589,12 @@ export function CrewBoard({
                 );
               })}
               {yourHand.length === 0 && (
-                <span className="cw-empty-note">— 손패를 다 냈습니다 —</span>
+                <span className="cw-empty-note">손패가 없습니다</span>
               )}
             </div>
-            {tasks.length > 0 && yourHand.length > 0 && (
-              <p className="cw-hand-legend">
-                ★ 내 과제 카드 · • 다른 대원의 과제 카드
-              </p>
+            {/* 손에 과제 카드가 있을 때만 표시 뜻을 적는다 */}
+            {yourHand.some((c) => tasks.some((t) => cwSameCard(t, c))) && (
+              <p className="cw-hand-legend">★ 내 과제, • 다른 사람의 과제</p>
             )}
           </div>
         </>
@@ -677,10 +604,10 @@ export function CrewBoard({
       {selected !== null && canPlay && yourHand[selected] && (
         <div className="cw-confirm-bar">
           <span className="cw-confirm-text">
-            <CardFace card={yourHand[selected]} size="sm" />
-            {` ${CW_SUIT_LABEL[yourHand[selected].suit]} ${
+            <MiniCard card={yourHand[selected]} />
+            {`${CW_SUIT_LABEL[yourHand[selected].suit]} ${
               yourHand[selected].rank
-            } 를 낼까요?`}
+            }`}
           </span>
           <div className="cw-confirm-actions">
             <button
@@ -692,7 +619,7 @@ export function CrewBoard({
             </button>
             <button
               type="button"
-              className="cw-cancel-button"
+              className="cw-option-button"
               onClick={() => setSelected(null)}
             >
               취소

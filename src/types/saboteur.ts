@@ -221,21 +221,10 @@ export const SB_ROLE_LABEL: Record<Exclude<SBRole, ''>, string> = {
   saboteur: '방해꾼',
 };
 
-export const SB_ROLE_ICON: Record<Exclude<SBRole, ''>, string> = {
-  miner: '⛏',
-  saboteur: '💣',
-};
-
 export const SB_TOOL_LABEL: Record<SBTool, string> = {
   pick: '곡괭이',
   cart: '수레',
   lamp: '등불',
-};
-
-export const SB_TOOL_ICON: Record<SBTool, string> = {
-  pick: '⛏',
-  cart: '🛒',
-  lamp: '🏮',
 };
 
 export const SB_TOOLS: ReadonlyArray<SBTool> = ['pick', 'cart', 'lamp'];
@@ -249,22 +238,13 @@ export const SB_CARD_LABEL: Record<SBCardKind, string> = {
   repair: '수리',
 };
 
-export const SB_CARD_ICON: Record<SBCardKind, string> = {
-  path: '🛤',
-  deadend: '⛔',
-  map: '🗺',
-  rockfall: '🪨',
-  break: '🔨',
-  repair: '🔧',
-};
-
 export const SB_CARD_DESC: Record<SBCardKind, string> = {
-  path: '이어진 길 끝에 놓습니다 — 모든 인접 변이 맞아야 합니다',
-  deadend: '중앙이 끊긴 굴 카드 — 놓을 수는 있지만 길이 이어지지 않습니다',
-  map: '목적지 카드 1장을 나만 몰래 확인합니다',
-  rockfall: '이미 놓인 굴 카드 1장을 걷어냅니다 (시작·목적지는 불가)',
-  break: '상대의 도구 하나를 망가뜨립니다',
-  repair: '부서진 도구 하나를 고칩니다 (자신도 가능)',
+  path: '이어진 길 끝에 놓습니다. 맞닿는 변이 모두 맞아야 합니다.',
+  deadend: '중앙이 끊긴 굴 카드입니다. 놓아도 길이 이어지지 않습니다.',
+  map: '목적지 카드 1장을 나만 확인합니다.',
+  rockfall: '놓인 굴 카드 1장을 걷어냅니다. 시작과 목적지는 걷어낼 수 없습니다.',
+  break: '상대의 도구 하나를 망가뜨립니다.',
+  repair: '부서진 도구 하나를 고칩니다. 내 도구도 고칠 수 있습니다.',
 };
 
 // 길 카드인지 (판에 놓는 카드)

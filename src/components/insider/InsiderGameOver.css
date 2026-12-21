@@ -1,5 +1,5 @@
-/* 인사이더 결과 오버레이 — 승패 문구 + 제시어 + 전원 역할·득표 표.
-   .id-scope 변수 정의는 InsiderWaitingRoom.css (같은 번들) 참조. */
+/* 인사이더 결과 오버레이 — 승리 진영 + 사유 + 제시어 + 전원 역할·득표 표.
+   버튼(.id-primary-button · .id-ghost-button)은 InsiderWaitingRoom.css 것을 쓴다. */
 
 .id-game-over {
   position: fixed;
@@ -17,101 +17,58 @@
   width: 100%;
   max-width: 420px;
   box-sizing: border-box;
-  background: var(--id-bg-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
   padding: var(--space-xl) 28px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-xs);
   box-shadow: var(--shadow-modal);
 }
 
 .id-over-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-display-sm);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
 }
 
-.id-over-title.citizens {
-  color: var(--id-citizen);
-}
-
-.id-over-title.insider {
-  color: var(--id-insider);
-}
-
-.id-over-title.none {
-  color: var(--id-fog);
-}
-
-.id-over-message {
+.id-over-reason {
   margin: 0;
   font-size: var(--text-body-sm);
-  color: var(--id-fog);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
 .id-over-verdict {
   margin: 0;
   font-size: var(--text-body-md);
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-.id-over-verdict.win {
-  color: var(--color-success);
-}
-
-.id-over-verdict.lose {
-  color: var(--color-error);
-}
-
-/* 제시어 공개 */
+/* 제시어 공개 — 회색 라벨 + 600 값 한 줄 */
 .id-over-word {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px dashed var(--id-master);
-}
-
-.id-over-word-label {
-  font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--id-master);
-  font-weight: 800;
-}
-
-.id-over-word-value {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-display-sm);
-  letter-spacing: var(--tracking-display-sm);
-  color: var(--color-on-dark);
+  margin: var(--space-xs) 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
   word-break: keep-all;
 }
 
-.id-over-top {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  color: var(--color-on-dark);
-}
-
-.id-over-top strong {
-  color: var(--id-master);
+.id-over-word-label {
+  margin-right: 8px;
+  font-weight: 400;
+  color: var(--color-muted);
 }
 
 /* 전원 역할 공개 표 */
 .id-over-roster {
   list-style: none;
-  margin: 0;
+  margin: 0 0 var(--space-xs);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -123,16 +80,22 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs);
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-canvas);
   font-size: var(--text-body-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
 }
 
 .id-over-name {
-  font-weight: 700;
+  font-weight: 600;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.id-over-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -141,39 +104,31 @@
 
 .id-over-tags {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .id-over-votes {
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption-uppercase);
-  color: var(--id-fog);
+  font-size: var(--text-caption);
+  color: var(--color-muted);
 }
 
+/* 공개된 역할 — 진영은 글자색으로만 (일반인·마스터 = 파랑, 인사이더 = 빨강) */
 .id-over-role {
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 800;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--color-on-dark);
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  font-weight: 600;
 }
 
-.id-over-role.role-master {
-  background: var(--id-master-tint);
-  color: var(--id-master);
+.id-over-role.citizen {
+  color: var(--color-team-blue-strong);
 }
 
-.id-over-role.role-insider {
-  background: var(--id-insider-tint);
-  color: var(--id-insider);
-}
-
-.id-over-role.role-citizen {
-  background: var(--id-citizen-tint);
-  color: var(--id-citizen);
+.id-over-role.insider {
+  color: var(--color-team-red-strong);
 }
 
 @media (max-width: 360px) {

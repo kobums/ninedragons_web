@@ -1,22 +1,23 @@
-/* 인사이더 보드 — 그을린 차콜 다크, 큰 단계 타이머 + 좌석 타일 그리드.
-   .id-scope 변수 정의는 InsiderWaitingRoom.css (같은 번들) 참조.
-   280px 오버플로 금지, 터치 타깃 44px+. */
+/* 인사이더 보드.
+   틀은 중립색(패널 = surface-card, 항목 = canvas)이고 색은 역할 글자에만 쓴다.
+   좌석 타일 그리드는 반응형 2~3열 (280px 오버플로 금지), 터치 타깃 44px+. */
 
 .id-board {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(
-    170deg,
-    var(--id-bg-elevated) 0%,
-    var(--id-bg) 100%
-  );
-  color: var(--color-on-dark);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   padding: var(--space-sm);
-  padding-bottom: 96px; /* 하단 확인 바 자리 */
+  padding-bottom: 112px; /* 하단 확인 바 자리 */
   box-sizing: border-box;
   gap: var(--space-sm);
+}
+
+/* 관전자는 화면 위 가운데에 관전 배지가 떠 있어 배너를 그 아래로 내린다 */
+.id-board.spectator {
+  padding-top: 52px;
 }
 
 /* ---------- 토스트 ---------- */
@@ -37,9 +38,9 @@
 }
 
 .id-toast {
-  background: rgba(10, 8, 6, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--color-on-dark);
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  color: var(--color-on-primary);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
@@ -59,7 +60,7 @@
   }
 }
 
-/* ---------- 단계 배너 + 큰 타이머 ---------- */
+/* ---------- 단계 배너 (상자 없음) ---------- */
 
 .id-phase-banner {
   width: 100%;
@@ -68,59 +69,49 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
+  padding: 6px 14px;
   box-sizing: border-box;
   text-align: center;
-  background: var(--id-master-tint);
-  border: 1px solid var(--id-master);
-}
-
-.id-phase-banner.discussion {
-  background: var(--id-citizen-tint);
-  border-color: var(--id-citizen);
-}
-
-.id-phase-banner.voting {
-  background: var(--id-insider-tint);
-  border-color: var(--id-insider);
 }
 
 .id-phase-title {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
-}
-
-/* 큰 단계 타이머 — question 5:00 / discussion 2:00 (서버 endsAt 기준) */
-.id-timer {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-display-lg);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--color-on-dark);
-}
-
-.id-timer.small {
-  font-size: var(--text-display-sm);
-}
-
-.id-timer.urgent {
-  color: var(--id-insider);
-  animation: id-timer-pulse 1s ease infinite;
-}
-
-@keyframes id-timer-pulse {
-  50% {
-    opacity: 0.55;
-  }
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .id-phase-sub {
-  font-size: var(--text-caption);
-  color: var(--id-fog);
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  word-break: keep-all;
+}
+
+/* 단계 남은 시간 — 제목 옆 (서버 endsAt 기준) */
+.id-timer {
+  margin-left: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.id-timer.urgent {
+  color: var(--color-error);
+}
+
+@keyframes id-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------- 내 역할 카드 ---------- */
@@ -133,103 +124,58 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--color-surface-card);
   text-align: center;
-  /* 첫 배정 시 강조 등장 (key 교체로 재생) */
-  animation: id-role-reveal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* 첫 배정 때 한 번 (key 교체로 재생) */
+  animation: id-enter 0.3s ease;
 }
 
-@keyframes id-role-reveal {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  60% {
-    transform: scale(1.04);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.id-role-card.role-master {
-  border-color: var(--id-master);
-  background: var(--id-master-tint);
-}
-
-.id-role-card.role-insider {
-  border-color: var(--id-insider);
-  background: var(--id-insider-tint);
-}
-
-.id-role-card.role-citizen {
-  border-color: var(--id-citizen);
-  background: var(--id-citizen-tint);
+.id-role-label {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
 }
 
 .id-role-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
-}
-
-.id-role-icon {
-  font-size: var(--text-title-lg);
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .id-role-name {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-title-lg);
   letter-spacing: var(--tracking-display-sm);
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
-.id-role-card.role-master .id-role-name {
-  color: var(--id-master);
+/* 역할이 곧 진영이라 이름 글자색으로 구분한다 (일반인·마스터 = 파랑, 인사이더 = 빨강) */
+.id-role-name.citizen {
+  color: var(--color-team-blue-strong);
 }
 
-.id-role-card.role-insider .id-role-name {
-  color: var(--id-insider);
-}
-
-.id-role-card.role-citizen .id-role-name {
-  color: var(--id-citizen);
-}
-
-/* 마스터 공개 표시 칩 */
-.id-role-public {
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--id-master-tint);
-  border: 1px solid var(--id-master);
-  color: var(--id-master);
-  font-size: var(--text-caption-uppercase);
-  font-weight: 800;
+.id-role-name.insider {
+  color: var(--color-team-red-strong);
 }
 
 .id-role-desc {
   margin: 0;
   font-size: var(--text-caption);
-  color: var(--id-fog);
+  color: var(--color-muted);
+  word-break: keep-all;
 }
 
 .id-spectator-note {
-  width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  text-align: center;
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--id-fog);
+  margin: 0;
   font-size: var(--text-caption);
+  color: var(--color-muted);
+  text-align: center;
+  word-break: keep-all;
 }
 
 /* ---------- 제시어 카드 (마스터·인사이더 전용) ---------- */
@@ -241,60 +187,45 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 12px 16px;
+  gap: 4px;
+  padding: 14px 16px;
   border-radius: var(--radius-lg);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px dashed var(--id-master);
+  background: var(--color-surface-card);
   text-align: center;
 }
 
 .id-word-label {
   font-size: var(--text-caption-uppercase);
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  color: var(--id-master);
-  font-weight: 800;
+  color: var(--color-muted);
 }
 
 .id-word {
   font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
   font-size: var(--text-display-sm);
   letter-spacing: var(--tracking-display-sm);
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   word-break: keep-all;
 }
 
-.id-word-hint {
-  font-size: var(--text-caption);
-  color: var(--id-fog);
-}
-
-/* ---------- 마스터 전용 버튼 ---------- */
+/* ---------- 마스터 전용 버튼 (선택지 버튼 — 흰 바탕 + 헤어라인) ---------- */
 
 .id-master-button {
   width: 100%;
-  max-width: 560px;
+  max-width: 360px;
   box-sizing: border-box;
-  min-height: 52px;
-  padding: 14px;
-  border: none;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  min-height: 48px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.id-master-button:not(:disabled):active {
-  background: var(--color-primary-active);
-}
-
 .id-master-button:disabled {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--id-fog);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -314,47 +245,37 @@
   align-items: flex-start;
   gap: 4px;
   min-width: 0;
-  min-height: 44px;
-  padding: 10px;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--color-on-dark);
+  min-height: 60px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
   font-size: var(--text-body-sm);
   text-align: left;
   cursor: default;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    transform 0.15s ease;
 }
 
-.id-tile.me {
-  border-color: rgba(255, 255, 255, 0.32);
-}
-
+/* 누를 수 있는 타일은 흰 바탕 + 헤어라인 */
 .id-tile.selectable {
   cursor: pointer;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
 
-.id-tile.selectable:hover {
-  border-color: var(--color-primary);
-}
-
+/* 지목하려고 고른 타일 */
 .id-tile.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
-  box-shadow: 0 0 0 1px var(--color-primary);
-  transform: scale(1.02);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .id-tile:disabled {
   /* 버튼 기본 비활성 스타일 무력화 — 시각 상태는 클래스가 결정 */
-  color: var(--color-on-dark);
+  color: var(--color-ink);
+  opacity: 1;
 }
 
 .id-tile-name {
-  font-weight: 700;
+  font-weight: 600;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -364,41 +285,19 @@
 .id-tile-badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   min-height: 18px;
-}
-
-.id-badge {
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.1);
-  font-size: var(--text-caption-uppercase);
-  color: var(--id-fog);
-}
-
-.id-badge.master {
-  background: var(--id-master-tint);
-  color: var(--id-master);
-  font-weight: 800;
-}
-
-.id-badge.off {
-  background: rgba(212, 160, 23, 0.18);
-  color: var(--color-warning);
-}
-
-.id-badge.voted {
-  background: rgba(93, 184, 114, 0.16);
-  color: var(--color-success);
 }
 
 .id-vote-pending {
   margin: 0;
   font-size: var(--text-caption);
-  color: var(--id-fog);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 개표 연출 ---------- */
+/* ---------- 개표 결과 ---------- */
 
 .id-tally {
   width: 100%;
@@ -406,39 +305,34 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xxs);
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  animation: id-enter 0.3s ease;
+}
+
+.id-tally-title {
+  font-size: var(--text-caption-uppercase);
+  color: var(--color-muted);
 }
 
 .id-tally-row {
+  margin: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 6px;
+  min-width: 0;
   font-size: var(--text-body-sm);
-  /* 득표 순 릴레이 공개 — delay 는 인라인 style 로 행마다 지정 */
-  opacity: 0;
-  animation: id-tally-in 0.45s ease forwards;
+  color: var(--color-ink);
 }
 
-.id-tally-row.top {
-  border-color: var(--id-insider);
-  background: var(--id-insider-tint);
-  font-weight: 800;
-}
-
-@keyframes id-tally-in {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.id-tally-votes {
+  flex-shrink: 0;
+  min-width: 52px;
+  margin-right: 2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .id-tally-name {
@@ -446,44 +340,47 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
-}
-
-.id-tally-votes {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--id-master);
-  font-weight: 800;
 }
 
 /* ---------- 하단 확인 바 ---------- */
 
 .id-confirm-bar {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 950;
-  width: calc(100% - 24px);
-  max-width: 480px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--id-bg-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: var(--shadow-modal);
-  animation: id-toast-in 0.2s ease;
+  padding: 10px max(var(--space-sm), calc((100% - 560px) / 2))
+    calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-frosted);
+  backdrop-filter: var(--blur-frosted);
+  -webkit-backdrop-filter: var(--blur-frosted);
+  border-top: 1px solid var(--color-hairline);
+  animation: id-bar-up 0.25s ease;
+}
+
+@keyframes id-bar-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .id-confirm-text {
-  font-size: var(--text-body-sm);
-  font-weight: 700;
+  flex: 1;
   min-width: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  word-break: keep-all;
 }
 
 .id-confirm-actions {
@@ -493,59 +390,48 @@
 }
 
 .id-confirm-button {
+  padding: 9px 22px;
   min-height: 44px;
-  padding: 9px 18px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-button);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.id-confirm-button:active {
-  background: var(--color-primary-active);
+.id-confirm-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .id-cancel-button {
+  padding: 9px 16px;
   min-height: 44px;
-  padding: 9px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--id-fog);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-button);
   cursor: pointer;
 }
 
-/* ---------- 모바일 (280px 대응) ---------- */
+/* ---------- 모바일 (280px 오버플로 금지) ---------- */
 
 @media (max-width: 420px) {
-  .id-board {
-    padding: var(--space-xs);
-    padding-bottom: 96px;
-  }
-
   .id-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .id-tile {
-    padding: 8px;
-  }
-
-  .id-tile-name {
-    font-size: var(--text-caption);
+  .id-board {
+    padding: var(--space-xs);
+    padding-bottom: 112px;
   }
 }
 
 @media (max-width: 300px) {
   .id-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .id-timer {
-    font-size: var(--text-display-md);
   }
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { MTGameState } from '../../types/mighty';
 import { RoomCodeBadge, RoomJoinControls, useRoomJoin } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './MightyWaitingRoom.css';
 
 const MAX_PLAYERS = 5;
@@ -51,7 +52,9 @@ export function MightyWaitingRoom({
     <div className="mt-waiting">
       <div className="mt-waiting-container">
         <h1 className="mt-title">마이티</h1>
-        <p className="mt-subtitle">공약 트릭테이킹 · 5인</p>
+        <p className="mt-subtitle">
+          {GAMES.mighty.tag} · {GAMES.mighty.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="mt-join-form">
@@ -67,7 +70,7 @@ export function MightyWaitingRoom({
                 required
               />
             </div>
-            <RoomJoinControls join={roomJoin} tone="dark" idPrefix="mt" />
+            <RoomJoinControls join={roomJoin} idPrefix="mt" />
             <button
               type="submit"
               className="mt-primary-button"
@@ -83,46 +86,41 @@ export function MightyWaitingRoom({
           <p className="mt-waiting-hint">입장 중...</p>
         ) : (
           <div className="mt-seat-list-wrap">
-            <RoomCodeBadge code={game.roomCode} tone="dark" />
+            <RoomCodeBadge code={game.roomCode} />
             <ul className="mt-seat-list">
               {Array.from({ length: MAX_PLAYERS }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="mt-seat-item">
                     <span className="mt-seat-item-name">
-                      {seat === HOST_SEAT && <span className="mt-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === HOST_SEAT && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`mt-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="mt-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
             </ul>
 
             <p className="mt-waiting-hint">
-              {filled}/{MAX_PLAYERS}명 · 5명이 모이면 자동 시작됩니다
+              {filled}/{MAX_PLAYERS}명 · {MAX_PLAYERS}명이 모이면 시작합니다
             </p>
 
-            {game.yourSeat === HOST_SEAT ? (
+            {game.yourSeat === HOST_SEAT && (
               <button
                 type="button"
                 className="mt-primary-button"
                 onClick={onFillBots}
                 disabled={filled >= MAX_PLAYERS}
               >
-                🤖 봇으로 채우고 시작
+                봇으로 채우고 시작
               </button>
-            ) : (
-              <p className="mt-waiting-hint">
-                👑 {seatOf(HOST_SEAT)?.name ?? '호스트'}님이 봇 채우기로 바로 시작할
-                수도 있습니다
-              </p>
             )}
           </div>
         )}

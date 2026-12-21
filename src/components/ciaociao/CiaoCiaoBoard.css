@@ -1,4 +1,4 @@
-/* 차오차오 보드 — 크림 캔버스 위 널빤지 다리 결 (tokens.css 토큰만 사용).
+/* 차오차오 보드 (tokens.css 토큰만 사용).
    280px 까지 가로 오버플로 금지, 터치 타깃 44px 이상.
    좌석 색 토큰(.cc-seat-color-N)·말 토큰(.cc-pawn)은 CiaoCiaoWaitingRoom.css 공용. */
 
@@ -30,14 +30,13 @@
 }
 
 .cc-toast {
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--color-on-primary);
   border-radius: var(--radius-md);
   padding: 8px 14px;
   font-size: var(--text-caption);
   text-align: center;
-  box-shadow: var(--shadow-subtle);
+  word-break: keep-all;
 }
 
 /* ---------- 상단 단계 배너 ---------- */
@@ -46,19 +45,16 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
+  padding: 6px 14px 2px;
   text-align: center;
 }
 
 .cc-phase-title {
   color: var(--color-ink);
-  font-weight: 700;
-  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-size: var(--text-body-md);
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
@@ -67,11 +63,8 @@
 .cc-deadline {
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
-  font-weight: 600;
-}
-
-.cc-deadline.urgent {
-  color: var(--color-error);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
 }
 
 .cc-phase-sub {
@@ -87,7 +80,6 @@
   align-items: center;
   gap: 8px;
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: 12px 14px;
   animation: cc-reveal-in 0.25s ease;
@@ -123,8 +115,8 @@
 }
 
 .cc-reveal-vs {
-  color: var(--color-muted-soft);
-  font-weight: 800;
+  color: var(--color-muted);
+  font-weight: 600;
   padding-bottom: 12px;
 }
 
@@ -154,22 +146,16 @@
 .cc-reveal-text {
   margin: 0;
   font-size: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
-  word-break: keep-all;
+  max-width: 100%;
+  text-align: center;
 }
 
-.cc-reveal-text.lied {
-  color: var(--color-error);
-}
-
-.cc-reveal-text.honest {
-  color: var(--color-body);
+.cc-reveal-text .cc-pawn {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 /* 낙하한 말 — 떨어지며 사라지는 연출 */
@@ -207,34 +193,22 @@
   min-width: 0;
 }
 
-/* 출발·통과 존 */
+/* 출발·통과 존 — 상자 없이 글자만 */
 .cc-bridge-end {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 40px;
   padding: 6px 4px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
   flex-shrink: 0;
-}
-
-.cc-bridge-end.goal {
-  background: var(--color-primary-tint);
-  border-color: var(--color-primary);
-}
-
-.cc-bridge-end-icon {
-  font-size: var(--text-title-sm);
-  line-height: 1;
 }
 
 .cc-bridge-end-label {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: var(--text-caption-uppercase);
+  font-weight: 600;
 }
 
 .cc-goal-flags {
@@ -248,13 +222,13 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
-/* 다리 한 칸 — 널빤지 결 (상아빛 종이 + 위쪽 나무 테) */
+/* 다리 한 칸 */
 .cc-cell {
   position: relative;
   flex: 1 1 0;
@@ -262,19 +236,12 @@
   max-width: 52px;
   min-height: 64px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-    170deg,
-    var(--card-face) 0%,
-    var(--card-face-edge) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.24);
-  border-top: 3px solid var(--color-accent-amber);
+  background: var(--color-surface-card);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   padding: 4px 2px;
-  box-shadow: var(--shadow-subtle);
 }
 
 .cc-cell-num {
@@ -283,9 +250,9 @@
   left: 0;
   right: 0;
   text-align: center;
-  color: var(--color-muted-soft);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -300,13 +267,6 @@
   max-height: 44px;
 }
 
-.cc-bridge-hint {
-  margin: 0;
-  text-align: center;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
 /* ---------- 내 차례 — 컵 + 은닉 주사위 + 선언 ---------- */
 
 .cc-roll-panel {
@@ -315,7 +275,6 @@
   align-items: center;
   gap: var(--space-sm);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
 }
@@ -338,11 +297,7 @@
 .cc-cup-body {
   width: 44px;
   height: 50px;
-  background: linear-gradient(
-    170deg,
-    var(--color-surface-dark-elevated) 0%,
-    var(--color-surface-dark) 100%
-  );
+  background: var(--color-surface-dark);
   clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
   border-radius: 4px 4px 8px 8px;
 }
@@ -353,7 +308,6 @@
   margin-top: -2px;
   background: var(--color-surface-dark-elevated);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-subtle);
 }
 
 .cc-secret {
@@ -366,26 +320,11 @@
 .cc-secret-label {
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 600;
 }
 
 .cc-secret-rolling {
   color: var(--color-muted);
   font-size: var(--text-body-sm);
-}
-
-/* X 경고 — 반드시 거짓 선언 */
-.cc-x-warning {
-  margin: 0;
-  color: var(--color-error);
-  font-size: var(--text-body-sm);
-  font-weight: 700;
-  background: var(--color-team-red-tint);
-  border: 1px solid var(--color-error);
-  border-radius: var(--radius-md);
-  padding: 6px 12px;
-  text-align: center;
-  word-break: keep-all;
 }
 
 .cc-declare-row {
@@ -401,31 +340,19 @@
   min-width: 44px;
   max-width: 76px;
   min-height: 52px;
-  border: none;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: var(--text-title-md);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
 
-.cc-declare-button:not(:disabled):active {
-  background: var(--color-primary-active);
-}
-
 .cc-declare-button:disabled {
-  background: var(--color-primary-disabled);
-  color: var(--color-muted-soft);
+  opacity: 0.4;
   cursor: not-allowed;
-}
-
-.cc-declare-hint {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  text-align: center;
 }
 
 /* ---------- 의심 창 ---------- */
@@ -436,7 +363,6 @@
   align-items: center;
   gap: var(--space-xs);
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
 }
@@ -451,22 +377,6 @@
 .cc-declared-name {
   color: var(--color-muted);
   font-size: var(--text-caption);
-}
-
-.cc-declared-value {
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-display-sm);
-  letter-spacing: var(--tracking-display-sm);
-  line-height: 1;
-}
-
-.cc-doubt-passive {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-  text-align: center;
 }
 
 /* 하단 판단 바 — 고정. 우측 리액션 토글(44px)과 안 겹치게 오른쪽 여백 */
@@ -485,48 +395,35 @@
 .cc-doubt-button,
 .cc-allow-button {
   flex: 1 1 0;
-  min-height: 52px;
-  border-radius: var(--radius-md);
+  min-height: 48px;
   font-size: var(--text-body-md);
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--shadow-subtle);
 }
 
+/* 의심 — 위험한 선택. 선택지 버튼 모양에 글자만 빨강 */
 .cc-doubt-button {
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-error);
+}
+
+/* 믿는다 — 이 화면의 주 버튼 */
+.cc-allow-button {
   border: none;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
-.cc-doubt-button:not(:disabled):active {
-  background: var(--color-primary-active);
-}
-
-.cc-allow-button {
-  border: 1px solid var(--color-hairline);
-  background: var(--color-surface-card);
-  color: var(--color-ink);
-}
-
-.cc-allow-button:not(:disabled):active {
-  background: var(--color-surface-cream-strong);
-}
-
 .cc-doubt-button:disabled,
 .cc-allow-button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.cc-spectator-note {
-  margin: var(--space-xs) 0 0;
-  text-align: center;
-  color: var(--color-muted);
-  font-size: var(--text-body-sm);
-}
-
-/* ---------- 주사위 (YachtBoard 3×3 CSS 도트 결) ---------- */
+/* ---------- 주사위 (3×3 CSS 도트) ---------- */
 
 .cc-die {
   position: relative;
@@ -535,31 +432,27 @@
   justify-content: center;
   width: 54px;
   height: 54px;
-  border: 2px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
   background: var(--card-face);
-  box-shadow: var(--shadow-subtle);
   flex-shrink: 0;
 }
 
 .cc-die.sm {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
-.cc-die.x {
-  border-color: var(--color-error);
-  background: var(--color-team-red-tint);
-}
-
-.cc-die-skull {
+/* X 면 — 눈 대신 글자 X */
+.cc-die-x {
   font-size: 26px;
+  font-weight: 700;
   line-height: 1;
-  color: var(--color-error);
+  color: var(--color-ink);
 }
 
-.cc-die.sm .cc-die-skull {
+.cc-die.sm .cc-die-x {
   font-size: 21px;
 }
 
@@ -600,7 +493,6 @@
 
 .cc-tile {
   background: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   padding: 10px 12px;
   display: flex;
@@ -610,8 +502,7 @@
 }
 
 .cc-tile.current {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-ring);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
 }
 
 .cc-tile.dead {
@@ -627,50 +518,26 @@
 
 .cc-tile-name {
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-body-sm);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cc-tile-name-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cc-tile-turn {
-  color: var(--color-primary);
-}
-
 .cc-tile-crossed {
-  color: var(--color-body);
+  color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 700;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-}
-
-.cc-tile-badges {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.cc-tile-badges:empty {
-  display: none;
-}
-
-.cc-badge {
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-soft);
-  color: var(--color-body);
-  border: 1px solid var(--color-hairline);
-}
-
-.cc-badge.off {
-  color: var(--color-muted-soft);
 }
 
 .cc-tile-pawns {
@@ -691,7 +558,7 @@
 }
 
 .cc-tile-pawns-none {
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
   font-size: 11px;
 }
 
@@ -728,7 +595,6 @@
   .cc-cell {
     min-width: 22px;
     min-height: 56px;
-    border-top-width: 2px;
   }
 
   .cc-bridge-end {

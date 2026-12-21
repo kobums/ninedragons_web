@@ -1,3 +1,5 @@
+/* 로스트 시티 보드 (tokens.css 토큰만 사용) */
+
 .lc-board-page {
   min-height: 100vh;
   background: var(--color-canvas);
@@ -17,24 +19,26 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
-  color: var(--color-body);
+  font-size: var(--text-caption);
+  color: var(--color-ink);
   min-height: 24px;
 }
 
 .lc-board-page .lc-player-name {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
 }
 
 .lc-board-page .lc-score {
   margin-left: auto;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-board-page .lc-hand-count {
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==================== 탐험대 ==================== */
@@ -49,9 +53,9 @@
 
 .lc-board-page .lc-exped {
   min-height: 96px;
-  border: 1px dashed var(--color-hairline);
-  border-radius: 10px;
-  background: var(--color-surface-soft);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -60,17 +64,18 @@
   cursor: default;
 }
 
+/* 고른 카드를 놓을 수 있는 탐험대 */
 .lc-board-page .lc-exped.playable {
-  border-color: var(--color-primary);
-  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
   cursor: pointer;
 }
 
 .lc-board-page .lc-exped-score {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-muted);
   min-height: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-board-page .lc-exped-cards {
@@ -89,11 +94,11 @@
 .lc-board-page .lc-chip {
   width: 26px;
   height: 34px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   border: 1.5px solid var(--color-canvas);
   color: var(--color-on-primary);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,11 +145,12 @@
   align-items: stretch;
 }
 
+/* 덱 — 카드 뒷면은 무늬 없는 단색 */
 .lc-board-page .lc-deck {
   border: 1px solid var(--color-hairline);
-  border-radius: 10px;
-  background: var(--color-surface-dark);
-  color: var(--color-on-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-cream-strong);
+  color: var(--color-ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -155,20 +161,21 @@
 }
 
 .lc-board-page .lc-deck-count {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-board-page .lc-deck-label {
   font-size: 11px;
-  color: var(--color-on-dark-soft);
+  color: var(--color-muted);
 }
 
 .lc-board-page .lc-discard {
   position: relative;
-  border: 1px dashed var(--color-hairline);
-  border-radius: 10px;
-  background: var(--color-surface-soft);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -178,26 +185,23 @@
 
 .lc-board-page .lc-discard-empty {
   font-size: 11px;
-  color: var(--color-muted-soft);
+  color: var(--color-muted);
 }
 
 .lc-board-page .lc-discard-count {
   position: absolute;
   right: 3px;
   bottom: 2px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.lc-board-page .lc-discard.discardable {
-  border-color: var(--color-warning);
-  background: var(--color-primary-tint);
-  cursor: pointer;
-}
-
+/* 지금 누를 수 있는 더미 — 버릴 곳 · 뽑을 곳 */
+.lc-board-page .lc-discard.discardable,
 .lc-board-page .lc-deck.drawable,
 .lc-board-page .lc-discard.drawable {
-  border: 2px solid var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
   cursor: pointer;
 }
 
@@ -238,29 +242,20 @@
   justify-content: center;
   width: 38px;
   height: 52px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   color: var(--color-on-primary);
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  /* 실물 카드 결: 컬러 페이스 위 종이 광택 + 어두운 테두리 */
-  background-image: linear-gradient(
-    170deg,
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(255, 255, 255, 0.06) 45%,
-    rgba(20, 20, 19, 0.1) 100%
-  );
-  border: 1px solid rgba(20, 20, 19, 0.3);
-  box-shadow:
-    0 1px 2px rgba(20, 20, 19, 0.18),
-    0 2px 5px rgba(20, 20, 19, 0.12);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  /* 겹친 카드가 서로 구분되게 흰 테두리만 둔다 */
+  border: 1.5px solid var(--color-canvas);
+  transition: transform 0.1s ease;
 }
 
 .lc-board-page .lc-hand-card .lc-card-corner {
   position: absolute;
   font-size: 8px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   opacity: 0.9;
   pointer-events: none;
@@ -277,9 +272,10 @@
   transform: rotate(180deg);
 }
 
+/* 고른 카드 — 색 카드 위에서도 보이게 바깥 테두리 */
 .lc-board-page .lc-hand-card.selected {
   transform: translateY(-6px);
-  box-shadow: 0 0 0 2px var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-focus);
 }
 
 .lc-board-page .lc-hand-card.pending {
@@ -290,23 +286,25 @@
 
 .lc-board-page .lc-status {
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
   text-align: center;
+  word-break: keep-all;
 }
 
 .lc-board-page .lc-event {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
   text-align: center;
+  word-break: keep-all;
 }
 
 .lc-board-page .lc-cancel-button {
   padding: 4px 12px;
   border: 1px solid var(--color-hairline);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-body);
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-caption-uppercase);
   cursor: pointer;
 }

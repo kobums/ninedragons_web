@@ -68,11 +68,11 @@ export function CoupApp({ onBack }: CoupAppProps) {
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
   if (!isConnected && !inGame) {
-    return <ConnectingScreen mood="dark" />;
+    return <ConnectingScreen mood="cream" />;
   }
 
   return (
-    <div className="app mood-dark cp-scope">
+    <div className="app mood-cream cp-scope">
       <ConnectionBanner
         isConnected={isConnected}
         opponentDisconnected={someoneDisconnected}
@@ -82,10 +82,9 @@ export function CoupApp({ onBack }: CoupAppProps) {
             .filter((p) => !p.connected && !p.bot)
             .map((p) => p.name)
             .join(', ') || '참가자'
-        }님의 연결이 끊겼습니다 — 90초 내 미복귀 시 봇이 이어받습니다`}
+        }님의 연결이 끊겼습니다. 90초 안에 돌아오지 않으면 봇이 이어받습니다.`}
       />
       <ErrorToast error={error} onClear={clearError} />
-      {/* coup 는 games.ts 등록 전 — 통합 시 캐스팅 제거 */}
       <GameInfoButton game="coup" />
       {isSpectating && <SpectatorBadge roomCode={spectate.roomCode} />}
       {!isSpectating && <SpectatorCount count={game?.spectators ?? 0} />}

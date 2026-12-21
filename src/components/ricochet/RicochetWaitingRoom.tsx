@@ -2,9 +2,6 @@ import { useState } from 'react';
 import type { RRGameState } from '../../types/ricochet';
 import {
   RR_BOT_FILL_TARGET,
-  RR_COLORS,
-  RR_COLOR_GLYPH,
-  RR_COLOR_LABEL,
   RR_MAX_PLAYERS,
   RR_MIN_PLAYERS,
 } from '../../types/ricochet';
@@ -15,6 +12,7 @@ import {
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './RicochetWaitingRoom.css';
 
 interface RicochetWaitingRoomProps {
@@ -62,6 +60,13 @@ export function RicochetWaitingRoom({
     : 0;
   const hostSeat = game?.hostSeat ?? 0;
   const isHost = game !== null && game.yourSeat === hostSeat;
+  const needMore = Math.max(0, RR_MIN_PLAYERS - filled);
+  // 최대 8인이라 빈 좌석을 전부 그리면 목록이 길어진다 —
+  // 채워진 좌석 + 다음 한 자리(최소 3줄)까지만 보여준다
+  const visibleSlots = Math.min(
+    RR_MAX_PLAYERS,
+    Math.max(filled + 1, RR_BOT_FILL_TARGET),
+  );
 
   return (
     <div className="rr-scope rr-waiting">
@@ -82,20 +87,7 @@ export function RicochetWaitingRoom({
       <div className="rr-waiting-container">
         <h1 className="rr-title">리코셰 로봇</h1>
         <p className="rr-subtitle">
-          🤖 동시에 푸는 미끄럼 퍼즐 · 1~8인 (혼자 연습도 가능)
-        </p>
-
-        <div className="rr-robot-row" aria-hidden="true">
-          {RR_COLORS.map((color) => (
-            <span key={color} className={`rr-robot rr-c-${color}`}>
-              {RR_COLOR_GLYPH[color]}
-            </span>
-          ))}
-        </div>
-        <p className="rr-rule-hint">
-          로봇은 <strong>벽이나 다른 로봇에 막힐 때까지 미끄러집니다</strong> —
-          한 칸씩은 못 움직입니다. 목표 색 로봇을 목표 칸에 데려가는 최소 수를
-          먼저 찾아 외치세요.
+          {GAMES.ricochet.tag} · {GAMES.ricochet.players}
         </p>
 
         {!hasJoined ? (
@@ -130,41 +122,32 @@ export function RicochetWaitingRoom({
           <div className="rr-seat-list-wrap">
             <RoomCodeBadge code={game.roomCode} />
             <ul className="rr-seat-list">
-              {Array.from({ length: RR_MAX_PLAYERS }).map((_, seat) => {
+              {Array.from({ length: visibleSlots }).map((_, seat) => {
                 const p = seatOf(seat);
                 return p ? (
                   <li key={seat} className="rr-seat-item">
                     <span className="rr-seat-item-name">
-                      {seat === hostSeat && <span className="rr-crown">👑</span>}
                       {p.name}
-                      {p.bot && ' 🤖'}
                       {seat === game.yourSeat && ' (나)'}
+                      {seat === hostSeat && <span className="ui-tag">호스트</span>}
+                      {p.bot && <span className="ui-tag">봇</span>}
                     </span>
                     <span className={`rr-dot ${p.connected ? 'on' : 'off'}`} />
                   </li>
                 ) : (
                   <li key={seat} className="rr-seat-item empty">
-                    {seat + 1}번 좌석 — 대기 중...
+                    빈 자리
                   </li>
                 );
               })}
             </ul>
 
             <p className="rr-waiting-hint">
-              {filled}/{RR_MAX_PLAYERS}명 · 차례가 없어 전원이 동시에 같은 판을
-              풉니다
+              {filled}/{RR_MAX_PLAYERS}명
+              {needMore > 0
+                ? ` · 시작까지 ${needMore}명 더 필요합니다`
+                : ' · 호스트가 시작할 수 있습니다'}
             </p>
-
-            <ul className="rr-color-legend">
-              {RR_COLORS.map((color) => (
-                <li key={color}>
-                  <span className={`rr-robot sm rr-c-${color}`}>
-                    {RR_COLOR_GLYPH[color]}
-                  </span>
-                  {RR_COLOR_LABEL[color]} 로봇
-                </li>
-              ))}
-            </ul>
 
             {isHost ? (
               <div className="rr-host-actions">
@@ -182,14 +165,13 @@ export function RicochetWaitingRoom({
                     className="rr-ghost-button"
                     onClick={onFillBots}
                   >
-                    🤖 봇으로 채우고 시작 ({RR_BOT_FILL_TARGET}인)
+                    봇으로 채우고 시작
                   </button>
                 )}
               </div>
             ) : (
               <p className="rr-waiting-hint">
-                👑 {seatOf(hostSeat)?.name ?? '호스트'}님이 시작 버튼을 누르면
-                게임이 시작됩니다
+                {seatOf(hostSeat)?.name ?? '호스트'}님이 시작하기를 기다리고 있습니다
               </p>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loadNickname, saveNickname } from '../../utils/nickname';
+import { GAMES } from '../../config/games';
 import './LCWaitingRoom.css';
 
 interface LCWaitingRoomProps {
@@ -33,7 +34,9 @@ export function LCWaitingRoom({ hasJoined, onJoinGame, onBack }: LCWaitingRoomPr
     <div className="lc-waiting-room">
       <div className="lc-waiting-container">
         <h1 className="lc-title">로스트 시티</h1>
-        <p className="lc-subtitle">탐험대에 카드를 쌓는 수집 대결 · 2인</p>
+        <p className="lc-subtitle">
+          {GAMES.lostcities.tag} · {GAMES.lostcities.players}
+        </p>
 
         {!hasJoined ? (
           <form onSubmit={handleSubmit} className="lc-join-form">
@@ -58,16 +61,16 @@ export function LCWaitingRoom({ hasJoined, onJoinGame, onBack }: LCWaitingRoomPr
               disabled={joining}
               onClick={() => join(true)}
             >
-              🤖 혼자 연습 (봇 대전)
+              혼자 연습
             </button>
             <button type="button" className="lc-back-button" onClick={onBack}>
-              게임 선택으로 돌아가기
+              게임 선택으로
             </button>
           </form>
         ) : (
           <div className="lc-waiting-message">
             <div className="lc-spinner" />
-            <p>상대방을 기다리는 중...</p>
+            <p>상대를 기다리고 있습니다</p>
           </div>
         )}
       </div>
