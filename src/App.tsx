@@ -18,6 +18,7 @@ import { AvalonApp } from './components/avalon/AvalonApp';
 import { LoveLetterApp } from './components/loveletter/LoveLetterApp';
 import { OmokApp } from './components/omok/OmokApp';
 import { CheckersApp } from './components/checkers/CheckersApp';
+import { OneCardApp } from './components/onecard/OneCardApp';
 import { SamokApp } from './components/samok/SamokApp';
 import { NumberBaseballApp } from './components/numberbaseball/NumberBaseballApp';
 import { ReversiApp } from './components/reversi/ReversiApp';
@@ -323,6 +324,10 @@ function App() {
 
   if (selectedGame === 'checkers') {
     return <CheckersApp onBack={handleBackToSelection} />;
+  }
+
+  if (selectedGame === 'onecard') {
+    return <OneCardApp onBack={handleBackToSelection} />;
   }
 
   if (selectedGame === 'samok') {

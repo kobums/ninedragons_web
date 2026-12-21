@@ -1,0 +1,448 @@
+/* 원카드 판 — 흰 캔버스 위 트럼프 카드.
+   팔레트는 OneCardApp.css 의 .oc-scope 변수 + tokens.css 토큰만 사용한다.
+   위에서 아래로: 상태 줄 → 참가자 → 가운데 더미 → 내 손패와 조작부.
+   390px 폭에서 손패는 한 줄에 7장이 들어간다 (46px × 7 + 간격 4px × 6 = 346px). */
+
+.oc-board {
+  /* 카드 폭 — 높이는 .play-card 의 5:7 비율이 정한다 */
+  --oc-hand-card: 46px;
+  --oc-table-card: 64px;
+  min-height: 100vh;
+  background: var(--color-canvas);
+  /* 아래는 오른쪽 아래 반응 버튼이 조작부를 가리지 않을 만큼 비운다 */
+  padding: var(--space-md) var(--space-sm)
+    calc(var(--space-xxl) + var(--space-lg));
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* 관전 중에는 위쪽 가운데의 관전 배지가 상태 줄을 가리지 않게 내린다 */
+.oc-board.spectating {
+  padding-top: var(--space-xxl);
+}
+
+/* ---------- 이벤트 피드 ----------
+   세로 위치와 줄 수(최근 두 줄)는 ui.css 의 공용 규칙이 정한다. */
+
+.oc-feed {
+  position: fixed;
+  top: var(--space-xxl);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+
+/* 검정 80% + 흰 글자. color-mix 를 모르는 브라우저에서는 잉크색 단색으로 남는다. */
+.oc-feed-line {
+  background: var(--color-surface-dark);
+  background: color-mix(in srgb, var(--color-surface-black) 80%, transparent);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-caption);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ---------- 상단 상태 줄: 누구 차례 · 남은 시간 ---------- */
+
+.oc-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  text-align: center;
+}
+
+.oc-status-title {
+  /* 오른쪽 위 규칙 버튼, 왼쪽 위 관전자 수와 겹치지 않게 양옆을 비운다 */
+  padding: var(--space-xxs) calc(var(--space-xl) + var(--space-xs)) 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-body-md);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  word-break: keep-all;
+}
+
+.oc-deadline {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+}
+
+.oc-deadline.urgent {
+  color: var(--color-error);
+}
+
+.oc-status-sub {
+  min-height: 1.4em;
+  line-height: 1.4;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  word-break: keep-all;
+}
+
+/* ---------- 참가자 (좌석 순, 한 줄에 한 사람) ---------- */
+
+.oc-seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.oc-seats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xxs);
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
+  font-variant-numeric: tabular-nums;
+}
+
+.oc-seat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  font-size: var(--text-body-sm);
+}
+
+/* 지금 차례인 좌석 */
+.oc-seat.turn {
+  box-shadow: inset 0 0 0 2px var(--color-primary-focus);
+}
+
+.oc-seat-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-width: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.oc-seat-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-seat-hand {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* ---------- 카드 ----------
+   모양은 ui.css 의 .play-card, 색은 OneCardApp.css 의 .oc-card.* 가 정한다.
+   여기서는 크기만 정한다. */
+
+.oc-card {
+  flex-shrink: 0;
+  gap: var(--space-xxs);
+}
+
+.oc-card-index {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+/* 무늬 기호가 그림 문자로 바뀌지 않게 글자꼴로 고정한다 */
+.oc-suit-glyph {
+  font-variant-emoji: text;
+}
+
+/* 손패 카드 */
+.oc-card.size-hand {
+  width: var(--oc-hand-card);
+  padding: var(--space-xxs);
+}
+
+.oc-card.size-hand .play-card-index {
+  font-size: var(--text-body-md);
+}
+
+.oc-card.size-hand .play-card-name {
+  font-size: var(--text-body-sm);
+}
+
+/* 무늬를 고르는 중인 7 — 카드 사이가 좁아 외곽선을 띄우지 않는다 */
+.oc-card.size-hand.selected {
+  outline-offset: 0;
+}
+
+/* 가운데 더미의 카드 */
+.oc-card.size-table {
+  width: var(--oc-table-card);
+  padding: var(--space-xs);
+}
+
+/* 덱 뒷면 — 파치먼트 패널 위에서 가장자리가 보이게 헤어라인을 두른다 */
+.oc-card.back {
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
+}
+
+/* ---------- 가운데: 덱 · 맨 위 카드 · 지금 무늬 ---------- */
+
+.oc-table {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.oc-pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xxs);
+  flex-shrink: 0;
+}
+
+.oc-pile-note {
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.oc-top-empty {
+  width: var(--oc-table-card);
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-hairline);
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
+}
+
+.oc-table-info {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding-left: var(--space-xxs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.oc-info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.oc-info-item dt {
+  color: var(--color-muted);
+  font-size: var(--text-caption-uppercase);
+}
+
+.oc-info-item dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+/* 하트·다이아는 기호만 빨강 */
+.oc-info-item dd.red .oc-suit-glyph {
+  color: var(--color-team-red);
+}
+
+/* ---------- 내 손패 + 조작부 ---------- */
+
+.oc-hand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.oc-hand-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+  padding: var(--space-xxs) var(--space-xxs) 0;
+}
+
+.oc-hand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.oc-hand-hint {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+/* 열을 맞춘 격자 — 장수가 늘면 줄만 늘어난다 */
+.oc-hand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--oc-hand-card));
+  justify-content: center;
+  gap: var(--space-xxs);
+  width: 100%;
+}
+
+/* 카드 받기 — 이 화면의 하나뿐인 주 버튼 */
+.oc-draw-button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: inherit;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* 내 차례가 아니면 파랑을 뺀다 */
+.oc-draw-button:disabled {
+  background: var(--color-primary-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- 7 을 낼 때 무늬 고르기 ---------- */
+
+.oc-suit-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* 무늬는 언제나 네 개 — 한 줄에 고정한다 */
+.oc-suit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.oc-suit-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc(var(--control-height) + var(--space-sm));
+  padding: var(--space-xxs);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.oc-suit-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.oc-suit-button .oc-suit-glyph {
+  font-size: var(--text-title-lg);
+  line-height: 1.2;
+}
+
+.oc-suit-button.red .oc-suit-glyph {
+  color: var(--color-team-red);
+}
+
+.oc-suit-name {
+  font-size: var(--text-caption-uppercase);
+  white-space: nowrap;
+}
+
+.oc-cancel-button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+/* ---------- 안내 글 ---------- */
+
+.oc-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.oc-note.big {
+  padding: var(--space-md) 0;
+  font-size: var(--text-body-sm);
+}
+
+/* ---------- 넓은 화면 — 카드를 키운다 ---------- */
+
+@media (min-width: 480px) {
+  .oc-board {
+    --oc-hand-card: 56px;
+    --oc-table-card: 72px;
+  }
+
+  .oc-hand-grid {
+    gap: var(--space-xs);
+  }
+
+  .oc-card.size-hand {
+    padding: var(--space-xs);
+  }
+}
+
+/* ---------- 좁은 화면 ---------- */
+
+@media (max-width: 360px) {
+  .oc-board {
+    padding-left: var(--space-xs);
+    padding-right: var(--space-xs);
+  }
+}
