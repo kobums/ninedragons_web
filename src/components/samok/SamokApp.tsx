@@ -1,0 +1,91 @@
+import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { buildWsUrl } from '../../utils/ws';
+import { useSamokGameState } from '../../hooks/useSamokGameState';
+import { SamokWaitingRoom } from './SamokWaitingRoom';
+import { SamokBoard } from './SamokBoard';
+import { SamokGameOver } from './SamokGameOver';
+import { ConnectionBanner } from '../ConnectionBanner';
+import { ConnectingScreen } from '../ConnectingScreen';
+import { GameInfoButton } from '../GameInfoButton';
+import { ErrorToast } from '../ErrorToast';
+import type { SamokMessage } from '../../types/samok';
+import { SAMOK_LOG_PREFIX, SAMOK_SESSION_KEY, SAMOK_WS_PATH } from '../../types/samok';
+import { getSessionId } from '../../utils/session';
+
+interface SamokAppProps {
+  onBack: () => void;
+}
+
+export function SamokApp({ onBack }: SamokAppProps) {
+  const { isConnected, lastMessage, sendMessage } = useReconnectingWebSocket<SamokMessage>(
+    buildWsUrl(SAMOK_WS_PATH),
+    {
+      logPrefix: SAMOK_LOG_PREFIX,
+      onOpen: () => {
+        // 진행 중이던 게임이 있으면 세션 ID로 복귀를 시도한다
+        const sessionId = getSessionId(SAMOK_SESSION_KEY);
+        if (sessionId) {
+          sendMessage({ type: 'sm_rejoin_game', payload: { sessionId } });
+        }
+      },
+    },
+  );
+
+  const {
+    hasJoined,
+    game,
+    gameOver,
+    error,
+    opponentDisconnected,
+    rematchOffered,
+    lastEvent,
+    clearError,
+    reset,
+  } = useSamokGameState(lastMessage);
+
+  const handlePlayAgain = () => {
+    reset();
+    window.location.reload();
+  };
+
+  // 게임 시작 전에만 전체 화면 연결 대기 표시
+  if (!isConnected && !game) {
+    return <ConnectingScreen />;
+  }
+
+  return (
+    <div className="app mood-cream">
+      <ConnectionBanner
+        isConnected={isConnected}
+        opponentDisconnected={opponentDisconnected}
+        isGameActive={Boolean(game) && !gameOver}
+      />
+      <ErrorToast error={error} onClear={clearError} />
+      <GameInfoButton game="samok" />
+
+      {gameOver ? (
+        <SamokGameOver
+          result={gameOver}
+          game={game}
+          onPlayAgain={handlePlayAgain}
+          rematchOffered={rematchOffered}
+          onRematch={() => sendMessage({ type: 'sm_rematch' })}
+        />
+      ) : game ? (
+        <SamokBoard
+          game={game}
+          lastEvent={lastEvent}
+          onDrop={(col: number) => sendMessage({ type: 'sm_move', payload: { col } })}
+        />
+      ) : (
+        <SamokWaitingRoom
+          hasJoined={hasJoined}
+          onJoinGame={(playerName: string, vsBot?: boolean) =>
+            sendMessage({ type: 'sm_join_game', payload: { name: playerName, vsBot } })
+          }
+          onBack={onBack}
+        />
+      )}
+    </div>
+  );
+}

@@ -52,7 +52,8 @@ export type GameId =
   | 'rummikub'
   | 'bohnanza'
   | 'avalon'
-  | 'reversi';
+  | 'reversi'
+  | 'samok';
 
 // 게임 카테고리 — 선택 화면 필터 칩. 한 게임이 여러 개를 가질 수 있다.
 // 목록 순서가 곧 칩 표시 순서다.
@@ -744,6 +745,33 @@ export const GAMES: Record<GameId, GameMeta> = {
       {
         heading: '승리',
         items: ['두 사람 모두 둘 곳이 없으면 끝납니다. 돌이 많은 쪽이 이기고, 같으면 무승부입니다.'],
+      },
+    ],
+  },
+  samok: {
+    mood: 'cream',
+    title: '사목',
+    tag: '클래식 · 2인',
+    description: '돌을 떨어뜨려 넷을 먼저 잇는 게임',
+    players: '2인',
+    minPlayers: 2,
+    maxPlayers: 2,
+    categories: ['전략'],
+    duration: '3-5분',
+    wsPath: '/ws/samok',
+    logPrefix: '[Samok] WebSocket',
+    sessionKey: 'sm_session_id',
+    rules: [
+      {
+        heading: '진행',
+        items: [
+          '세로 6칸, 가로 7줄의 세워 놓은 판에 번갈아 돌을 넣습니다 (먼저 입장한 사람이 빨강, 빨강 선공).',
+          '줄을 고르면 돌이 그 줄의 가장 아래 빈칸으로 떨어집니다. 가득 찬 줄에는 넣을 수 없습니다.',
+        ],
+      },
+      {
+        heading: '승리',
+        items: ['가로·세로·대각선으로 돌 4개를 먼저 이으면 이깁니다. 판이 가득 차면 무승부입니다.'],
       },
     ],
   },
