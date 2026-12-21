@@ -1,0 +1,206 @@
+/* 원카드 대기실.
+   .oc-scope 변수 정의는 OneCardApp.css 참조. tokens.css 토큰만 사용한다.
+   버튼(.oc-primary-button, .oc-ghost-button)은 종료 화면도 함께 쓴다. */
+
+.oc-waiting {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-canvas);
+  padding: var(--space-lg);
+  box-sizing: border-box;
+}
+
+.oc-waiting-container {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) var(--space-lg);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.oc-title {
+  margin: 0 0 var(--space-xxs);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.oc-subtitle {
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
+}
+
+.oc-join-form,
+.oc-seat-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.oc-form-group {
+  text-align: left;
+}
+
+.oc-form-group label {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  margin-bottom: var(--space-xxs);
+}
+
+.oc-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+}
+
+/* ---------- 버튼 (44px 이상 터치 타깃) ---------- */
+
+.oc-primary-button {
+  min-height: var(--control-height);
+  padding: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.oc-primary-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.oc-ghost-button {
+  min-height: var(--control-height);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+.oc-host-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* ---------- 좌석 목록 ---------- */
+
+.oc-seat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.oc-seat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-body-sm);
+}
+
+.oc-seat-item.empty {
+  color: var(--color-muted);
+  font-weight: 400;
+  border: 1px dashed var(--color-hairline);
+  background: transparent;
+  justify-content: center;
+  font-size: var(--text-caption);
+}
+
+.oc-seat-item-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.oc-dot.on {
+  background: var(--color-success);
+}
+
+.oc-dot.off {
+  background: var(--color-muted-soft);
+}
+
+.oc-waiting-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  word-break: keep-all;
+}
+
+@media (max-width: 360px) {
+  .oc-waiting {
+    padding: var(--space-sm);
+  }
+
+  .oc-waiting-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+/* ---------- 입장·퇴장 토스트 ---------- */
+
+.oc-waiting-toasts {
+  position: fixed;
+  top: var(--space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+
+/* 검정 80% + 흰 글자. color-mix 를 모르는 브라우저에서는 잉크색 단색으로 남는다. */
+.oc-waiting-toast {
+  background: var(--color-surface-dark);
+  background: color-mix(in srgb, var(--color-surface-black) 80%, transparent);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-caption);
+  text-align: center;
+}
