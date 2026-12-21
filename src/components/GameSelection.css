@@ -1,5 +1,5 @@
 /* =============================================================
-   Game selection — cream canvas hero + alternating card surfaces
+   Game selection — 흰 캔버스 히어로 + 다크/파치먼트 타일 교차
    All rules are scoped to .game-selection: the stylesheets in this
    app are global, so unscoped names (.game-description, .game-info)
    leak across components.
@@ -19,8 +19,9 @@
 .game-selection .game-selection-container {
   width: 100%;
   /* 데스크탑에서 카드 그리드가 화면을 쓰도록 넓게 — auto-fit 그리드가
-     폭에 따라 2~4열로 자연 확장된다 (모바일은 기존과 동일) */
-  max-width: 1560px;
+     폭에 따라 2~4열로 자연 확장된다 (모바일은 기존과 동일).
+     유틸리티 그리드의 콘텐츠 폭 한계는 1440px. */
+  max-width: 1440px;
 }
 
 /* ---------- Header ---------- */
@@ -30,28 +31,25 @@
   margin-bottom: var(--space-xxl);
 }
 
+/* 머리말 — 넓은 자간의 대문자 라벨이 아니라 조용한 한 줄 */
 .game-selection .game-selection-eyebrow {
   display: block;
-  font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
+  font-size: var(--text-title-sm);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: var(--tracking-body);
   color: var(--color-muted);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
 .game-selection .game-selection-title {
   font-size: var(--text-display-xl);
-  line-height: 1.05;
+  line-height: 1.07;
   letter-spacing: var(--tracking-display-xl);
   color: var(--color-ink);
 }
 
-.game-selection .game-selection-lead {
-  margin-top: var(--space-sm);
-  font-size: var(--text-title-md);
-  color: var(--color-muted);
-}
+/* lead — 28px / 400, 좁은 화면에서는 본문 크기까지 줄어든다 */
 
 /* ---------- Cards ---------- */
 
@@ -68,30 +66,29 @@
   border-radius: var(--radius-lg);
   padding: var(--space-xl);
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
-/* Cream card and dark product card alternate — the cream-to-dark
-   contrast is the system's pacing mechanism.
+/* 큰 타일은 0.95 까지 줄이면 화면이 출렁인다 — 눌림만 느껴질 만큼 */
+.game-selection .game-card:active {
+  transform: scale(0.98);
+}
+
+/* 다크 타일과 파치먼트 타일이 번갈아 놓인다 — 테두리·그림자 없이
+   서피스 색 차이만으로 나눈다.
    어느 카드가 어느 색인지는 목록에서의 자리가 정한다 (GameSelection.tsx).
    게임마다 색을 박아 두면 필터로 목록이 바뀔 때 리듬이 깨진다. */
 .game-selection .game-card.dark {
-  background: var(--color-surface-dark);
+  background: var(--color-surface-tile-1);
   color: var(--color-on-dark);
 }
 
 .game-selection .game-card.dark:hover {
-  background: var(--color-surface-dark-elevated);
-}
-
-.game-selection .game-card.dark:active {
-  background: var(--color-surface-dark-soft);
+  background: var(--color-surface-tile-2);
 }
 
 .game-selection .game-card.cream {
   background: var(--color-surface-card);
-  border-color: var(--color-hairline);
   color: var(--color-ink);
 }
 
@@ -99,25 +96,21 @@
   background: var(--color-surface-cream-strong);
 }
 
-.game-selection .game-card.cream:active {
-  background: var(--color-surface-cream-strong);
-  border-color: var(--color-primary);
-}
-
+/* 태그는 누르는 요소가 아니라서 파랑을 쓰지 않는다 */
 .game-selection .game-card-tag {
   display: inline-block;
   font-size: var(--text-caption-uppercase);
-  font-weight: 500;
-  letter-spacing: var(--tracking-uppercase);
-  text-transform: uppercase;
-  padding: var(--space-xxs) var(--space-sm);
+  font-weight: 600;
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+  padding: var(--space-xxs) 10px;
   border-radius: var(--radius-pill);
   margin-bottom: var(--space-md);
 }
 
 .game-selection .game-card.dark .game-card-tag {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--color-on-dark);
 }
 
 .game-selection .game-card.cream .game-card-tag {
@@ -126,9 +119,9 @@
 }
 
 .game-selection .game-card-content h2 {
-  font-size: var(--text-display-md);
-  line-height: 1.15;
-  letter-spacing: var(--tracking-display-md);
+  font-size: clamp(21px, 2.2vw, 28px);
+  line-height: 1.14;
+  letter-spacing: 0.007em;
   margin-bottom: var(--space-xs);
 }
 
@@ -152,8 +145,8 @@
 .game-selection .game-meta {
   display: flex;
   gap: var(--space-md);
-  font-size: var(--text-caption);
-  font-weight: 500;
+  font-size: var(--text-body-sm);
+  font-weight: 400;
 }
 
 .game-selection .game-card.dark .game-meta {
@@ -209,53 +202,48 @@
   right: 14px;
   background: var(--color-success);
   color: var(--color-on-primary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-caption-uppercase);
+  font-weight: 600;
   padding: 4px 10px;
-  border-radius: 999px;
-  animation: waiting-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes waiting-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.65;
-  }
+  border-radius: var(--radius-pill);
 }
 
 /* ---------- Filters (검색 · 갈래 · 인원) ----------
-   게임이 38종을 넘어가면서 훑어보기만으로는 못 찾는다. 검색은 제목·설명·
-   태그·카테고리를 함께 훑고, 칩은 한 번 더 누르면 해제된다. */
+   머리말이 가운데 정렬이라 필터도 가운데에 모은다. 검색은 제목·설명·태그·
+   갈래를 함께 훑고, 갈래와 인원은 한 번 더 누르면 풀린다.
+   쉬고 있을 때는 파란색이 없다. 파랑은 사용자가 고른 것과 포커스에만 쓴다. */
 
 .game-selection .game-filters {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  align-items: center;
   margin-bottom: var(--space-xl);
 }
 
+/* search-input — 흰 바탕, 옅은 헤어라인, pill, 44px. 화면 폭만큼 늘이지 않는다 */
 .game-selection .game-search {
   position: relative;
   display: flex;
   align-items: center;
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-hairline);
+  width: 100%;
+  max-width: 640px;
+  box-sizing: border-box;
+  height: var(--control-height);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline-alpha);
   border-radius: var(--radius-pill);
-  padding: 0 var(--space-md);
+  padding: 0 8px 0 20px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* 포커스는 번지는 후광 없이 2px 선 하나 (테두리 1px + 안쪽 링 1px) */
 .game-selection .game-search:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
+  border-color: var(--color-primary-focus);
+  box-shadow: inset 0 0 0 1px var(--color-primary-focus);
 }
 
 .game-selection .game-search-icon {
-  font-size: 15px;
-  opacity: 0.65;
+  color: var(--color-muted);
   flex-shrink: 0;
 }
 
@@ -265,9 +253,11 @@
   border: none;
   background: transparent;
   /* 16px 미만이면 iOS 가 입력 시 화면을 확대한다 */
-  font-size: 16px;
+  font-size: var(--text-body-md);
+  letter-spacing: var(--tracking-body);
   color: var(--color-ink);
-  padding: 14px var(--space-sm);
+  padding: 0 var(--space-sm);
+  height: 100%;
   outline: none;
 }
 
@@ -282,73 +272,134 @@
 
 .game-selection .game-search-clear {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
+  padding: 0;
   border: none;
   border-radius: var(--radius-full);
-  background: var(--color-surface-cream-strong);
-  color: var(--color-body);
-  font-size: 12px;
+  background: var(--color-surface-chip);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* 갈래 — 테두리 없는 글자 탭. 고른 것만 잉크색 글자에 밑줄이 붙는다.
+   한 줄에 다 들어가면 가운데, 넘치면 왼쪽부터 가로로 민다 */
+.game-selection .game-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  max-width: 100%;
+  margin-top: var(--space-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.game-selection .game-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.game-selection .game-tab {
+  flex-shrink: 0;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: var(--tracking-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.game-selection .game-tab:hover {
+  color: var(--color-ink);
+}
+
+.game-selection .game-tab.on {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
+}
+
+/* 눌렀을 때 전역 scale(0.95) 가 걸리면 글자 줄이 출렁인다 */
+.game-selection .game-tab:active {
+  transform: none;
+}
+
+/* 인원 — configurator-option-chip 을 숫자 하나짜리 원으로.
+   고르면 채우지 않고 테두리만 2px 파랑으로 굵어진다 */
+.game-selection .game-players {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  margin-top: var(--space-sm);
+  /* 선택 링이 스크롤 영역에서 잘리지 않게 */
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.game-selection .game-players::-webkit-scrollbar {
+  display: none;
+}
+
+.game-selection .game-players-label {
+  flex-shrink: 0;
+  margin-right: 4px;
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+}
+
+.game-selection .game-player-chip {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
 }
 
-.game-selection .game-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+.game-selection .game-player-chip:hover {
+  border-color: var(--color-muted-soft);
 }
 
-.game-selection .game-chip-label {
-  font-size: var(--text-caption);
-  color: var(--color-muted);
-  margin-right: 2px;
-}
-
-.game-selection .game-chip {
-  border: 1px solid var(--color-hairline);
-  background: var(--color-canvas);
-  color: var(--color-body);
-  border-radius: var(--radius-pill);
-  padding: 8px 14px;
-  font-size: var(--text-caption);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.game-selection .game-chip.small {
-  padding: 7px 11px;
-}
-
-.game-selection .game-chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.game-selection .game-chip.on {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+.game-selection .game-player-chip.on {
+  border-color: var(--color-primary-focus);
+  /* 테두리 1px + 안쪽 링 1px = 2px. 굵어져도 칩 크기가 변하지 않는다 */
+  box-shadow: inset 0 0 0 1px var(--color-primary-focus);
 }
 
 .game-selection .game-filter-summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-sm);
-  font-size: var(--text-caption);
+  margin-top: var(--space-md);
+  font-size: var(--text-body-sm);
   color: var(--color-muted);
-  padding-top: 2px;
 }
 
 .game-selection .game-filter-reset {
   border: none;
   background: transparent;
-  color: var(--color-primary);
-  font-size: var(--text-caption);
-  font-weight: 600;
+  color: var(--color-primary-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
   cursor: pointer;
   padding: 6px 4px;
 }
@@ -356,38 +407,49 @@
 .game-selection .game-empty {
   text-align: center;
   padding: var(--space-xxl) var(--space-lg);
-  background: var(--color-surface-soft);
-  border: 1px dashed var(--color-hairline);
-  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-lg);
 }
 
 .game-selection .game-empty-title {
+  font-size: var(--text-title-lg);
   font-weight: 600;
-  color: var(--color-body-strong);
+  line-height: 1.19;
+  letter-spacing: 0.011em;
+  color: var(--color-ink);
   margin: 0 0 6px;
 }
 
 .game-selection .game-empty-hint {
-  font-size: var(--text-caption);
+  font-size: var(--text-body-sm);
   color: var(--color-muted);
   margin: 0 0 var(--space-sm);
 }
 
-/* 좁은 화면에서는 칩 줄이 가로 스크롤되도록 — 세로로 계속 쌓이면
-   카드가 화면 아래로 밀려난다 */
-@media (max-width: 480px) {
-  .game-selection .game-chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
+/* 좁은 화면 — 탭과 인원 줄은 화면 끝까지 밀려 나가며 가로로 민다.
+   줄을 화면 여백 밖으로 내보내야 잘린 글자가 여백이 아니라 화면 끝에서 끊긴다 */
+@media (max-width: 768px) {
+  .game-selection .game-tabs,
+  .game-selection .game-players {
+    align-self: stretch;
+    max-width: none;
+    /* 이 폭에서 화면 여백은 --space-md 다 */
+    margin-inline: calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
   }
 
-  .game-selection .game-chip-row::-webkit-scrollbar {
-    display: none;
+  .game-selection .game-tabs {
+    gap: 22px;
   }
 
-  .game-selection .game-chip {
-    flex-shrink: 0;
+  /* 줄이 화면에 다 들어가면 가운데에 놓고, 넘치면 왼쪽부터 민다 */
+  .game-selection .game-tabs > :first-child,
+  .game-selection .game-players > :first-child {
+    margin-left: auto;
+  }
+
+  .game-selection .game-tabs > :last-child,
+  .game-selection .game-players > :last-child {
+    margin-right: auto;
   }
 }
