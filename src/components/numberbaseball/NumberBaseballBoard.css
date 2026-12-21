@@ -1,0 +1,368 @@
+/* 숫자 야구 게임판.
+   추리 단계는 화면 높이에 딱 맞춘 세로 쌓기다: 상태 줄, 내 숫자와 라운드, 기록 표 둘, 숫자판.
+   기록이 길어지면 기록 표 안에서만 스크롤하고 숫자판은 늘 같은 자리에 있다. */
+
+.nb-board-page {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  padding: calc(var(--space-xxl) + var(--space-xs)) var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.nb-board-page.nb-phase-play {
+  height: 100vh;
+  height: 100dvh;
+  /* 아주 낮은 화면에서는 기록 표가 사라지지 않게 페이지를 스크롤한다 */
+  min-height: 480px;
+  max-height: 860px;
+}
+
+/* ==================== 상태 표시 ====================
+   맨 위 한 줄. 내가 할 일이 있을 때만 굵은 잉크 */
+
+.nb-status {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-md);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.nb-status.nb-my-turn {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* ==================== 내 숫자와 라운드 ==================== */
+
+.nb-meta {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.nb-phase-setup .nb-meta {
+  max-width: 440px;
+  justify-content: center;
+}
+
+.nb-secret {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.nb-secret-label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.nb-round {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==================== 숫자 칸 ==================== */
+
+.nb-digits {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-xxs);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--control-height);
+  box-sizing: border-box;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-title-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.nb-digits.nb-small {
+  gap: 2px;
+}
+
+.nb-digits.nb-small .nb-digit {
+  width: 22px;
+  height: 26px;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-body-sm);
+}
+
+/* ==================== 준비 표시 (비밀 숫자 정하기) ==================== */
+
+.nb-ready-list {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: var(--space-sm);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.nb-ready-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.nb-ready-name {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nb-ready-pending {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* ==================== 기록 표 ====================
+   넓은 화면은 나란히, 좁은 화면은 위아래. 남는 높이를 둘이 나눠 갖는다. */
+
+.nb-records {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.nb-record-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.nb-record-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.nb-record-title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.nb-record-count {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-record-empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.nb-record-list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.nb-record-row {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 2ch auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* 몇 번째 추리인지 */
+.nb-record-index {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.nb-record-result {
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nb-record-result.nb-out {
+  color: var(--color-muted);
+}
+
+.nb-record-result.nb-solved {
+  font-weight: 700;
+}
+
+/* ==================== 숫자판 ====================
+   윗줄: 고른 숫자 칸, 지우기, 주 버튼. 아랫줄: 숫자 버튼 5×2. */
+
+.nb-keypad {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-sm);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.nb-keypad-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.nb-erase-button {
+  flex-shrink: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nb-erase-button:disabled {
+  color: var(--color-muted-soft);
+  cursor: not-allowed;
+}
+
+/* 주 버튼. 화면에 하나뿐인 파란 알약 */
+.nb-submit-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nb-submit-button:disabled {
+  background: var(--color-primary-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.nb-key-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.nb-key {
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* 이미 고른 숫자 */
+.nb-key:disabled {
+  border-color: transparent;
+  background: var(--color-surface-cream-strong);
+  color: var(--color-muted-soft);
+  cursor: not-allowed;
+}
+
+/* ==================== 좁은 화면 ==================== */
+
+@media (max-width: 600px) {
+  .nb-records {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+}
+
+/* 초소형 화면: 윗줄 세 조각이 한 줄에 들어가게 줄인다 */
+@media (max-width: 360px) {
+  .nb-board-page {
+    padding-left: var(--space-xs);
+    padding-right: var(--space-xs);
+  }
+
+  .nb-keypad .nb-digit {
+    width: 34px;
+  }
+
+  .nb-erase-button {
+    padding: 0 var(--space-xs);
+  }
+
+  .nb-submit-button {
+    padding: 0 var(--space-xs);
+    font-size: var(--text-body-sm);
+  }
+}

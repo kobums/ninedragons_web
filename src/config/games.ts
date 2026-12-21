@@ -53,7 +53,8 @@ export type GameId =
   | 'bohnanza'
   | 'avalon'
   | 'reversi'
-  | 'samok';
+  | 'samok'
+  | 'numberbaseball';
 
 // 게임 카테고리 — 선택 화면 필터 칩. 한 게임이 여러 개를 가질 수 있다.
 // 목록 순서가 곧 칩 표시 순서다.
@@ -772,6 +773,40 @@ export const GAMES: Record<GameId, GameMeta> = {
       {
         heading: '승리',
         items: ['가로·세로·대각선으로 돌 4개를 먼저 이으면 이깁니다. 판이 가득 차면 무승부입니다.'],
+      },
+    ],
+  },
+  numberbaseball: {
+    mood: 'cream',
+    title: '숫자 야구',
+    tag: '추리 · 2인',
+    description: '스트라이크와 볼로 상대의 세 자리 숫자를 맞히는 게임',
+    players: '2인',
+    minPlayers: 2,
+    maxPlayers: 2,
+    categories: ['추리'],
+    duration: '3-5분',
+    wsPath: '/ws/numberbaseball',
+    logPrefix: '[NumberBaseball] WebSocket',
+    sessionKey: 'nb_session_id',
+    rules: [
+      {
+        heading: '준비',
+        items: ['각자 0부터 9까지의 숫자 중 서로 다른 세 개로 비밀 숫자를 정합니다 (예: 047).'],
+      },
+      {
+        heading: '진행',
+        items: [
+          '번갈아 상대의 비밀 숫자를 추리합니다 (먼저 입장한 사람이 선공).',
+          '숫자와 자리가 모두 맞으면 스트라이크, 숫자는 있지만 자리가 다르면 볼입니다. 하나도 없으면 아웃입니다.',
+        ],
+      },
+      {
+        heading: '승리',
+        items: [
+          '3스트라이크를 먼저 만들면 이깁니다. 다만 선공이 맞혀도 후공이 같은 라운드의 추리를 마친 뒤에 판정합니다.',
+          '같은 라운드에 둘 다 맞히거나 12라운드까지 아무도 못 맞히면 무승부입니다.',
+        ],
       },
     ],
   },

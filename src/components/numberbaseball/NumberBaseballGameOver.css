@@ -1,0 +1,158 @@
+/* 숫자 야구 종료 화면. 2인 게임들이 같은 틀을 쓴다 (본보기: 오목) */
+
+.nb-game-over {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-canvas);
+  padding: calc(var(--space-xxl) + var(--space-xs)) var(--space-sm) var(--space-lg);
+  box-sizing: border-box;
+}
+
+.nb-game-over .nb-over-container {
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-lg);
+  text-align: center;
+}
+
+.nb-game-over .nb-over-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display-md);
+  letter-spacing: var(--tracking-display-md);
+  line-height: 1.15;
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.nb-game-over .nb-over-result {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  word-break: keep-all;
+}
+
+.nb-game-over .nb-over-reason {
+  margin: var(--space-xxs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  word-break: keep-all;
+}
+
+/* ---------- 공개된 비밀 숫자와 라운드 수 ---------- */
+
+.nb-game-over .nb-over-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  margin: var(--space-lg) 0 0;
+}
+
+.nb-game-over .nb-over-fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.nb-game-over .nb-over-fact dt {
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nb-game-over .nb-over-fact dd {
+  flex-shrink: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-game-over .nb-over-none {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* ---------- 버튼 ---------- */
+
+.nb-game-over .nb-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* 주 버튼. 화면에 하나뿐인 파란 알약 */
+.nb-game-over .nb-action-button {
+  padding: var(--space-sm);
+  min-height: var(--control-height);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nb-game-over .nb-action-button:disabled {
+  background: var(--color-primary-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* 상대의 재대결 신청 알림 */
+.nb-game-over .nb-rematch-offer {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+/* 재대결 가능 시간 */
+.nb-game-over .nb-rematch-countdown {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-game-over .nb-secondary-button {
+  padding: var(--space-sm);
+  min-height: var(--control-height);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 360px) {
+  .nb-game-over {
+    padding-left: var(--space-xs);
+    padding-right: var(--space-xs);
+  }
+
+  .nb-game-over .nb-over-container {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
