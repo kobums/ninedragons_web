@@ -70,7 +70,7 @@ export function GameSelection({ onSelectGame, onOpenRecords }: GameSelectionProp
       <div className="game-selection-container">
         <header className="game-selection-header">
           {/* 머리말은 고정 문구다. 게임 수가 늘어도 절대 바꾸지 않는다. */}
-          <span className="game-selection-eyebrow">두 사람을 위한 보드게임</span>
+          <span className="game-selection-eyebrow">모두를 위한 보드게임</span>
           <h1 className="game-selection-title">게임 선택</h1>
         </header>
 
