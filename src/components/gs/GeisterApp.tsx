@@ -33,6 +33,7 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -88,8 +89,9 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
       ) : (
         <GSWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'gs_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'gs_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />
