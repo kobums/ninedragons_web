@@ -53,12 +53,18 @@ export function NumberChangeApp() {
     });
   }, [gameState]);
 
-  const handleJoinGame = (playerName: string, team?: TeamColor, vsBot?: boolean) => {
+  const handleJoinGame = (
+    playerName: string,
+    room: string,
+    team?: TeamColor,
+    vsBot?: boolean,
+  ) => {
     console.log('[NumberChange] Joining game with:', playerName, team, { vsBot });
     sendMessage({
       type: 'nc_join_game',
       payload: {
         name: playerName,
+        room,
         team,
         vsBot,
       },
@@ -179,6 +185,7 @@ export function NumberChangeApp() {
           onJoinGame={handleJoinGame}
           isWaiting={gameState.isWaiting}
           hasJoined={gameState.yourTeam !== null}
+          roomCode={gameState.roomCode}
           onBack={handleBack}
         />
       )}

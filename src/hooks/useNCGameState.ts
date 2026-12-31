@@ -29,6 +29,7 @@ const initialGameState: NCGameState = {
   winner: '',
   error: null,
   isWaiting: false,
+  roomCode: '',
   hasUsedHidden: false,
   opponentHasUsedHidden: false,
   selectedBlock1Index: null,
@@ -61,6 +62,7 @@ export const useNCGameState = (lastMessage: NCMessage | null) => {
           ...prev,
           gameId: lastMessage.payload.gameId,
           yourTeam: lastMessage.payload.yourTeam,
+          roomCode: lastMessage.payload.roomCode ?? '',
         }));
         break;
 
