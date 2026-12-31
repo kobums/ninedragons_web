@@ -1,16 +1,29 @@
 import { useState } from 'react';
+import {
+  RoomCodeBadge,
+  RoomJoinControls,
+  useRoomJoin,
+} from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
 import { GAMES } from '../../config/games';
 import './SamokWaitingRoom.css';
 
 interface SamokWaitingRoomProps {
   hasJoined: boolean;
-  onJoinGame: (playerName: string, vsBot?: boolean) => void;
+  /** 들어가 있는 사설 방 코드 ('' = 공용 매칭) */
+  roomCode: string;
+  onJoinGame: (playerName: string, room: string, vsBot?: boolean) => void;
   onBack: () => void;
 }
 
-export function SamokWaitingRoom({ hasJoined, onJoinGame, onBack }: SamokWaitingRoomProps) {
+export function SamokWaitingRoom({
+  hasJoined,
+  roomCode,
+  onJoinGame,
+  onBack,
+}: SamokWaitingRoomProps) {
   const [playerName, setPlayerName] = useState(loadNickname);
+  const roomJoin = useRoomJoin();
   // 연타로 join 이 두 번 나가는 것을 막는다 (서버 가드와 이중 방어)
   const [joining, setJoining] = useState(false);
 
@@ -19,9 +32,11 @@ export function SamokWaitingRoom({ hasJoined, onJoinGame, onBack }: SamokWaiting
     // 봇전은 이름이 비어 있으면 기본 이름으로 바로 시작한다
     const name = playerName.trim() || (vsBot ? '나' : '');
     if (!name) return;
+    // 봇전은 방을 쓰지 않으니 코드가 덜 채워져 있어도 시작한다
+    if (!vsBot && !roomJoin.roomReady) return;
     saveNickname(playerName);
     setJoining(true);
-    onJoinGame(name, vsBot);
+    onJoinGame(name, roomJoin.room, vsBot);
     setTimeout(() => setJoining(false), 2000);
   };
 
@@ -53,7 +68,14 @@ export function SamokWaitingRoom({ hasJoined, onJoinGame, onBack }: SamokWaiting
                 required
               />
             </div>
-            <button type="submit" className="sm-join-button" disabled={joining}>
+
+            <RoomJoinControls join={roomJoin} idPrefix="sm" />
+
+            <button
+              type="submit"
+              className="sm-join-button"
+              disabled={joining || !roomJoin.roomReady}
+            >
               {joining ? '입장 중...' : '게임 참가'}
             </button>
             <button
@@ -71,7 +93,12 @@ export function SamokWaitingRoom({ hasJoined, onJoinGame, onBack }: SamokWaiting
         ) : (
           <div className="sm-waiting-message">
             <div className="sm-spinner" />
-            <p>상대를 기다리고 있습니다</p>
+            <p>
+              {roomCode
+                ? '친구가 들어오면 바로 시작합니다'
+                : '상대를 기다리고 있습니다'}
+            </p>
+            <RoomCodeBadge code={roomCode} />
           </div>
         )}
       </div>

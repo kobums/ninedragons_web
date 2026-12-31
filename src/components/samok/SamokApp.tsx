@@ -33,6 +33,7 @@ export function SamokApp({ onBack }: SamokAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -80,8 +81,9 @@ export function SamokApp({ onBack }: SamokAppProps) {
       ) : (
         <SamokWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'sm_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'sm_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />
