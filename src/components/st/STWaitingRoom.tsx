@@ -3,6 +3,7 @@ import type { STMode } from '../../types/schottentotten';
 import {
   RoomCodeBadge,
   RoomJoinControls,
+  readInviteRoomCode,
   useRoomJoin,
 } from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
@@ -13,15 +14,18 @@ interface STWaitingRoomProps {
   hasJoined: boolean;
   /** 들어가 있는 사설 방 코드 ('' = 공용 매칭) */
   roomCode: string;
-  onJoinGame: (playerName: string, mode: STMode, room: string) => void;
+  /** mode 가 undefined 면 모드를 모르는 채 코드만으로 들어가는 것이다 */
+  onJoinGame: (playerName: string, mode: STMode | undefined, room: string) => void;
   onBack: () => void;
 }
 
-// 초대 링크에는 방을 만든 사람이 고른 모드가 함께 실린다 (?room=AB12&mode=tactic).
+// 초대 링크에는 방을 만든 사람이 고른 모드가 함께 실린다 (?room=AB23&mode=tactic).
 // 방장이 잠시 끊긴 사이 친구가 먼저 들어와 방을 열어도 같은 모드가 된다.
-function readInviteMode(): STMode {
+// 코드만 받아 적은 사람은 모드를 모르므로 undefined. 이때는 방장의 모드를 서버가 따른다.
+function readInviteMode(code: string): STMode | undefined {
+  if (code === '' || readInviteRoomCode() !== code) return undefined;
   const mode = new URLSearchParams(window.location.search).get('mode');
-  return mode === 'tactic' ? 'tactic' : 'basic';
+  return mode === 'tactic' || mode === 'basic' ? mode : undefined;
 }
 
 export function STWaitingRoom({
@@ -32,13 +36,15 @@ export function STWaitingRoom({
 }: STWaitingRoomProps) {
   const [playerName, setPlayerName] = useState(loadNickname);
   const roomJoin = useRoomJoin();
-  const [mode, setMode] = useState<STMode>(readInviteMode);
+  const [mode, setMode] = useState<STMode>('basic');
+  // 들어갈(또는 들어가 있는) 방의 모드. 코드 입장은 내 선택이 아니라 링크의 모드를 따른다
+  const roomMode = roomJoin.mode === 'code' ? readInviteMode(roomJoin.code) : mode;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (playerName.trim() && roomJoin.roomReady) {
       saveNickname(playerName);
-      onJoinGame(playerName.trim(), mode, roomJoin.room);
+      onJoinGame(playerName.trim(), roomMode, roomJoin.room);
     }
   };
 
@@ -118,7 +124,7 @@ export function STWaitingRoom({
             </p>
             <RoomCodeBadge
               code={roomCode}
-              params={mode === 'tactic' ? { mode } : undefined}
+              params={roomMode ? { mode: roomMode } : undefined}
             />
           </div>
         )}
