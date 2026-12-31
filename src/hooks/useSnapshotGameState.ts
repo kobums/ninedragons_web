@@ -23,6 +23,8 @@ interface SnapshotOptions<TEvent> {
 interface SnapshotState<TGame, TOver> {
   // 참가 요청이 수락됐는지 (대기 화면 전환용)
   hasJoined: boolean;
+  // 들어가 있는 사설 방 코드 ('' = 공용 매칭)
+  roomCode: string;
   game: TGame | null;
   gameOver: TOver | null;
   error: string | null;
@@ -41,6 +43,7 @@ export const useSnapshotGameState = <
 ) => {
   const initialState: SnapshotState<TGame, TOver> = {
     hasJoined: false,
+    roomCode: '',
     game: null,
     gameOver: null,
     error: null,
@@ -57,9 +60,13 @@ export const useSnapshotGameState = <
 
     switch (lastMessage.type) {
       case `${prefix}_player_joined`: {
-        const payload = lastMessage.payload as { sessionId: string };
+        const payload = lastMessage.payload as { sessionId: string; roomCode?: string };
         saveSessionId(sessionKey, payload.sessionId);
-        setState((prev) => ({ ...prev, hasJoined: true }));
+        setState((prev) => ({
+          ...prev,
+          hasJoined: true,
+          roomCode: payload.roomCode ?? '',
+        }));
         break;
       }
 
