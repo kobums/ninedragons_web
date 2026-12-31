@@ -16,6 +16,7 @@ import { useReactions } from '../../hooks/useReactions';
 import { useSpectate } from '../../hooks/useSpectate';
 import type { DVMessage } from '../../types/davinci';
 import { DV_SESSION_KEY, getSessionId } from '../../utils/session';
+import { leaveRoom } from '../../utils/roomSeat';
 
 
 interface DaVinciAppProps {
@@ -128,6 +129,7 @@ export function DaVinciApp({ onBack }: DaVinciAppProps) {
           onFillBots={() => sendMessage({ type: 'dv_fill_bots' })}
           onLeave={() => {
             sendMessage({ type: 'dv_leave_lobby' });
+            leaveRoom();
             reset();
           }}
           onBack={onBack}
