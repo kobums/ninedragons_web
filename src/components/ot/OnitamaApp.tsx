@@ -33,6 +33,7 @@ export function OnitamaApp({ onBack }: OnitamaAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -83,8 +84,9 @@ export function OnitamaApp({ onBack }: OnitamaAppProps) {
       ) : (
         <OTWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'ot_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'ot_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />
