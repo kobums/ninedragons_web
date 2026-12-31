@@ -34,6 +34,7 @@ const initialGameState: GameState = {
   winner: '',
   error: null,
   isWaiting: false,
+  roomCode: '',
   opponentDisconnected: false,
   rematchOffered: false,
 };
@@ -56,6 +57,7 @@ export const useGameState = (lastMessage: Message | null) => {
           ...prev,
           gameId: lastMessage.payload.gameId,
           yourColor: lastMessage.payload.yourColor,
+          roomCode: lastMessage.payload.roomCode ?? '',
         }));
         break;
 

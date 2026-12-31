@@ -4,6 +4,7 @@ import { useStartupsGameState } from '../../hooks/useStartupsGameState';
 import type { SUMessage } from '../../types/startups';
 import { SU_SESSION_KEY } from '../../types/startups';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { StartupsWaitingRoom } from './StartupsWaitingRoom';
 import { StartupsBoard } from './StartupsBoard';
 import { StartupsGameOver } from './StartupsGameOver';
@@ -54,7 +55,7 @@ export function StartupsApp({ onBack }: StartupsAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

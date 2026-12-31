@@ -4,6 +4,7 @@ import { useLoveLetterGameState } from '../../hooks/useLoveLetterGameState';
 import type { LVMessage } from '../../types/loveletter';
 import { LV_SESSION_KEY } from '../../types/loveletter';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { LoveLetterWaitingRoom } from './LoveLetterWaitingRoom';
 import { LoveLetterBoard } from './LoveLetterBoard';
 import { LoveLetterGameOver } from './LoveLetterGameOver';
@@ -55,7 +56,7 @@ export function LoveLetterApp({ onBack }: LoveLetterAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

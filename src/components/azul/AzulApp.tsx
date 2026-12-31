@@ -4,6 +4,7 @@ import { useAzulGameState } from '../../hooks/useAzulGameState';
 import type { AZMessage } from '../../types/azul';
 import { AZ_SESSION_KEY } from '../../types/azul';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { AzulWaitingRoom } from './AzulWaitingRoom';
 import { AzulBoard } from './AzulBoard';
 import { AzulGameOver } from './AzulGameOver';
@@ -53,7 +54,7 @@ export function AzulApp({ onBack }: AzulAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

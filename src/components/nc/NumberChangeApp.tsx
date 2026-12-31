@@ -12,6 +12,7 @@ import { ConnectingScreen } from '../ConnectingScreen';
 import { GameInfoButton } from '../GameInfoButton';
 import type { NCMessage, TeamColor } from '../../types/numberchange';
 import { NC_SESSION_KEY, getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 
 export function NumberChangeApp() {
@@ -53,12 +54,18 @@ export function NumberChangeApp() {
     });
   }, [gameState]);
 
-  const handleJoinGame = (playerName: string, team?: TeamColor, vsBot?: boolean) => {
+  const handleJoinGame = (
+    playerName: string,
+    room: string,
+    team?: TeamColor,
+    vsBot?: boolean,
+  ) => {
     console.log('[NumberChange] Joining game with:', playerName, team, { vsBot });
     sendMessage({
       type: 'nc_join_game',
       payload: {
         name: playerName,
+        room,
         team,
         vsBot,
       },
@@ -138,7 +145,7 @@ export function NumberChangeApp() {
 
   const handlePlayAgain = () => {
     resetGame();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 선택으로 — 앱 루트가 onBack 을 내려주지 않아, 루트와 같은 방식으로 주소를 되돌린다
@@ -179,6 +186,7 @@ export function NumberChangeApp() {
           onJoinGame={handleJoinGame}
           isWaiting={gameState.isWaiting}
           hasJoined={gameState.yourTeam !== null}
+          roomCode={gameState.roomCode}
           onBack={handleBack}
         />
       )}

@@ -4,6 +4,7 @@ import { useSetGameState } from '../../hooks/useSetGameState';
 import type { SEMessage } from '../../types/set';
 import { SE_SESSION_KEY } from '../../types/set';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SetWaitingRoom } from './SetWaitingRoom';
 import { SetBoard } from './SetBoard';
 import { SetGameOver } from './SetGameOver';
@@ -53,7 +54,7 @@ export function SetApp({ onBack }: SetAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

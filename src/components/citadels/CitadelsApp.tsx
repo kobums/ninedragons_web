@@ -4,6 +4,7 @@ import { useCitadelsGameState } from '../../hooks/useCitadelsGameState';
 import type { CTAbilityPayload, CTGatherKind, CTMessage } from '../../types/citadels';
 import { CT_SESSION_KEY } from '../../types/citadels';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CitadelsWaitingRoom } from './CitadelsWaitingRoom';
 import { CitadelsBoard } from './CitadelsBoard';
 import { CitadelsGameOver } from './CitadelsGameOver';
@@ -54,7 +55,7 @@ export function CitadelsApp({ onBack }: CitadelsAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

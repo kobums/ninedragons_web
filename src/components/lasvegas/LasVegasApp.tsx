@@ -4,6 +4,7 @@ import { useLasVegasGameState } from '../../hooks/useLasVegasGameState';
 import type { VGMessage } from '../../types/lasvegas';
 import { VG_SESSION_KEY } from '../../types/lasvegas';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { LasVegasWaitingRoom } from './LasVegasWaitingRoom';
 import { LasVegasBoard } from './LasVegasBoard';
 import { LasVegasGameOver } from './LasVegasGameOver';
@@ -54,7 +55,7 @@ export function LasVegasApp({ onBack }: LasVegasAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

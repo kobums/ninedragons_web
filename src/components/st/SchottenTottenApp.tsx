@@ -11,6 +11,7 @@ import { ConnectingScreen } from '../ConnectingScreen';
 import { GameInfoButton } from '../GameInfoButton';
 import type { STMessage } from '../../types/schottentotten';
 import { ST_SESSION_KEY, getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 
 interface SchottenTottenAppProps {
@@ -31,6 +32,7 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -44,7 +46,7 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
@@ -96,8 +98,9 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
       ) : (
         <STWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName, mode) =>
-            sendMessage({ type: 'st_join_game', payload: { name: playerName, mode } })
+          roomCode={roomCode}
+          onJoinGame={(playerName, mode, room) =>
+            sendMessage({ type: 'st_join_game', payload: { name: playerName, mode, room } })
           }
           onBack={onBack}
         />

@@ -4,6 +4,7 @@ import { useCockroachGameState } from '../../hooks/useCockroachGameState';
 import type { CRMessage } from '../../types/cockroach';
 import { CR_SESSION_KEY } from '../../types/cockroach';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CockroachWaitingRoom } from './CockroachWaitingRoom';
 import { CockroachBoard } from './CockroachBoard';
 import { CockroachGameOver } from './CockroachGameOver';
@@ -54,7 +55,7 @@ export function CockroachApp({ onBack }: CockroachAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

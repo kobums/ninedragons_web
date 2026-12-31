@@ -125,6 +125,8 @@ export interface GameState {
   winner: PlayerColor | '';
   error: string | null;
   isWaiting: boolean;
+  // 들어가 있는 사설 방 코드 ('' = 공용 매칭)
+  roomCode: string;
   opponentDisconnected: boolean; // 상대방이 재접속 대기 중인지
   rematchOffered: boolean; // 상대가 재대결을 신청했는지
 }

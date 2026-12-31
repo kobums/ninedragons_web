@@ -4,6 +4,7 @@ import { useBohnanzaGameState } from '../../hooks/useBohnanzaGameState';
 import type { BZMessage } from '../../types/bohnanza';
 import { BZ_SESSION_KEY } from '../../types/bohnanza';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { BohnanzaWaitingRoom } from './BohnanzaWaitingRoom';
 import { BohnanzaBoard } from './BohnanzaBoard';
 import { BohnanzaGameOver } from './BohnanzaGameOver';
@@ -54,7 +55,7 @@ export function BohnanzaApp({ onBack }: BohnanzaAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

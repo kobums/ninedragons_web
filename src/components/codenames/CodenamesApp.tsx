@@ -4,6 +4,7 @@ import { useCodenamesGameState } from '../../hooks/useCodenamesGameState';
 import type { CNMessage } from '../../types/codenames';
 import { CN_SESSION_KEY } from '../../types/codenames';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CodenamesWaitingRoom } from './CodenamesWaitingRoom';
 import { CodenamesBoard } from './CodenamesBoard';
 import { CodenamesGameOver } from './CodenamesGameOver';
@@ -54,7 +55,7 @@ export function CodenamesApp({ onBack }: CodenamesAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

@@ -4,6 +4,7 @@ import { useSplendorGameState } from '../../hooks/useSplendorGameState';
 import type { SLGem, SLMessage } from '../../types/splendor';
 import { SL_SESSION_KEY } from '../../types/splendor';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SplendorWaitingRoom } from './SplendorWaitingRoom';
 import { SplendorBoard } from './SplendorBoard';
 import { SplendorGameOver } from './SplendorGameOver';
@@ -54,7 +55,7 @@ export function SplendorApp({ onBack }: SplendorAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

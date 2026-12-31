@@ -4,6 +4,7 @@ import { useSpyfallGameState } from '../../hooks/useSpyfallGameState';
 import type { SPMessage } from '../../types/spyfall';
 import { SP_SESSION_KEY } from '../../types/spyfall';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SpyfallWaitingRoom } from './SpyfallWaitingRoom';
 import { SpyfallBoard } from './SpyfallBoard';
 import { SpyfallGameOver } from './SpyfallGameOver';
@@ -53,7 +54,7 @@ export function SpyfallApp({ onBack }: SpyfallAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

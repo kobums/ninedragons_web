@@ -11,6 +11,7 @@ import { GameInfoButton } from '../GameInfoButton';
 import { ErrorToast } from '../ErrorToast';
 import type { GSCell, GSMessage } from '../../types/geister';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface GeisterAppProps {
   onBack: () => void;
@@ -33,6 +34,7 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -45,7 +47,7 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
@@ -88,8 +90,9 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
       ) : (
         <GSWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'gs_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'gs_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />

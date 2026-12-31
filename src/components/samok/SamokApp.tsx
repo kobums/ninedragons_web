@@ -11,6 +11,7 @@ import { ErrorToast } from '../ErrorToast';
 import type { SamokMessage } from '../../types/samok';
 import { SAMOK_LOG_PREFIX, SAMOK_SESSION_KEY, SAMOK_WS_PATH } from '../../types/samok';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface SamokAppProps {
   onBack: () => void;
@@ -33,6 +34,7 @@ export function SamokApp({ onBack }: SamokAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -45,7 +47,7 @@ export function SamokApp({ onBack }: SamokAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시
@@ -80,8 +82,9 @@ export function SamokApp({ onBack }: SamokAppProps) {
       ) : (
         <SamokWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'sm_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'sm_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />

@@ -136,6 +136,8 @@ export interface NCGameState {
   winner: TeamColor | '';
   error: string | null;
   isWaiting: boolean;
+  // 들어가 있는 사설 방 코드 ('' = 공용 매칭)
+  roomCode: string;
   hasUsedHidden: boolean; // 내 팀이 히든 찬스를 사용했는지
   opponentHasUsedHidden: boolean; // 상대 팀이 히든 찬스를 사용했는지
   selectedBlock1Index: number | null; // 선택한 블록1의 인덱스

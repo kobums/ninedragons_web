@@ -1,7 +1,8 @@
-// 방 코드·초대 링크 공통 컨트롤 — 다인 게임 대기실 5곳에서 재사용.
+// 방 코드·초대 링크 공통 컨트롤 — 모든 게임의 대기실이 쓴다.
 // 와이어 계약: join payload 의 room 은 '' = 공용 로비, 'NEW' = 새 사설 방,
 // 4자 코드 = 해당 사설 방 (없으면 서버가 그 코드로 새로 만든다).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { consumeSeat, forgetRoomInUrl, takeSeat } from '../utils/roomSeat';
 import './RoomCodeControls.css';
 
 export type RoomJoinMode = 'public' | 'new' | 'code';
@@ -15,7 +16,7 @@ export function normalizeRoomCode(raw: string): string {
   return raw.toUpperCase().replace(NOT_CODE_CHARS, '').slice(0, ROOM_CODE_LENGTH);
 }
 
-// URL 쿼리 ?room=AB12 → 초대 코드. 형식이 안 맞으면 무시하고 공용 입장.
+// URL 쿼리 ?room=AB23 → 초대 코드. 형식이 안 맞으면 무시하고 공용 입장.
 export function readInviteRoomCode(): string {
   try {
     const raw = new URLSearchParams(window.location.search).get('room') ?? '';
@@ -71,14 +72,35 @@ interface RoomJoinControlsProps {
   tone?: 'light' | 'dark';
   /** input id 충돌 방지용 게임 접두어 (dv, tc, mt, sf, sp) */
   idPrefix: string;
+  /** 끊겼다 돌아와 자동으로 다시 입장하기 직전. 폼의 다른 선택(색 등)을 되살린다 */
+  onReturn?: () => void;
 }
 
 // 입장 폼 아래에 붙는 [공용 로비 | 새 방 만들기 | 코드 입장] 세그먼트.
-export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinControlsProps) {
+export function RoomJoinControls({ join, tone = 'light', idPrefix, onReturn }: RoomJoinControlsProps) {
   const { inviteCode, mode, setMode, code, setCode } = join;
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // 대기실에서 곧바로 이 폼으로 돌아왔다면(끊겼다 다시 붙은 경우) 묻지 않고 같은 방에 다시 들어간다.
+  // 폼을 그 방 코드로 맞춘 다음 렌더에서 제출한다.
+  const [returningTo, setReturningTo] = useState('');
+  useEffect(() => {
+    const seat = consumeSeat();
+    if (!seat) return;
+    onReturn?.();
+    setMode('code');
+    setCode(seat.code);
+    setReturningTo(seat.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (returningTo === '' || mode !== 'code' || code !== returningTo) return;
+    setReturningTo('');
+    rootRef.current?.closest('form')?.requestSubmit();
+  }, [returningTo, mode, code]);
 
   return (
-    <div className={`rc-controls ${tone === 'dark' ? 'rc-dark' : ''}`}>
+    <div ref={rootRef} className={`rc-controls ${tone === 'dark' ? 'rc-dark' : ''}`}>
       {inviteCode !== '' && mode === 'code' && code === inviteCode && (
         <p className="rc-invite-note">
           초대받은 방 <strong className="rc-invite-code">{inviteCode}</strong>
@@ -92,7 +114,10 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
             type="button"
             className={`rc-segment-option ${mode === m ? 'active' : ''}`}
             aria-pressed={mode === m}
-            onClick={() => setMode(m)}
+            onClick={() => {
+              if (m !== 'code') forgetRoomInUrl();
+              setMode(m);
+            }}
           >
             {MODE_LABELS[m]}
           </button>
@@ -105,7 +130,10 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
           id={`${idPrefix}RoomCode`}
           className="rc-code-input"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => {
+            forgetRoomInUrl();
+            setCode(e.target.value);
+          }}
           placeholder="ABCD"
           maxLength={ROOM_CODE_LENGTH}
           autoCapitalize="characters"
@@ -125,16 +153,27 @@ interface RoomCodeBadgeProps {
   /** 스냅샷의 roomCode — 없거나 '' (공용 로비)면 아무것도 그리지 않는다 */
   code?: string;
   tone?: 'light' | 'dark';
+  /** 초대 링크에 함께 실을 값 (게임 모드 등) */
+  params?: Record<string, string>;
 }
 
 // 입장 후 대기실 상단의 방 코드 뱃지 + 초대 링크 복사 버튼.
-export function RoomCodeBadge({ code, tone = 'light' }: RoomCodeBadgeProps) {
+export function RoomCodeBadge({ code, tone = 'light', params }: RoomCodeBadgeProps) {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const query = code ? `?${new URLSearchParams({ room: code, ...params })}` : '';
+
+  // 방에 있는 동안 주소에도 코드를 남긴다. 새로고침해도 같은 방이 채워진다.
+  useEffect(() => {
+    if (!code) return;
+    window.history.replaceState(window.history.state, '', query);
+    return takeSeat(code);
+  }, [code, query]);
+
   if (!code) return null;
 
-  const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+  const inviteUrl = `${window.location.origin}${window.location.pathname}${query}`;
 
   const handleCopy = async () => {
     try {

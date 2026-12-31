@@ -4,6 +4,7 @@ import { useSkyfallGameState } from '../../hooks/useSkyfallGameState';
 import type { SFMessage } from '../../types/skyfall';
 import { SF_SESSION_KEY } from '../../types/skyfall';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SkyfallWaitingRoom } from './SkyfallWaitingRoom';
 import { SkyfallBoard } from './SkyfallBoard';
 import { SkyfallGameOver } from './SkyfallGameOver';
@@ -53,7 +54,7 @@ export function SkyfallApp({ onBack }: SkyfallAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

@@ -4,6 +4,7 @@ import { useNimmtGameState } from '../../hooks/useNimmtGameState';
 import type { NMMessage } from '../../types/nimmt';
 import { NM_SESSION_KEY } from '../../types/nimmt';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { NimmtWaitingRoom } from './NimmtWaitingRoom';
 import { NimmtBoard } from './NimmtBoard';
 import { NimmtGameOver } from './NimmtGameOver';
@@ -53,7 +54,7 @@ export function NimmtApp({ onBack }: NimmtAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

@@ -4,6 +4,7 @@ import { useMightyGameState } from '../../hooks/useMightyGameState';
 import type { MTMessage } from '../../types/mighty';
 import { MT_SESSION_KEY } from '../../types/mighty';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { MightyWaitingRoom } from './MightyWaitingRoom';
 import { MightyBoard } from './MightyBoard';
 import { MightyGameOver } from './MightyGameOver';
@@ -53,7 +54,7 @@ export function MightyApp({ onBack }: MightyAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

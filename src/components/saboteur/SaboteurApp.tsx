@@ -4,6 +4,7 @@ import { useSaboteurGameState } from '../../hooks/useSaboteurGameState';
 import type { SBMessage } from '../../types/saboteur';
 import { SB_SESSION_KEY } from '../../types/saboteur';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SaboteurWaitingRoom } from './SaboteurWaitingRoom';
 import { SaboteurBoard } from './SaboteurBoard';
 import { SaboteurGameOver } from './SaboteurGameOver';
@@ -54,7 +55,7 @@ export function SaboteurApp({ onBack }: SaboteurAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

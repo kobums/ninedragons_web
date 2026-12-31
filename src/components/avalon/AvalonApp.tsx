@@ -4,6 +4,7 @@ import { useAvalonGameState } from '../../hooks/useAvalonGameState';
 import type { AVMessage } from '../../types/avalon';
 import { AV_SESSION_KEY } from '../../types/avalon';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { AvalonWaitingRoom } from './AvalonWaitingRoom';
 import { AvalonBoard } from './AvalonBoard';
 import { AvalonGameOver } from './AvalonGameOver';
@@ -53,7 +54,7 @@ export function AvalonApp({ onBack }: AvalonAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

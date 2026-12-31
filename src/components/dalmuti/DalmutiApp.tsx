@@ -4,6 +4,7 @@ import { useDalmutiGameState } from '../../hooks/useDalmutiGameState';
 import type { DMMessage } from '../../types/dalmuti';
 import { DM_SESSION_KEY } from '../../types/dalmuti';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { DalmutiWaitingRoom } from './DalmutiWaitingRoom';
 import { DalmutiBoard } from './DalmutiBoard';
 import { DalmutiGameOver } from './DalmutiGameOver';
@@ -53,7 +54,7 @@ export function DalmutiApp({ onBack }: DalmutiAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

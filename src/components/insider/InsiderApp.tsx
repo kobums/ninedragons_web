@@ -4,6 +4,7 @@ import { useInsiderGameState } from '../../hooks/useInsiderGameState';
 import type { IDMessage } from '../../types/insider';
 import { ID_SESSION_KEY } from '../../types/insider';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { InsiderWaitingRoom } from './InsiderWaitingRoom';
 import { InsiderBoard } from './InsiderBoard';
 import { InsiderGameOver } from './InsiderGameOver';
@@ -53,7 +54,7 @@ export function InsiderApp({ onBack }: InsiderAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

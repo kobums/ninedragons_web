@@ -4,6 +4,7 @@ import { useCoupGameState } from '../../hooks/useCoupGameState';
 import type { CPMessage } from '../../types/coup';
 import { CP_SESSION_KEY } from '../../types/coup';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CoupWaitingRoom } from './CoupWaitingRoom';
 import { CoupBoard } from './CoupBoard';
 import { CoupGameOver } from './CoupGameOver';
@@ -54,7 +55,7 @@ export function CoupApp({ onBack }: CoupAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

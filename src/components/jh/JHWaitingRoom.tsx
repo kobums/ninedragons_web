@@ -1,22 +1,35 @@
 import { useState } from 'react';
+import {
+  RoomCodeBadge,
+  RoomJoinControls,
+  useRoomJoin,
+} from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
 import { GAMES } from '../../config/games';
 import './JHWaitingRoom.css';
 
 interface JHWaitingRoomProps {
   hasJoined: boolean;
-  onJoinGame: (playerName: string) => void;
+  /** 들어가 있는 사설 방 코드 ('' = 공용 매칭) */
+  roomCode: string;
+  onJoinGame: (playerName: string, room: string) => void;
   onBack: () => void;
 }
 
-export function JHWaitingRoom({ hasJoined, onJoinGame, onBack }: JHWaitingRoomProps) {
+export function JHWaitingRoom({
+  hasJoined,
+  roomCode,
+  onJoinGame,
+  onBack,
+}: JHWaitingRoomProps) {
   const [playerName, setPlayerName] = useState(loadNickname);
+  const roomJoin = useRoomJoin();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (playerName.trim()) {
+    if (playerName.trim() && roomJoin.roomReady) {
       saveNickname(playerName);
-      onJoinGame(playerName.trim());
+      onJoinGame(playerName.trim(), roomJoin.room);
     }
   };
 
@@ -43,7 +56,13 @@ export function JHWaitingRoom({ hasJoined, onJoinGame, onBack }: JHWaitingRoomPr
               />
             </div>
 
-            <button type="submit" className="jh-join-button">
+            <RoomJoinControls join={roomJoin} idPrefix="jh" />
+
+            <button
+              type="submit"
+              className="jh-join-button"
+              disabled={!roomJoin.roomReady}
+            >
               게임 참가
             </button>
             <button type="button" className="jh-back-button" onClick={onBack}>
@@ -53,7 +72,12 @@ export function JHWaitingRoom({ hasJoined, onJoinGame, onBack }: JHWaitingRoomPr
         ) : (
           <div className="jh-waiting-message">
             <div className="jh-spinner" />
-            <p>상대를 기다리고 있습니다</p>
+            <p>
+              {roomCode
+                ? '친구가 들어오면 바로 시작합니다'
+                : '상대를 기다리고 있습니다'}
+            </p>
+            <RoomCodeBadge code={roomCode} />
           </div>
         )}
       </div>

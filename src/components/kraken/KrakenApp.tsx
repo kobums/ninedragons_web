@@ -4,6 +4,7 @@ import { useKrakenGameState } from '../../hooks/useKrakenGameState';
 import type { KRMessage } from '../../types/kraken';
 import { KR_SESSION_KEY } from '../../types/kraken';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { KrakenWaitingRoom } from './KrakenWaitingRoom';
 import { KrakenBoard } from './KrakenBoard';
 import { KrakenGameOver } from './KrakenGameOver';
@@ -53,7 +54,7 @@ export function KrakenApp({ onBack }: KrakenAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';
