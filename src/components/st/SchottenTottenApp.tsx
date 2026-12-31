@@ -31,6 +31,7 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -96,8 +97,9 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
       ) : (
         <STWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName, mode) =>
-            sendMessage({ type: 'st_join_game', payload: { name: playerName, mode } })
+          roomCode={roomCode}
+          onJoinGame={(playerName, mode, room) =>
+            sendMessage({ type: 'st_join_game', payload: { name: playerName, mode, room } })
           }
           onBack={onBack}
         />

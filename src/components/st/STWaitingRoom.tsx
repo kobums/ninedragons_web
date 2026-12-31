@@ -1,24 +1,44 @@
 import { useState } from 'react';
 import type { STMode } from '../../types/schottentotten';
+import {
+  RoomCodeBadge,
+  RoomJoinControls,
+  useRoomJoin,
+} from '../RoomCodeControls';
 import { loadNickname, saveNickname } from '../../utils/nickname';
 import { GAMES } from '../../config/games';
 import './STWaitingRoom.css';
 
 interface STWaitingRoomProps {
   hasJoined: boolean;
-  onJoinGame: (playerName: string, mode: STMode) => void;
+  /** 들어가 있는 사설 방 코드 ('' = 공용 매칭) */
+  roomCode: string;
+  onJoinGame: (playerName: string, mode: STMode, room: string) => void;
   onBack: () => void;
 }
 
-export function STWaitingRoom({ hasJoined, onJoinGame, onBack }: STWaitingRoomProps) {
+// 초대 링크에는 방을 만든 사람이 고른 모드가 함께 실린다 (?room=AB12&mode=tactic).
+// 방장이 잠시 끊긴 사이 친구가 먼저 들어와 방을 열어도 같은 모드가 된다.
+function readInviteMode(): STMode {
+  const mode = new URLSearchParams(window.location.search).get('mode');
+  return mode === 'tactic' ? 'tactic' : 'basic';
+}
+
+export function STWaitingRoom({
+  hasJoined,
+  roomCode,
+  onJoinGame,
+  onBack,
+}: STWaitingRoomProps) {
   const [playerName, setPlayerName] = useState(loadNickname);
-  const [mode, setMode] = useState<STMode>('basic');
+  const roomJoin = useRoomJoin();
+  const [mode, setMode] = useState<STMode>(readInviteMode);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (playerName.trim()) {
+    if (playerName.trim() && roomJoin.roomReady) {
       saveNickname(playerName);
-      onJoinGame(playerName.trim(), mode);
+      onJoinGame(playerName.trim(), mode, roomJoin.room);
     }
   };
 
@@ -45,32 +65,43 @@ export function STWaitingRoom({ hasJoined, onJoinGame, onBack }: STWaitingRoomPr
               />
             </div>
 
-            <div className="st-form-group">
-              <label>게임 모드</label>
-              <div className="st-choice-buttons">
-                <button
-                  type="button"
-                  className={`st-choice-button${mode === 'basic' ? ' selected' : ''}`}
-                  aria-pressed={mode === 'basic'}
-                  onClick={() => setMode('basic')}
-                >
-                  기본
-                  <small>클랜 카드 54장</small>
-                </button>
-                <button
-                  type="button"
-                  className={`st-choice-button${mode === 'tactic' ? ' selected' : ''}`}
-                  aria-pressed={mode === 'tactic'}
-                  onClick={() => setMode('tactic')}
-                >
-                  전술 카드
-                  <small>특수 카드 10장 추가</small>
-                </button>
-              </div>
-              <small className="st-choice-hint">같은 모드를 고른 상대와 매칭됩니다</small>
-            </div>
+            <RoomJoinControls join={roomJoin} idPrefix="st" />
 
-            <button type="submit" className="st-join-button">
+            {/* 코드로 들어가면 방을 만든 사람이 고른 모드를 따른다 */}
+            {roomJoin.mode !== 'code' && (
+              <div className="st-form-group">
+                <label>게임 모드</label>
+                <div className="st-choice-buttons">
+                  <button
+                    type="button"
+                    className={`st-choice-button${mode === 'basic' ? ' selected' : ''}`}
+                    aria-pressed={mode === 'basic'}
+                    onClick={() => setMode('basic')}
+                  >
+                    기본
+                    <small>클랜 카드 54장</small>
+                  </button>
+                  <button
+                    type="button"
+                    className={`st-choice-button${mode === 'tactic' ? ' selected' : ''}`}
+                    aria-pressed={mode === 'tactic'}
+                    onClick={() => setMode('tactic')}
+                  >
+                    전술 카드
+                    <small>특수 카드 10장 추가</small>
+                  </button>
+                </div>
+                {roomJoin.mode === 'public' && (
+                  <small className="st-choice-hint">같은 모드를 고른 상대와 매칭됩니다</small>
+                )}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="st-join-button"
+              disabled={!roomJoin.roomReady}
+            >
               게임 참가
             </button>
             <button type="button" className="st-back-button" onClick={onBack}>
@@ -80,7 +111,15 @@ export function STWaitingRoom({ hasJoined, onJoinGame, onBack }: STWaitingRoomPr
         ) : (
           <div className="st-waiting-message">
             <div className="st-spinner" />
-            <p>상대를 기다리고 있습니다</p>
+            <p>
+              {roomCode
+                ? '친구가 들어오면 바로 시작합니다'
+                : '상대를 기다리고 있습니다'}
+            </p>
+            <RoomCodeBadge
+              code={roomCode}
+              params={mode === 'tactic' ? { mode } : undefined}
+            />
           </div>
         )}
       </div>
