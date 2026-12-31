@@ -43,12 +43,18 @@ export function NineDragonsApp({ onBack }: NineDragonsAppProps) {
     });
   }, [gameState]);
 
-  const handleJoinGame = (playerName: string, color?: PlayerColor, vsBot?: boolean) => {
+  const handleJoinGame = (
+    playerName: string,
+    room: string,
+    color?: PlayerColor,
+    vsBot?: boolean,
+  ) => {
     console.log('[NineDragons] Joining game with:', playerName, color, { vsBot });
     sendMessage({
       type: 'join_game',
       payload: {
         name: playerName,
+        room,
         color,
         vsBot,
       },
@@ -101,6 +107,7 @@ export function NineDragonsApp({ onBack }: NineDragonsAppProps) {
           onJoinGame={handleJoinGame}
           isWaiting={gameState.isWaiting}
           hasJoined={gameState.yourColor !== null}
+          roomCode={gameState.roomCode}
           onBack={onBack}
         />
       )}

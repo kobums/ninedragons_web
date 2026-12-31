@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
 import type { PlayerColor } from '../types/game';
+import {
+  RoomCodeBadge,
+  RoomJoinControls,
+  useRoomJoin,
+} from './RoomCodeControls';
 import { loadNickname, saveNickname } from '../utils/nickname';
 import { GAMES } from '../config/games';
 import './WaitingRoom.css';
 
 interface WaitingRoomProps {
-  onJoinGame: (playerName: string, color?: PlayerColor, vsBot?: boolean) => void;
+  /** 들어가 있는 사설 방 코드 ('' = 공용 매칭) */
+  roomCode: string;
+  onJoinGame: (playerName: string, room: string, color?: PlayerColor, vsBot?: boolean) => void;
   isWaiting: boolean;
   hasJoined?: boolean;
   onBack: () => void;
@@ -15,9 +22,11 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   onJoinGame,
   isWaiting,
   hasJoined = false,
+  roomCode,
   onBack,
 }) => {
   const [playerName, setPlayerName] = useState(loadNickname);
+  const roomJoin = useRoomJoin();
   const [selectedColor, setSelectedColor] = useState<PlayerColor | ''>('');
   // 연타로 join 이 두 번 나가는 것을 막는다 (서버 가드와 이중 방어)
   const [joining, setJoining] = useState(false);
@@ -27,10 +36,12 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
     // 봇전은 이름이 비어 있으면 기본 이름으로 바로 시작한다
     const name = playerName.trim() || (vsBot ? '나' : '');
     if (!name) return;
+    // 봇전은 방을 쓰지 않으니 코드가 덜 채워져 있어도 시작한다
+    if (!vsBot && !roomJoin.roomReady) return;
     saveNickname(playerName);
     setJoining(true);
     // 선택한 색(또는 미선택)은 봇전에서도 그대로 서버로 보낸다
-    onJoinGame(name, selectedColor || undefined, vsBot);
+    onJoinGame(name, roomJoin.room, selectedColor || undefined, vsBot);
     setTimeout(() => setJoining(false), 2000);
   };
 
@@ -98,7 +109,13 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
               </small>
             </div>
 
-            <button type="submit" className="nd-join-button" disabled={joining}>
+            <RoomJoinControls join={roomJoin} idPrefix="nd" />
+
+            <button
+              type="submit"
+              className="nd-join-button"
+              disabled={joining || !roomJoin.roomReady}
+            >
               {joining ? '입장 중...' : '게임 참가'}
             </button>
             <button
@@ -116,7 +133,12 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
         ) : (
           <div className="nd-waiting-message">
             <div className="nd-spinner" />
-            <p>상대를 기다리고 있습니다</p>
+            <p>
+              {roomCode
+                ? '친구가 들어오면 바로 시작합니다'
+                : '상대를 기다리고 있습니다'}
+            </p>
+            <RoomCodeBadge code={roomCode} />
           </div>
         )}
       </div>
