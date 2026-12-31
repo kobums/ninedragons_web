@@ -18,6 +18,9 @@ interface WaitingRoomProps {
   onBack: () => void;
 }
 
+// 마지막으로 입장할 때 고른 색. 연결이 끊기면 대기실이 새로 그려져 선택이 사라지므로 따로 둔다.
+let lastColor: PlayerColor | '' = '';
+
 export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   onJoinGame,
   isWaiting,
@@ -40,6 +43,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
     if (!vsBot && !roomJoin.roomReady) return;
     saveNickname(playerName);
     setJoining(true);
+    lastColor = selectedColor;
     // 선택한 색(또는 미선택)은 봇전에서도 그대로 서버로 보낸다
     onJoinGame(name, roomJoin.room, selectedColor || undefined, vsBot);
     setTimeout(() => setJoining(false), 2000);
@@ -109,7 +113,11 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
               </small>
             </div>
 
-            <RoomJoinControls join={roomJoin} idPrefix="nd" />
+            <RoomJoinControls
+              join={roomJoin}
+              idPrefix="nd"
+              onReturn={() => setSelectedColor(lastColor)}
+            />
 
             <button
               type="submit"
