@@ -18,6 +18,9 @@ interface NCWaitingRoomProps {
   onBack: () => void;
 }
 
+// 마지막으로 입장할 때 고른 팀. 연결이 끊기면 대기실이 새로 그려져 선택이 사라지므로 따로 둔다.
+let lastTeam: TeamColor | undefined;
+
 export function NCWaitingRoom({
   onJoinGame,
   hasJoined,
@@ -41,6 +44,7 @@ export function NCWaitingRoom({
     if (!vsBot && !roomJoin.roomReady) return;
     saveNickname(playerName);
     setJoining(true);
+    lastTeam = selectedTeam;
     // 선택한 팀(또는 미선택)은 봇전에서도 그대로 서버로 보낸다
     onJoinGame(name, roomJoin.room, selectedTeam, vsBot);
     setTimeout(() => setJoining(false), 2000);
@@ -111,7 +115,11 @@ export function NCWaitingRoom({
               </small>
             </div>
 
-            <RoomJoinControls join={roomJoin} idPrefix="nc" />
+            <RoomJoinControls
+              join={roomJoin}
+              idPrefix="nc"
+              onReturn={() => setSelectedTeam(lastTeam)}
+            />
 
             <button
               type="submit"
