@@ -1,7 +1,7 @@
-// 방 코드·초대 링크 공통 컨트롤 — 다인 게임 대기실 5곳에서 재사용.
+// 방 코드·초대 링크 공통 컨트롤 — 모든 게임의 대기실이 쓴다.
 // 와이어 계약: join payload 의 room 은 '' = 공용 로비, 'NEW' = 새 사설 방,
 // 4자 코드 = 해당 사설 방 (없으면 서버가 그 코드로 새로 만든다).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './RoomCodeControls.css';
 
 export type RoomJoinMode = 'public' | 'new' | 'code';
@@ -25,6 +25,10 @@ export function readInviteRoomCode(): string {
     return '';
   }
 }
+
+// 대기실에 앉아 있던 방. 초대 링크를 보내러 다른 앱에 다녀오면 모바일 OS 가 연결을 끊고,
+// 서버는 대기 자리를 비워 입장 폼으로 돌려보낸다. 그때 같은 방에 다시 들어가기 위한 표시다.
+let seatedRoom: { code: string } | null = null;
 
 export interface RoomJoinState {
   /** URL 로 들어온 초대 코드 ('' 이면 초대 아님) */
@@ -76,9 +80,28 @@ interface RoomJoinControlsProps {
 // 입장 폼 아래에 붙는 [공용 로비 | 새 방 만들기 | 코드 입장] 세그먼트.
 export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinControlsProps) {
   const { inviteCode, mode, setMode, code, setCode } = join;
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // 대기실에서 곧바로 이 폼으로 돌아왔다면(끊겼다 다시 붙은 경우) 묻지 않고 같은 방에 다시 들어간다.
+  // 폼을 그 방 코드로 맞춘 다음 렌더에서 제출한다.
+  const [returningTo, setReturningTo] = useState('');
+  useEffect(() => {
+    const seat = seatedRoom;
+    seatedRoom = null;
+    if (!seat) return;
+    setMode('code');
+    setCode(seat.code);
+    setReturningTo(seat.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (returningTo === '' || mode !== 'code' || code !== returningTo) return;
+    setReturningTo('');
+    rootRef.current?.closest('form')?.requestSubmit();
+  }, [returningTo, mode, code]);
 
   return (
-    <div className={`rc-controls ${tone === 'dark' ? 'rc-dark' : ''}`}>
+    <div ref={rootRef} className={`rc-controls ${tone === 'dark' ? 'rc-dark' : ''}`}>
       {inviteCode !== '' && mode === 'code' && code === inviteCode && (
         <p className="rc-invite-note">
           초대받은 방 <strong className="rc-invite-code">{inviteCode}</strong>
@@ -125,16 +148,35 @@ interface RoomCodeBadgeProps {
   /** 스냅샷의 roomCode — 없거나 '' (공용 로비)면 아무것도 그리지 않는다 */
   code?: string;
   tone?: 'light' | 'dark';
+  /** 초대 링크에 함께 실을 값 (게임 모드 등) */
+  params?: Record<string, string>;
 }
 
 // 입장 후 대기실 상단의 방 코드 뱃지 + 초대 링크 복사 버튼.
-export function RoomCodeBadge({ code, tone = 'light' }: RoomCodeBadgeProps) {
+export function RoomCodeBadge({ code, tone = 'light', params }: RoomCodeBadgeProps) {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const query = code ? `?${new URLSearchParams({ room: code, ...params })}` : '';
+
+  // 방에 있는 동안 주소에도 코드를 남긴다. 새로고침하거나 "다시 하기"를 눌러도 같은 방이 채워진다.
+  useEffect(() => {
+    if (!code) return;
+    window.history.replaceState(window.history.state, '', query);
+    const seat = { code };
+    seatedRoom = seat;
+    return () => {
+      // 대기실이 입장 폼으로 바뀌는 순간에만 쓰는 표시라, 그 렌더가 끝나면 지운다.
+      // 그사이 대기실이 다시 그려졌으면 새 표시로 바뀌어 있으니 건드리지 않는다.
+      setTimeout(() => {
+        if (seatedRoom === seat) seatedRoom = null;
+      }, 0);
+    };
+  }, [code, query]);
+
   if (!code) return null;
 
-  const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+  const inviteUrl = `${window.location.origin}${window.location.pathname}${query}`;
 
   const handleCopy = async () => {
     try {
