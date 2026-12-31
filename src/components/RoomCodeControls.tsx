@@ -2,6 +2,7 @@
 // 와이어 계약: join payload 의 room 은 '' = 공용 로비, 'NEW' = 새 사설 방,
 // 4자 코드 = 해당 사설 방 (없으면 서버가 그 코드로 새로 만든다).
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { consumeSeat, forgetRoomInUrl, takeSeat } from '../utils/roomSeat';
 import './RoomCodeControls.css';
 
 export type RoomJoinMode = 'public' | 'new' | 'code';
@@ -25,10 +26,6 @@ export function readInviteRoomCode(): string {
     return '';
   }
 }
-
-// 대기실에 앉아 있던 방. 초대 링크를 보내러 다른 앱에 다녀오면 모바일 OS 가 연결을 끊고,
-// 서버는 대기 자리를 비워 입장 폼으로 돌려보낸다. 그때 같은 방에 다시 들어가기 위한 표시다.
-let seatedRoom: { code: string } | null = null;
 
 export interface RoomJoinState {
   /** URL 로 들어온 초대 코드 ('' 이면 초대 아님) */
@@ -75,10 +72,12 @@ interface RoomJoinControlsProps {
   tone?: 'light' | 'dark';
   /** input id 충돌 방지용 게임 접두어 (dv, tc, mt, sf, sp) */
   idPrefix: string;
+  /** 끊겼다 돌아와 자동으로 다시 입장하기 직전. 폼의 다른 선택(색 등)을 되살린다 */
+  onReturn?: () => void;
 }
 
 // 입장 폼 아래에 붙는 [공용 로비 | 새 방 만들기 | 코드 입장] 세그먼트.
-export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinControlsProps) {
+export function RoomJoinControls({ join, tone = 'light', idPrefix, onReturn }: RoomJoinControlsProps) {
   const { inviteCode, mode, setMode, code, setCode } = join;
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -86,9 +85,9 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
   // 폼을 그 방 코드로 맞춘 다음 렌더에서 제출한다.
   const [returningTo, setReturningTo] = useState('');
   useEffect(() => {
-    const seat = seatedRoom;
-    seatedRoom = null;
+    const seat = consumeSeat();
     if (!seat) return;
+    onReturn?.();
     setMode('code');
     setCode(seat.code);
     setReturningTo(seat.code);
@@ -115,7 +114,10 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
             type="button"
             className={`rc-segment-option ${mode === m ? 'active' : ''}`}
             aria-pressed={mode === m}
-            onClick={() => setMode(m)}
+            onClick={() => {
+              if (m !== 'code') forgetRoomInUrl();
+              setMode(m);
+            }}
           >
             {MODE_LABELS[m]}
           </button>
@@ -128,7 +130,10 @@ export function RoomJoinControls({ join, tone = 'light', idPrefix }: RoomJoinCon
           id={`${idPrefix}RoomCode`}
           className="rc-code-input"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => {
+            forgetRoomInUrl();
+            setCode(e.target.value);
+          }}
           placeholder="ABCD"
           maxLength={ROOM_CODE_LENGTH}
           autoCapitalize="characters"
@@ -163,15 +168,7 @@ export function RoomCodeBadge({ code, tone = 'light', params }: RoomCodeBadgePro
   useEffect(() => {
     if (!code) return;
     window.history.replaceState(window.history.state, '', query);
-    const seat = { code };
-    seatedRoom = seat;
-    return () => {
-      // 대기실이 입장 폼으로 바뀌는 순간에만 쓰는 표시라, 그 렌더가 끝나면 지운다.
-      // 그사이 대기실이 다시 그려졌으면 새 표시로 바뀌어 있으니 건드리지 않는다.
-      setTimeout(() => {
-        if (seatedRoom === seat) seatedRoom = null;
-      }, 0);
-    };
+    return takeSeat(code);
   }, [code, query]);
 
   if (!code) return null;
