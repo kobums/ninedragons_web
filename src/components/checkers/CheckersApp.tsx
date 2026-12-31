@@ -33,6 +33,7 @@ export function CheckersApp({ onBack }: CheckersAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -80,8 +81,9 @@ export function CheckersApp({ onBack }: CheckersAppProps) {
       ) : (
         <CheckersWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'ck_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'ck_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />
