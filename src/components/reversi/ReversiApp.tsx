@@ -33,6 +33,7 @@ export function ReversiApp({ onBack }: ReversiAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -82,8 +83,9 @@ export function ReversiApp({ onBack }: ReversiAppProps) {
       ) : (
         <ReversiWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName: string, vsBot?: boolean) =>
-            sendMessage({ type: 'rv_join_game', payload: { name: playerName, vsBot } })
+          roomCode={roomCode}
+          onJoinGame={(playerName: string, room: string, vsBot?: boolean) =>
+            sendMessage({ type: 'rv_join_game', payload: { name: playerName, room, vsBot } })
           }
           onBack={onBack}
         />
