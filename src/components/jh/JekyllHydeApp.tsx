@@ -31,6 +31,7 @@ export function JekyllHydeApp({ onBack }: JekyllHydeAppProps) {
 
   const {
     hasJoined,
+    roomCode,
     game,
     gameOver,
     error,
@@ -93,8 +94,9 @@ export function JekyllHydeApp({ onBack }: JekyllHydeAppProps) {
       ) : (
         <JHWaitingRoom
           hasJoined={hasJoined}
-          onJoinGame={(playerName) =>
-            sendMessage({ type: 'jh_join_game', payload: { name: playerName } })
+          roomCode={roomCode}
+          onJoinGame={(playerName, room) =>
+            sendMessage({ type: 'jh_join_game', payload: { name: playerName, room } })
           }
           onBack={onBack}
         />
