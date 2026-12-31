@@ -4,6 +4,7 @@ import { useOneCardGameState } from '../../hooks/useOneCardGameState';
 import type { OCMessage, OCPlayPayload } from '../../types/onecard';
 import { OC_SESSION_KEY } from '../../types/onecard';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { OneCardWaitingRoom } from './OneCardWaitingRoom';
 import { OneCardBoard } from './OneCardBoard';
 import { OneCardGameOver } from './OneCardGameOver';
@@ -54,7 +55,7 @@ export function OneCardApp({ onBack }: OneCardAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

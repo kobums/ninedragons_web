@@ -11,6 +11,7 @@ import { ConnectingScreen } from '../ConnectingScreen';
 import { GameInfoButton } from '../GameInfoButton';
 import type { STMessage } from '../../types/schottentotten';
 import { ST_SESSION_KEY, getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 
 interface SchottenTottenAppProps {
@@ -45,7 +46,7 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

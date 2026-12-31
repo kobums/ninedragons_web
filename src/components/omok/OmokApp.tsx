@@ -11,6 +11,7 @@ import { ErrorToast } from '../ErrorToast';
 import type { OmokMessage } from '../../types/omok';
 import { OMOK_LOG_PREFIX, OMOK_SESSION_KEY, OMOK_WS_PATH } from '../../types/omok';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface OmokAppProps {
   onBack: () => void;
@@ -46,7 +47,7 @@ export function OmokApp({ onBack }: OmokAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

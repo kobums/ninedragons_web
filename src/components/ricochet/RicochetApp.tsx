@@ -4,6 +4,7 @@ import { useRicochetGameState } from '../../hooks/useRicochetGameState';
 import type { RRMessage, RRMove } from '../../types/ricochet';
 import { RR_SESSION_KEY } from '../../types/ricochet';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { RicochetWaitingRoom } from './RicochetWaitingRoom';
 import { RicochetBoard } from './RicochetBoard';
 import { RicochetGameOver } from './RicochetGameOver';
@@ -53,7 +54,7 @@ export function RicochetApp({ onBack }: RicochetAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

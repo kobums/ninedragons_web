@@ -4,6 +4,7 @@ import { useCiaoCiaoGameState } from '../../hooks/useCiaoCiaoGameState';
 import type { CCMessage } from '../../types/ciaociao';
 import { CC_SESSION_KEY } from '../../types/ciaociao';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CiaoCiaoWaitingRoom } from './CiaoCiaoWaitingRoom';
 import { CiaoCiaoBoard } from './CiaoCiaoBoard';
 import { CiaoCiaoGameOver } from './CiaoCiaoGameOver';
@@ -53,7 +54,7 @@ export function CiaoCiaoApp({ onBack }: CiaoCiaoAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

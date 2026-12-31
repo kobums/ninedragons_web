@@ -4,6 +4,7 @@ import { useIndianPokerGameState } from '../../hooks/useIndianPokerGameState';
 import type { IPMessage } from '../../types/indianpoker';
 import { IP_SESSION_KEY } from '../../types/indianpoker';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { IndianPokerWaitingRoom } from './IndianPokerWaitingRoom';
 import { IndianPokerBoard } from './IndianPokerBoard';
 import { IndianPokerGameOver } from './IndianPokerGameOver';
@@ -53,7 +54,7 @@ export function IndianPokerApp({ onBack }: IndianPokerAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

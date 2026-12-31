@@ -16,7 +16,7 @@ export function normalizeRoomCode(raw: string): string {
   return raw.toUpperCase().replace(NOT_CODE_CHARS, '').slice(0, ROOM_CODE_LENGTH);
 }
 
-// URL 쿼리 ?room=AB12 → 초대 코드. 형식이 안 맞으면 무시하고 공용 입장.
+// URL 쿼리 ?room=AB23 → 초대 코드. 형식이 안 맞으면 무시하고 공용 입장.
 export function readInviteRoomCode(): string {
   try {
     const raw = new URLSearchParams(window.location.search).get('room') ?? '';
@@ -164,7 +164,7 @@ export function RoomCodeBadge({ code, tone = 'light', params }: RoomCodeBadgePro
 
   const query = code ? `?${new URLSearchParams({ room: code, ...params })}` : '';
 
-  // 방에 있는 동안 주소에도 코드를 남긴다. 새로고침하거나 "다시 하기"를 눌러도 같은 방이 채워진다.
+  // 방에 있는 동안 주소에도 코드를 남긴다. 새로고침해도 같은 방이 채워진다.
   useEffect(() => {
     if (!code) return;
     window.history.replaceState(window.history.state, '', query);

@@ -4,6 +4,7 @@ import { useJustOneGameState } from '../../hooks/useJustOneGameState';
 import type { JOMessage } from '../../types/justone';
 import { JO_SESSION_KEY } from '../../types/justone';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { JustOneWaitingRoom } from './JustOneWaitingRoom';
 import { JustOneBoard } from './JustOneBoard';
 import { JustOneGameOver } from './JustOneGameOver';
@@ -53,7 +54,7 @@ export function JustOneApp({ onBack }: JustOneAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

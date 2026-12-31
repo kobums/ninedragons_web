@@ -4,6 +4,7 @@ import { useMindGameState } from '../../hooks/useMindGameState';
 import type { MIMessage } from '../../types/mind';
 import { MI_SESSION_KEY } from '../../types/mind';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { MindWaitingRoom } from './MindWaitingRoom';
 import { MindBoard } from './MindBoard';
 import { MindGameOver } from './MindGameOver';
@@ -52,7 +53,7 @@ export function MindApp({ onBack }: MindAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

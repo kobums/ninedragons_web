@@ -45,3 +45,10 @@ export function leaveRoom(): void {
   seated = null;
   forgetRoomInUrl();
 }
+
+// "새 게임 찾기". 방금 끝난 방의 코드를 지우고 처음 입장 폼으로 돌아간다.
+// 같은 방에서 다시 하는 길은 재대결 버튼이 따로 있다.
+export function reloadForNewGame(): void {
+  leaveRoom();
+  window.location.reload();
+}

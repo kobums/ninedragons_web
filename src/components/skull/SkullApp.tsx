@@ -4,6 +4,7 @@ import { useSkullGameState } from '../../hooks/useSkullGameState';
 import type { SKMessage } from '../../types/skull';
 import { SK_SESSION_KEY } from '../../types/skull';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { SkullWaitingRoom } from './SkullWaitingRoom';
 import { SkullBoard } from './SkullBoard';
 import { SkullGameOver } from './SkullGameOver';
@@ -54,7 +55,7 @@ export function SkullApp({ onBack }: SkullAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

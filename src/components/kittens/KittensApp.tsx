@@ -4,6 +4,7 @@ import { useKittensGameState } from '../../hooks/useKittensGameState';
 import type { EKMessage } from '../../types/kittens';
 import { EK_SESSION_KEY } from '../../types/kittens';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { KittensWaitingRoom } from './KittensWaitingRoom';
 import { KittensBoard } from './KittensBoard';
 import { KittensGameOver } from './KittensGameOver';
@@ -55,7 +56,7 @@ export function KittensApp({ onBack }: KittensAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

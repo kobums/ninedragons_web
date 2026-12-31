@@ -11,6 +11,7 @@ import { ErrorToast } from '../ErrorToast';
 import { GAMES } from '../../config/games';
 import type { ReversiMessage } from '../../types/reversi';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface ReversiAppProps {
   onBack: () => void;
@@ -46,7 +47,7 @@ export function ReversiApp({ onBack }: ReversiAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

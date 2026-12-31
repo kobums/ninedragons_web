@@ -4,6 +4,7 @@ import { useReformationGameState } from '../../hooks/useReformationGameState';
 import type { RFMessage } from '../../types/reformation';
 import { RF_SESSION_KEY } from '../../types/reformation';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { ReformationWaitingRoom } from './ReformationWaitingRoom';
 import { ReformationBoard } from './ReformationBoard';
 import { ReformationGameOver } from './ReformationGameOver';
@@ -54,7 +55,7 @@ export function ReformationApp({ onBack }: ReformationAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

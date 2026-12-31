@@ -4,6 +4,7 @@ import { useNoThanksGameState } from '../../hooks/useNoThanksGameState';
 import type { NTMessage } from '../../types/nothanks';
 import { NT_SESSION_KEY } from '../../types/nothanks';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { NoThanksWaitingRoom } from './NoThanksWaitingRoom';
 import { NoThanksBoard } from './NoThanksBoard';
 import { NoThanksGameOver } from './NoThanksGameOver';
@@ -53,7 +54,7 @@ export function NoThanksApp({ onBack }: NoThanksAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

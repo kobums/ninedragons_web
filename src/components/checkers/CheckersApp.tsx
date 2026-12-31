@@ -11,6 +11,7 @@ import { GameInfoButton } from '../GameInfoButton';
 import { ErrorToast } from '../ErrorToast';
 import type { CheckersMessage, CheckersMovePayload } from '../../types/checkers';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface CheckersAppProps {
   onBack: () => void;
@@ -46,7 +47,7 @@ export function CheckersApp({ onBack }: CheckersAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

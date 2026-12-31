@@ -12,6 +12,7 @@ import { ConnectingScreen } from '../ConnectingScreen';
 import { GameInfoButton } from '../GameInfoButton';
 import type { NCMessage, TeamColor } from '../../types/numberchange';
 import { NC_SESSION_KEY, getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 
 export function NumberChangeApp() {
@@ -144,7 +145,7 @@ export function NumberChangeApp() {
 
   const handlePlayAgain = () => {
     resetGame();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 선택으로 — 앱 루트가 onBack 을 내려주지 않아, 루트와 같은 방식으로 주소를 되돌린다

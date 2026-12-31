@@ -11,6 +11,7 @@ import { GameInfoButton } from '../GameInfoButton';
 import { ErrorToast } from '../ErrorToast';
 import type { LCMessage } from '../../types/lostcities';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface LostCitiesAppProps {
   onBack: () => void;
@@ -46,7 +47,7 @@ export function LostCitiesApp({ onBack }: LostCitiesAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

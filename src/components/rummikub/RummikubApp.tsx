@@ -4,6 +4,7 @@ import { useRummikubGameState } from '../../hooks/useRummikubGameState';
 import type { RUMessage, RUTileId } from '../../types/rummikub';
 import { RU_SESSION_KEY } from '../../types/rummikub';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { RummikubWaitingRoom } from './RummikubWaitingRoom';
 import { RummikubBoard } from './RummikubBoard';
 import { RummikubGameOver } from './RummikubGameOver';
@@ -55,7 +56,7 @@ export function RummikubApp({ onBack }: RummikubAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

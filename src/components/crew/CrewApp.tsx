@@ -4,6 +4,7 @@ import { useCrewGameState } from '../../hooks/useCrewGameState';
 import type { CWHint, CWMessage } from '../../types/crew';
 import { CW_SESSION_KEY } from '../../types/crew';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { CrewWaitingRoom } from './CrewWaitingRoom';
 import { CrewBoard } from './CrewBoard';
 import { CrewGameOver } from './CrewGameOver';
@@ -53,7 +54,7 @@ export function CrewApp({ onBack }: CrewAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

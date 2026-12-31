@@ -11,6 +11,7 @@ import { ConnectingScreen } from '../ConnectingScreen';
 import { GameInfoButton } from '../GameInfoButton';
 import type { JHMessage } from '../../types/jekyllhyde';
 import { JH_SESSION_KEY, getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 
 interface JekyllHydeAppProps {
@@ -45,7 +46,7 @@ export function JekyllHydeApp({ onBack }: JekyllHydeAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

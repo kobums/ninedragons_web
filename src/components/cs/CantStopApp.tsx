@@ -11,6 +11,7 @@ import { GameInfoButton } from '../GameInfoButton';
 import { ErrorToast } from '../ErrorToast';
 import type { CSMessage } from '../../types/cantstop';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface CantStopAppProps {
   onBack: () => void;
@@ -46,7 +47,7 @@ export function CantStopApp({ onBack }: CantStopAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

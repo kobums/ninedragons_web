@@ -16,7 +16,7 @@ import { useReactions } from '../../hooks/useReactions';
 import { useSpectate } from '../../hooks/useSpectate';
 import type { DVMessage } from '../../types/davinci';
 import { DV_SESSION_KEY, getSessionId } from '../../utils/session';
-import { leaveRoom } from '../../utils/roomSeat';
+import { leaveRoom, reloadForNewGame } from '../../utils/roomSeat';
 
 
 interface DaVinciAppProps {
@@ -47,7 +47,7 @@ export function DaVinciApp({ onBack }: DaVinciAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

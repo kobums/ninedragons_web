@@ -11,6 +11,7 @@ import { ErrorToast } from '../ErrorToast';
 import type { NumberBaseballMessage } from '../../types/numberbaseball';
 import { NB_LOG_PREFIX, NB_SESSION_KEY, NB_WS_PATH } from '../../types/numberbaseball';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 
 interface NumberBaseballAppProps {
   onBack: () => void;
@@ -44,7 +45,7 @@ export function NumberBaseballApp({ onBack }: NumberBaseballAppProps) {
 
   const handlePlayAgain = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   // 게임 시작 전에만 전체 화면 연결 대기 표시

@@ -4,6 +4,7 @@ import { useYachtGameState } from '../../hooks/useYachtGameState';
 import type { YTCategory, YTMessage } from '../../types/yacht';
 import { YT_SESSION_KEY } from '../../types/yacht';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { YachtWaitingRoom } from './YachtWaitingRoom';
 import { YachtBoard } from './YachtBoard';
 import { YachtGameOver } from './YachtGameOver';
@@ -53,7 +54,7 @@ export function YachtApp({ onBack }: YachtAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';

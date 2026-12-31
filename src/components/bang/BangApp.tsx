@@ -4,6 +4,7 @@ import { useBangGameState } from '../../hooks/useBangGameState';
 import type { BGMessage, BGPlayPayload } from '../../types/bang';
 import { BG_SESSION_KEY } from '../../types/bang';
 import { getSessionId } from '../../utils/session';
+import { reloadForNewGame } from '../../utils/roomSeat';
 import { BangWaitingRoom } from './BangWaitingRoom';
 import { BangBoard } from './BangBoard';
 import { BangGameOver } from './BangGameOver';
@@ -54,7 +55,7 @@ export function BangApp({ onBack }: BangAppProps) {
 
   const handleFindNewGame = () => {
     reset();
-    window.location.reload();
+    reloadForNewGame();
   };
 
   const inGame = game !== null && game.phase !== 'waiting';
