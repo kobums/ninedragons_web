@@ -18,6 +18,7 @@ export type GSMessageType =
   | 'gs_rematch'
   | 'gs_game_over'
   | 'gs_rematch_offer'
+  | 'gs_rematch_status'
   | 'gs_opponent_disconnected'
   | 'gs_opponent_reconnected'
   | 'gs_session_expired'

@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useCheckersGameState } from '../../hooks/useCheckersGameState';
@@ -39,11 +40,18 @@ export function CheckersApp({ onBack }: CheckersAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useCheckersGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'ck_',
+    sessionKey: GAMES.checkers.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'ck_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function CheckersApp({ onBack }: CheckersAppProps) {
           result={gameOver}
           game={game}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'ck_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <CheckersBoard

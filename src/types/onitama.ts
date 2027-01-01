@@ -18,6 +18,7 @@ export type OTMessageType =
   | 'ot_rematch'
   | 'ot_game_over'
   | 'ot_rematch_offer'
+  | 'ot_rematch_status'
   | 'ot_opponent_disconnected'
   | 'ot_opponent_reconnected'
   | 'ot_session_expired'

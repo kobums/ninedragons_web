@@ -3,7 +3,8 @@
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 1000;
+  /* 결과 화면(최대 1100)이 떠 있을 때도 보여야 한다 */
+  z-index: 1200;
   background: var(--color-error);
   color: var(--color-on-primary);
   padding: 10px 18px;

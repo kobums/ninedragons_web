@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useQDGameState } from '../../hooks/useQDGameState';
@@ -39,11 +40,18 @@ export function QuoridorApp({ onBack }: QuoridorAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useQDGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'qd_',
+    sessionKey: GAMES.quoridor.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'qd_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function QuoridorApp({ onBack }: QuoridorAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'qd_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <QDBoard

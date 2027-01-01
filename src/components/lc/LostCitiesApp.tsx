@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useLCGameState } from '../../hooks/useLCGameState';
@@ -39,11 +40,18 @@ export function LostCitiesApp({ onBack }: LostCitiesAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useLCGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'lc_',
+    sessionKey: GAMES.lostcities.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'lc_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function LostCitiesApp({ onBack }: LostCitiesAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'lc_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <LCBoard

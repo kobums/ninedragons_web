@@ -3,7 +3,7 @@
 // 자리. first 가 먼저 입장한 쪽이고 선공이다
 export type NumberBaseballSide = 'first' | 'second';
 
-export type NumberBaseballPhase = 'setup' | 'play';
+export type NumberBaseballPhase = 'setup' | 'play' | 'game_over';
 
 export type NumberBaseballMessageType =
   // 클라 → 서버
@@ -19,6 +19,7 @@ export type NumberBaseballMessageType =
   | 'nb_event'
   | 'nb_game_over'
   | 'nb_rematch_offer'
+  | 'nb_rematch_status'
   | 'nb_opponent_disconnected'
   | 'nb_opponent_reconnected'
   | 'nb_session_expired'

@@ -18,6 +18,7 @@ export type OmokMessageType =
   | 'om_event'
   | 'om_game_over'
   | 'om_rematch_offer'
+  | 'om_rematch_status'
   | 'om_opponent_disconnected'
   | 'om_opponent_reconnected'
   | 'om_session_expired'
@@ -36,6 +37,7 @@ export interface OmokCell {
 // 완전 공개 정보 게임 — yourColor 외에는 양측 동일한 스냅샷
 export interface OmokGameState {
   gameId: string;
+  phase: 'play' | 'game_over';
   yourColor: OmokColor;
   currentColor: OmokColor;
   blackName: string;

@@ -46,6 +46,7 @@ export type STMessageType =
   | 'st_event'
   | 'st_game_over'
   | 'st_rematch_offer'
+  | 'st_rematch_status'
   | 'st_opponent_disconnected'
   | 'st_opponent_reconnected'
   | 'st_session_expired'

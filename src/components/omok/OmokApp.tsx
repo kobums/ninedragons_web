@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { buildWsUrl } from '../../utils/ws';
 import { useOmokGameState } from '../../hooks/useOmokGameState';
 import { OmokWaitingRoom } from './OmokWaitingRoom';
@@ -39,11 +40,18 @@ export function OmokApp({ onBack }: OmokAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useOmokGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'om_',
+    sessionKey: OMOK_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'om_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function OmokApp({ onBack }: OmokAppProps) {
           result={gameOver}
           game={game}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'om_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <OmokBoard

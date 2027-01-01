@@ -25,6 +25,7 @@ export type CSMessageType =
   | 'cs_rematch'
   | 'cs_game_over'
   | 'cs_rematch_offer'
+  | 'cs_rematch_status'
   | 'cs_opponent_disconnected'
   | 'cs_opponent_reconnected'
   | 'cs_session_expired'

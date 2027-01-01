@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useGSGameState } from '../../hooks/useGSGameState';
@@ -39,11 +40,18 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useGSGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'gs_',
+    sessionKey: GAMES.geister.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'gs_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function GeisterApp({ onBack }: GeisterAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'gs_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <GSBoard

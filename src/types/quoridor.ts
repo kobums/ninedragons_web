@@ -18,6 +18,7 @@ export type QDMessageType =
   | 'qd_rematch'
   | 'qd_game_over'
   | 'qd_rematch_offer'
+  | 'qd_rematch_status'
   | 'qd_opponent_disconnected'
   | 'qd_opponent_reconnected'
   | 'qd_session_expired'

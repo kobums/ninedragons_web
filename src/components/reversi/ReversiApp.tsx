@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { buildWsUrl } from '../../utils/ws';
 import { useReversiGameState } from '../../hooks/useReversiGameState';
 import { ReversiWaitingRoom } from './ReversiWaitingRoom';
@@ -39,11 +40,18 @@ export function ReversiApp({ onBack }: ReversiAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useReversiGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'rv_',
+    sessionKey: GAMES.reversi.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'rv_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function ReversiApp({ onBack }: ReversiAppProps) {
           result={gameOver}
           game={game}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'rv_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <ReversiBoard

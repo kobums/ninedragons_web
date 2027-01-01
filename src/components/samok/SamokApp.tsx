@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { buildWsUrl } from '../../utils/ws';
 import { useSamokGameState } from '../../hooks/useSamokGameState';
 import { SamokWaitingRoom } from './SamokWaitingRoom';
@@ -39,11 +40,18 @@ export function SamokApp({ onBack }: SamokAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useSamokGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'sm_',
+    sessionKey: SAMOK_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'sm_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function SamokApp({ onBack }: SamokAppProps) {
           result={gameOver}
           game={game}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'sm_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <SamokBoard

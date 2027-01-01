@@ -18,6 +18,7 @@ export type ReversiMessageType =
   | 'rv_event'
   | 'rv_game_over'
   | 'rv_rematch_offer'
+  | 'rv_rematch_status'
   | 'rv_opponent_disconnected'
   | 'rv_opponent_reconnected'
   | 'rv_session_expired'
@@ -36,6 +37,7 @@ export interface ReversiCell {
 // 완전 공개 정보 게임. yourColor 외에는 양쪽이 같은 스냅샷을 받는다.
 export interface ReversiGameState {
   gameId: string;
+  phase: 'play' | 'game_over';
   yourColor: ReversiColor;
   // 지금 둘 색
   currentColor: ReversiColor;

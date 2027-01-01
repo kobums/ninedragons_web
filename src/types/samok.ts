@@ -18,6 +18,7 @@ export type SamokMessageType =
   | 'sm_event'
   | 'sm_game_over'
   | 'sm_rematch_offer'
+  | 'sm_rematch_status'
   | 'sm_opponent_disconnected'
   | 'sm_opponent_reconnected'
   | 'sm_session_expired'
@@ -36,6 +37,7 @@ export interface SamokCell {
 // 완전 공개 정보 게임. yourColor 외에는 양측이 같은 스냅샷을 받는다.
 export interface SamokGameState {
   gameId: string;
+  phase: 'play' | 'game_over';
   yourColor: SamokColor;
   currentColor: SamokColor;
   redName: string;

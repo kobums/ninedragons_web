@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useCSGameState } from '../../hooks/useCSGameState';
@@ -39,11 +40,18 @@ export function CantStopApp({ onBack }: CantStopAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useCSGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'cs_',
+    sessionKey: GAMES.cantstop.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'cs_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function CantStopApp({ onBack }: CantStopAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'cs_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <CSBoard

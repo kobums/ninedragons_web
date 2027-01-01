@@ -18,6 +18,7 @@ export type CheckersMessageType =
   | 'ck_event'
   | 'ck_game_over'
   | 'ck_rematch_offer'
+  | 'ck_rematch_status'
   | 'ck_opponent_disconnected'
   | 'ck_opponent_reconnected'
   | 'ck_session_expired'
@@ -51,6 +52,7 @@ export interface CheckersMovePayload {
 // 공개 정보 게임이라 yourColor 외에는 양쪽이 같은 스냅샷을 받는다
 export interface CheckersGameState {
   gameId: string;
+  phase: 'play' | 'game_over';
   yourColor: CheckersColor;
   currentColor: CheckersColor;
   blackName: string;

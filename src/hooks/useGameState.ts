@@ -36,7 +36,6 @@ const initialGameState: GameState = {
   isWaiting: false,
   roomCode: '',
   opponentDisconnected: false,
-  rematchOffered: false,
 };
 
 export const useGameState = (lastMessage: Message | null) => {
@@ -204,8 +203,11 @@ export const useGameState = (lastMessage: Message | null) => {
           currentRoundTiles.red = statePayload.redRoundTile;
         }
 
-        setGameState({
+        setGameState((prev) => ({
           ...initialGameState,
+          // 끝난 판으로 돌아온 것이면 결과 화면을 그대로 둔다
+          isGameOver: prev.isGameOver && statePayload.isOver,
+          winner: statePayload.isOver ? prev.winner : '',
           gameId: statePayload.gameId,
           yourColor: statePayload.yourColor,
           currentRound: statePayload.currentRound,
@@ -222,7 +224,7 @@ export const useGameState = (lastMessage: Message | null) => {
           isGameStarted: true,
           isWaiting: false,
           opponentDisconnected: !statePayload.opponentConnected,
-        });
+        }));
         break;
       }
 
@@ -257,7 +259,7 @@ export const useGameState = (lastMessage: Message | null) => {
         const overPayload = lastMessage.payload as GameOverPayload;
         console.log('========== GAME_OVER received ==========');
         console.log('Payload:', overPayload);
-        clearSessionId(ND_SESSION_KEY);
+        // 재대결을 기다리는 동안 끊겨도 돌아올 수 있게 세션은 남겨 둔다
         setGameState((prev) => {
           console.log('Round history at game over:', {
             historyLength: prev.roundHistory.length,
@@ -271,15 +273,6 @@ export const useGameState = (lastMessage: Message | null) => {
             redWins: overPayload.redWins,
           };
         });
-        break;
-
-      case 'rematch_offer':
-        // 상대가 재대결을 신청함 — 게임 종료 화면에 표시
-        console.log('Rematch offered by opponent');
-        setGameState((prev) => ({
-          ...prev,
-          rematchOffered: true,
-        }));
         break;
 
       case 'error':
