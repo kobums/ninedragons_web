@@ -32,6 +32,7 @@ export type JHMessageType =
   | 'jh_event'
   | 'jh_game_over'
   | 'jh_rematch_offer'
+  | 'jh_rematch_status'
   | 'jh_opponent_disconnected'
   | 'jh_opponent_reconnected'
   | 'jh_session_expired'

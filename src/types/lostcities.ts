@@ -32,6 +32,7 @@ export type LCMessageType =
   | 'lc_rematch'
   | 'lc_game_over'
   | 'lc_rematch_offer'
+  | 'lc_rematch_status'
   | 'lc_opponent_disconnected'
   | 'lc_opponent_reconnected'
   | 'lc_session_expired'

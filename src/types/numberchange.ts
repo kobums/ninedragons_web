@@ -17,7 +17,8 @@ export type NCMessageType =
   | 'nc_opponent_reconnected'
   | 'nc_session_expired'
   | 'nc_rematch'
-  | 'nc_rematch_offer';
+  | 'nc_rematch_offer'
+  | 'nc_rematch_status';
 
 export interface NCMessage {
   type: NCMessageType;
@@ -116,6 +117,7 @@ export interface NCGameStatePayload {
   opponentUsedHiddenThisRound: boolean;
   yourBlockChoiceMade: boolean;
   opponentConnected: boolean;
+  isOver: boolean;
 }
 
 export interface NCGameState {
@@ -149,5 +151,4 @@ export interface NCGameState {
   selectedBlockChoice: number | null; // 히든 사용 시 선택 (1: 블록1, 2: 블록2)
   pendingSubmitUseHidden: boolean | null; // 제출 대기 중인 히든 옵션
   opponentDisconnected: boolean; // 상대방이 재접속 대기 중인지
-  rematchOffered: boolean; // 상대가 재대결을 신청했는지
 }
