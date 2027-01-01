@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { buildWsUrl } from '../../utils/ws';
 import { useNumberBaseballGameState } from '../../hooks/useNumberBaseballGameState';
 import { NumberBaseballWaitingRoom } from './NumberBaseballWaitingRoom';
@@ -37,11 +38,18 @@ export function NumberBaseballApp({ onBack }: NumberBaseballAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useNumberBaseballGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'nb_',
+    sessionKey: NB_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'nb_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -68,8 +76,7 @@ export function NumberBaseballApp({ onBack }: NumberBaseballAppProps) {
           result={gameOver}
           game={game}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'nb_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <NumberBaseballBoard

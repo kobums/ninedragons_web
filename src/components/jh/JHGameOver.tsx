@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useRematchCountdown } from '../../hooks/useRematchCountdown';
+import type { Rematch } from '../../hooks/useRematch';
+import { RematchControls } from '../RematchControls';
 import type { JHGameOver as JHGameOverResult, JHRole } from '../../types/jekyllhyde';
 import './JHGameOver.css';
 
@@ -7,8 +7,7 @@ interface JHGameOverProps {
   result: JHGameOverResult;
   yourRole: JHRole | null;
   onPlayAgain: () => void;
-  rematchOffered: boolean;
-  onRematch: () => void;
+  rematch: Rematch;
 }
 
 const REASON_LABELS: Record<JHGameOverResult['reason'], string> = {
@@ -21,13 +20,8 @@ export function JHGameOver({
   result,
   yourRole,
   onPlayAgain,
-  rematchOffered,
-  onRematch,
+  rematch,
 }: JHGameOverProps) {
-  const [requested, setRequested] = useState(false);
-  // 서버의 재대결 창(60초)에 맞춘 남은 시간
-  const { secondsLeft, expired } = useRematchCountdown();
-
   const youWon = yourRole !== null && result.winner === yourRole;
   const winnerName =
     result.winner === 'jekyll' ? result.jekyllName : result.hydeName;
@@ -81,29 +75,12 @@ export function JHGameOver({
         )}
 
         <div className="jh-over-actions">
-          {rematchOffered && !requested && !expired && (
-            <p className="jh-rematch-offer">상대가 재대결을 신청했습니다</p>
-          )}
-          <button
-            type="button"
-            className="jh-action-button"
-            disabled={requested || expired}
-            onClick={() => {
-              setRequested(true);
-              onRematch();
-            }}
-          >
-            {expired
-              ? '재대결 시간 만료'
-              : requested
-                ? '상대 수락 대기 중...'
-                : rematchOffered
-                  ? '재대결 수락'
-                  : '재대결 신청'}
-          </button>
-          {!expired && (
-            <p className="jh-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
-          )}
+          <RematchControls
+            rematch={rematch}
+            offerClass="jh-rematch-offer"
+            buttonClass="jh-action-button"
+            countdownClass="jh-rematch-countdown"
+          />
           <button type="button" className="jh-secondary-button" onClick={onPlayAgain}>
             새 게임 찾기
           </button>

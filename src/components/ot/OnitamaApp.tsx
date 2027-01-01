@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useOTGameState } from '../../hooks/useOTGameState';
@@ -39,11 +40,18 @@ export function OnitamaApp({ onBack }: OnitamaAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useOTGameState(lastMessage);
+
+  const rematch = useRematch({
+    prefix: 'ot_',
+    sessionKey: GAMES.onitama.sessionKey,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'ot_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -70,8 +78,7 @@ export function OnitamaApp({ onBack }: OnitamaAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'ot_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <OTBoard

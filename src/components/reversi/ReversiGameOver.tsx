@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useRematchCountdown } from '../../hooks/useRematchCountdown';
+import type { Rematch } from '../../hooks/useRematch';
+import { RematchControls } from '../RematchControls';
 import type {
   ReversiGameOver as ReversiGameOverPayload,
   ReversiGameState,
@@ -17,21 +17,15 @@ interface ReversiGameOverProps {
   // 마지막 국면. 끝난 판을 그대로 보여 준다
   game: ReversiGameState | null;
   onPlayAgain: () => void;
-  rematchOffered: boolean;
-  onRematch: () => void;
+  rematch: Rematch;
 }
 
 export function ReversiGameOver({
   result,
   game,
   onPlayAgain,
-  rematchOffered,
-  onRematch,
+  rematch,
 }: ReversiGameOverProps) {
-  const [requested, setRequested] = useState(false);
-  // 서버의 재대결 창(60초)에 맞춘 남은 시간
-  const { secondsLeft, expired } = useRematchCountdown();
-
   const isDraw = result.winner === '';
   const youWon = !isDraw && game !== null && result.winner === game.yourColor;
   const reasonLabel = REASON_LABEL[result.reason];
@@ -54,29 +48,12 @@ export function ReversiGameOver({
           {reasonLabel && <p className="rv-over-reason">{reasonLabel}</p>}
 
           <div className="rv-over-actions">
-            {rematchOffered && !requested && !expired && (
-              <p className="rv-rematch-offer">상대가 재대결을 신청했습니다</p>
-            )}
-            <button
-              type="button"
-              className="rv-action-button"
-              disabled={requested || expired}
-              onClick={() => {
-                setRequested(true);
-                onRematch();
-              }}
-            >
-              {expired
-                ? '재대결 시간 만료'
-                : requested
-                  ? '상대 수락 대기 중...'
-                  : rematchOffered
-                    ? '재대결 수락'
-                    : '재대결 신청'}
-            </button>
-            {!expired && (
-              <p className="rv-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
-            )}
+            <RematchControls
+              rematch={rematch}
+              offerClass="rv-rematch-offer"
+              buttonClass="rv-action-button"
+              countdownClass="rv-rematch-countdown"
+            />
             <button type="button" className="rv-secondary-button" onClick={onPlayAgain}>
               새 게임 찾기
             </button>

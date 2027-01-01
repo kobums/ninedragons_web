@@ -41,7 +41,6 @@ const initialGameState: NCGameState = {
   selectedBlockChoice: null,
   pendingSubmitUseHidden: null,
   opponentDisconnected: false,
-  rematchOffered: false,
 };
 
 export const useNCGameState = (lastMessage: NCMessage | null) => {
@@ -228,8 +227,11 @@ export const useNCGameState = (lastMessage: NCMessage | null) => {
           return myBlocks.filter((b) => b !== largerBlock);
         });
 
-        setGameState({
+        setGameState((prev) => ({
           ...initialGameState,
+          // 끝난 판으로 돌아온 것이면 결과 화면을 그대로 둔다
+          isGameOver: prev.isGameOver && statePayload.isOver,
+          winner: statePayload.isOver ? prev.winner : '',
           gameId: statePayload.gameId,
           yourTeam: statePayload.yourTeam,
           currentRound: statePayload.currentRound,
@@ -254,7 +256,7 @@ export const useNCGameState = (lastMessage: NCMessage | null) => {
             statePayload.youSubmitted &&
             !statePayload.yourBlockChoiceMade,
           opponentDisconnected: !statePayload.opponentConnected,
-        });
+        }));
         break;
       }
 
@@ -289,7 +291,7 @@ export const useNCGameState = (lastMessage: NCMessage | null) => {
         const overPayload = lastMessage.payload as NCGameOverPayload;
         console.log('[NumberChange] ========== GAME_OVER received ==========');
         console.log('[NumberChange] Payload:', overPayload);
-        clearSessionId(NC_SESSION_KEY);
+        // 재대결을 기다리는 동안 끊겨도 돌아올 수 있게 세션은 남겨 둔다
         setGameState((prev) => ({
           ...prev,
           isGameOver: true,
@@ -306,15 +308,6 @@ export const useNCGameState = (lastMessage: NCMessage | null) => {
           opponentUsedHiddenNotification: true,
           opponentUsedHiddenThisRound: true, // 이번 라운드에 히든 사용됨
           // 블록 선택 UI는 제출 후에 표시
-        }));
-        break;
-
-      case 'nc_rematch_offer':
-        // 상대가 재대결을 신청함 — 게임 종료 화면에 표시
-        console.log('[NumberChange] Rematch offered by opponent');
-        setGameState((prev) => ({
-          ...prev,
-          rematchOffered: true,
         }));
         break;
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useNCGameState } from '../../hooks/useNCGameState';
@@ -143,6 +144,14 @@ export function NumberChangeApp() {
     }
   };
 
+  const rematch = useRematch({
+    prefix: 'nc_',
+    sessionKey: NC_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'nc_rematch' }),
+  });
+
   const handlePlayAgain = () => {
     resetGame();
     reloadForNewGame();
@@ -214,8 +223,7 @@ export function NumberChangeApp() {
           yourTeam={gameState.yourTeam}
           roundHistory={gameState.roundHistory}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={gameState.rematchOffered}
-          onRematch={() => sendMessage({ type: 'nc_rematch' })}
+          rematch={rematch}
         />
       )}
     </div>

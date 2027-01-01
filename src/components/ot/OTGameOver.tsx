@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useRematchCountdown } from '../../hooks/useRematchCountdown';
+import type { Rematch } from '../../hooks/useRematch';
+import { RematchControls } from '../RematchControls';
 import type { OTGameOver as OTGameOverPayload, OTSide } from '../../types/onitama';
 import './OTGameOver.css';
 
@@ -12,21 +12,15 @@ interface OTGameOverProps {
   result: OTGameOverPayload;
   yourSide: OTSide | null;
   onPlayAgain: () => void;
-  rematchOffered: boolean;
-  onRematch: () => void;
+  rematch: Rematch;
 }
 
 export function OTGameOver({
   result,
   yourSide,
   onPlayAgain,
-  rematchOffered,
-  onRematch,
+  rematch,
 }: OTGameOverProps) {
-  const [requested, setRequested] = useState(false);
-  // 서버의 재대결 창(60초)에 맞춘 남은 시간
-  const { secondsLeft, expired } = useRematchCountdown();
-
   const youWon = yourSide !== null && result.winner === yourSide;
 
   return (
@@ -39,29 +33,12 @@ export function OTGameOver({
         <p className="ot-over-reason">{REASON_LABEL[result.reason]}</p>
 
         <div className="ot-over-actions">
-          {rematchOffered && !requested && !expired && (
-            <p className="ot-rematch-offer">상대가 재대결을 신청했습니다</p>
-          )}
-          <button
-            type="button"
-            className="ot-action-button"
-            disabled={requested || expired}
-            onClick={() => {
-              setRequested(true);
-              onRematch();
-            }}
-          >
-            {expired
-              ? '재대결 시간 만료'
-              : requested
-                ? '상대 수락 대기 중...'
-                : rematchOffered
-                  ? '재대결 수락'
-                  : '재대결 신청'}
-          </button>
-          {!expired && (
-            <p className="ot-rematch-countdown">재대결 가능 시간 {secondsLeft}초</p>
-          )}
+          <RematchControls
+            rematch={rematch}
+            offerClass="ot-rematch-offer"
+            buttonClass="ot-action-button"
+            countdownClass="ot-rematch-countdown"
+          />
           <button type="button" className="ot-secondary-button" onClick={onPlayAgain}>
             새 게임 찾기
           </button>

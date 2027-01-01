@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useSTGameState } from '../../hooks/useSTGameState';
@@ -37,12 +38,19 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useSTGameState(lastMessage);
 
+
+  const rematch = useRematch({
+    prefix: 'st_',
+    sessionKey: ST_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'st_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -69,8 +77,7 @@ export function SchottenTottenApp({ onBack }: SchottenTottenAppProps) {
           result={gameOver}
           yourSide={game?.yourSide ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'st_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <STGameBoard

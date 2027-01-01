@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useReconnectingWebSocket } from '../hooks/useReconnectingWebSocket';
+import { useRematch } from '../hooks/useRematch';
 import { GAMES } from '../config/games';
 import { buildWsUrl } from '../utils/ws';
 import { useGameState } from '../hooks/useGameState';
@@ -74,6 +75,14 @@ export function NineDragonsApp({ onBack }: NineDragonsAppProps) {
     playTile(tile);
   };
 
+  const rematch = useRematch({
+    prefix: '',
+    sessionKey: ND_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'rematch' }),
+  });
+
   const handlePlayAgain = () => {
     resetGame();
     onBack();
@@ -130,8 +139,7 @@ export function NineDragonsApp({ onBack }: NineDragonsAppProps) {
           yourColor={gameState.yourColor}
           roundHistory={gameState.roundHistory}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={gameState.rematchOffered}
-          onRematch={() => sendMessage({ type: 'rematch' })}
+          rematch={rematch}
         />
       )}
     </div>

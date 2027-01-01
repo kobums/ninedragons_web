@@ -1,4 +1,5 @@
 import { useReconnectingWebSocket } from '../../hooks/useReconnectingWebSocket';
+import { useRematch } from '../../hooks/useRematch';
 import { GAMES } from '../../config/games';
 import { buildWsUrl } from '../../utils/ws';
 import { useJHGameState } from '../../hooks/useJHGameState';
@@ -37,12 +38,19 @@ export function JekyllHydeApp({ onBack }: JekyllHydeAppProps) {
     gameOver,
     error,
     opponentDisconnected,
-    rematchOffered,
     lastEvent,
     clearError,
     reset,
   } = useJHGameState(lastMessage);
 
+
+  const rematch = useRematch({
+    prefix: 'jh_',
+    sessionKey: JH_SESSION_KEY,
+    isConnected,
+    lastMessage,
+    onRequest: () => sendMessage({ type: 'jh_rematch' }),
+  });
 
   const handlePlayAgain = () => {
     reset();
@@ -69,8 +77,7 @@ export function JekyllHydeApp({ onBack }: JekyllHydeAppProps) {
           result={gameOver}
           yourRole={game?.yourRole ?? null}
           onPlayAgain={handlePlayAgain}
-          rematchOffered={rematchOffered}
-          onRematch={() => sendMessage({ type: 'jh_rematch' })}
+          rematch={rematch}
         />
       ) : game ? (
         <JHGameBoard
