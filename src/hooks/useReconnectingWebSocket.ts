@@ -96,6 +96,8 @@ export const useReconnectingWebSocket = <T,>(
       };
 
       ws.onclose = () => {
+        // 이미 새 소켓으로 바뀌었으면 옛 소켓의 늦은 종료는 무시한다
+        if (wsRef.current !== ws) return;
         console.log(`${prefix} disconnected`);
         setIsConnected(false);
         if (disposed) return;
